@@ -32,6 +32,9 @@
             {{ describe(i, data) }} · {{ i.estimate }} requests ·
             {{ i.approved ? 'Approved' : 'Not approved' }}
           </p>
+          @if (i.pin) {
+            <strong>Owner choice</strong>
+          }
           @if (!data.sample) {
             @if (data.fixture) {
               @if (d.reason === 'Scheduled' || d.reason === 'Pending') {
@@ -45,6 +48,20 @@
                 <p>Fixture passed · {{ i.acceptance }}</p>
                 <button (click)="request('accept', { id: i.id })">Accept evidence</button>
               }
+            }
+            @if (!started(i.id, data)) {
+              <details>
+                <summary>Change recommendation · {{ i.title }}</summary>
+                <button (click)="override(i.id, 'pin')">Pin first</button>
+                <button (click)="override(i.id, 'decline')">Decline</button>
+                <button (click)="override(i.id, 'restore')">Restore</button>
+                <label
+                  >Defer until<input type="datetime-local" [(ngModel)]="deferTimes[i.id]"
+                /></label>
+                <button [disabled]="!deferTimes[i.id]" (click)="override(i.id, 'defer')">
+                  Defer
+                </button>
+              </details>
             }
             <button (click)="editItem(i)">Edit work</button>
             @if (i.ready) {

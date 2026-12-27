@@ -111,3 +111,53 @@ test("L2-068#4 fixture cannot send sample data", async ({ app }) => {
   );
   expect(app.jobs.size).toBe(0);
 });
+// Traces to: L2-009, L2-021
+test("L2-009#1 L2-009#2 L2-009#3 L2-009#4 L2-021#3 override respects shared limits", async ({
+  app,
+}) => {
+  await setup(app);
+  const state = await app.read();
+  const original = state.plan[0].item;
+  async function save(item) {
+    const s = await app.write("items", item);
+    const draft = s.plan.find((d) => d.item.title === item.title).item;
+    return app.write("items", { ...draft, approved: true });
+  }
+  await save({ ...original, estimate: 6 });
+  const pair = await save({
+    ...original,
+    estimate: 6,
+    value: 2,
+    id: "",
+    title: "Smaller",
+  });
+  expect(
+    pair.plan.filter((d) => d.reason === "Scheduled").map((d) => d.item.title),
+  ).toEqual(["Regression"]);
+  const id = pair.plan.find((d) => d.item.title === "Smaller").item.id;
+  const act = (mode, until = null) =>
+    app.write("override", { id, mode, until });
+  expect((await act("pin")).plan[0].item.id).toBe(id);
+  await app.page.reload();
+  await expect(app.page.getByText("Owner choice")).toBeVisible();
+  expect((await act("decline")).plan[0].item.id).toBe(original.id);
+  expect(
+    (await act("restore")).plan.find((d) => d.item.id === id).reason,
+  ).not.toBe("Declined");
+  expect(
+    (await act("defer", "2030-01-01T00:00:00Z")).plan.find(
+      (d) => d.item.id === id,
+    ).reason,
+  ).toContain("Deferred");
+  await app.stop();
+  app.time = "2030-01-02T00:00:00Z";
+  await app.start();
+  expect(
+    (await app.read()).plan.find((d) => d.item.id === id).reason,
+  ).not.toContain("Deferred");
+  const big = pair.plan.find((d) => d.item.title === "Too large").item.id;
+  const result = await app.write("override", { id: big, mode: "pin" });
+  expect(result.plan.find((d) => d.item.id === big).reason).toContain(
+    "8. short",
+  );
+});

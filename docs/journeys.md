@@ -9,7 +9,7 @@
 | J07 Confirm the outcome | Accept evidence, close work and check in the goal metric. | 0% | 4 |
 | J08 Recover a dispatch | Resolve outages, restarts and lost answers without repeating work. | 0% | 5 |
 | J09 Stop, cancel or retry | Halt new sends, cancel a job or approve a retry. | 0% | 3 |
-| J10 Overrule a suggestion | Pin, defer or decline work without bypassing hard limits. | 0% | 3 |
+| J10 Override a recommendation | Pin, defer or decline work without bypassing hard limits. | 0% | 3 |
 | J11 Use expiring capacity | See resets, forecasts and unused allowance before it expires. | 0% | 5 |
 | J12 Review weekly outcomes | Compare outcomes, usage and estimates, then commit next work. | 0% | 5 |
 | J13 Check alignment and drift | See whether accepted work advances goals and where it strays. | 0% | 3 |

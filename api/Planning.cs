@@ -1,6 +1,8 @@
 record Window(string Id,string Provider,string Account,string Label,int? Remaining,int Reserve,DateTimeOffset Reset,bool SignedIn);
 record Item(string Id,string Title,string Goal,string Window,int Contribution,int Value,int Effort,
-    int Estimate,string Dependency,string Acceptance,bool Approved,bool Ready,bool Pin=false,string? Deadline=null,bool Now=false);
+    int Estimate,string Dependency,string Acceptance,bool Approved,bool Ready,bool Pin=false,string? Deadline=null,bool Now=false,
+    bool Declined=false,DateTimeOffset? Until=null);
+record OverrideRequest(string Id,string Mode,DateTimeOffset? Until);
 record Decision(Item Item,string Reason);
 static class Planning {
     public static List<Decision> Build(List<Goal> goals,List<Item> items,List<Window> windows,DateTimeOffset now,List<Dispatch> jobs) {
@@ -15,12 +17,14 @@ static class Planning {
                 .OrderBy(w=>w.Reset).ThenBy(w=>w.Id,StringComparer.Ordinal).ToArray();
         }
         foreach(var item in items.OrderByDescending(i=>i.Pin).ThenBy(i=>Target(i)?.Priority??6)
-            .ThenByDescending(i=>i.Contribution*i.Value).ThenBy(i=>i.Deadline??"9999-12-31",StringComparer.Ordinal)
+            .ThenByDescending(i=>i.Contribution*i.Value).ThenBy(i=>string.IsNullOrEmpty(i.Deadline)?"9999-12-31":i.Deadline,StringComparer.Ordinal)
             .ThenBy(i=>Applicable(i).FirstOrDefault()?.Reset).ThenByDescending(i=>i.Estimate)
             .ThenBy(i=>i.Id,StringComparer.Ordinal)){
             var limits=Applicable(item);
             string reason;
             if(jobs.Find(j=>j.Id==item.Id) is Dispatch job) reason=job.Status;
+            else if(item.Declined) reason="Declined";
+            else if(item.Until>now) reason="Deferred until "+item.Until.Value.ToString("u");
             else if(Target(item)==null || item.Contribution<=0) reason="1. No active goal or contribution";
             else if(item.Dependency!="" && !jobs.Any(j=>j.Id==item.Dependency && j.Status=="Closed")) reason="2. Waiting for "+items.Find(i=>i.Id==item.Dependency)?.Title;
             else if(!item.Ready || !item.Approved) reason="3. Needs readiness and approval";

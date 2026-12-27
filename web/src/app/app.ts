@@ -29,6 +29,8 @@ const newItem = () => ({
   approved: false,
   ready: false,
   now: false,
+  declined: false,
+  until: null as string | null,
   deadline: '',
   pin: false,
 });
@@ -94,6 +96,11 @@ export class App {
   }
   blocked(s: State) {
     return s.plan.filter((d) => /^\d+\./.test(d.reason)).length;
+  }
+  deferTimes: Record<string, string> = {};
+  override(id: string, mode: string) {
+    const until = mode === 'defer' ? new Date(this.deferTimes[id]).toISOString() : null;
+    return this.request('override', { id, mode, until });
   }
   profiles = ['claude', 'codex', 'agy', 'copilot'];
   item = newItem();

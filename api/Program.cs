@@ -62,7 +62,8 @@ void Replan(){
     var now=clock.GetUtcNow();
     var windows=Read<Window>("windows");
     plan=Planning.Build(Read<Goal>("goals"),Read<Item>("items"),windows,now,Read<Dispatch>("jobs"));
-    due=windows.Where(w=>w.Reset>now).Select(w=>w.Reset).DefaultIfEmpty(DateTimeOffset.MaxValue).Min();
+    due=windows.Where(w=>w.Reset>now).Select(w=>w.Reset)
+        .Concat(plan.Where(d=>d.Item.Until>now).Select(d=>d.Item.Until!.Value)).DefaultIfEmpty(DateTimeOffset.MaxValue).Min();
 }
 refresh=()=>{lock(db) if(clock.GetUtcNow()>=due) Replan();};
 object Snapshot(){
@@ -150,11 +151,24 @@ app.MapPost("/api/items/{version:long}",(long version,Item i)=>Write(version,()=
     if(i.Ready && (i.Contribution is <1 or >3 || i.Value is <1 or >5 || i.Effort is not (1 or 2 or 3 or 5 or 8)
         || string.IsNullOrWhiteSpace(i.Acceptance)))return "Ready needs contribution, value, effort and acceptance checks.";
     if(old==null)i=i with{Id=Guid.NewGuid().ToString()};
+    if(old!=null && (i with{Approved=old.Approved})!=old)i=i with{Declined=false,Until=null};
     if(old==null || !i.Ready || (i with{Approved=old.Approved})!=old)i=i with{Approved=false};
     Store("items",i.Id,i);
     return null;
 }));
 
+app.MapPost("/api/override/{version:long}",(long version,OverrideRequest input)=>Write(version,()=>{
+    var items=Read<Item>("items");
+    var item=items.Find(i=>i.Id==input.Id);
+    if(Sample() || item==null || Read<Dispatch>("jobs").Any(j=>j.Id==input.Id))return "Select backlog work";
+    if(input.Mode is not ("pin" or "defer" or "decline" or "restore"))return "Unknown action";
+    if(input.Mode=="defer" && !(input.Until>clock.GetUtcNow()))return "Choose a future time";
+    if(input.Mode=="pin")
+        foreach(var other in items.Where(i=>i.Pin)) Store("items",other.Id,other with {Pin=false});
+    Store("items",item.Id,item with {Pin=input.Mode=="pin",Declined=input.Mode=="decline",
+        Until=input.Mode=="defer"?input.Until:null});
+    return null;
+}));
 app.MapPost("/api/commit/{version:long}",(long version,Command input)=>Write(version,()=>{
     var item=Read<Item>("items").Find(i=>i.Id==input.Id);
     if(Sample() || item==null || Read<Dispatch>("jobs").Any(j=>j.Id==input.Id))return "Select backlog work";

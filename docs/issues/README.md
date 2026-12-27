@@ -54,3 +54,4 @@ and choose the `docs/` folder.
 | [017 — Draft with browser assistance](017-local-assist.md) | Slice | Open |
 | [018 — Review local outcomes and commitments](018-weekly-review.md) | Slice | Open |
 | [019 — Verify the local workspace](019-workspace-proof.md) | Slice | Open |
+| [020 — Override a recommendation](020-overrides.md) | Slice | Open |
