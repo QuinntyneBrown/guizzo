@@ -20,3 +20,4 @@ Do not use GitHub Issues.
 | --- | --- | --- |
 | [001 — Guizzo](001-guizzo.md) | Epic | Open |
 | [002 — Project foundation](002-project-foundation.md) | Slice | Completed |
+| [003 — Magic Patterns project](003-magic-patterns-project.md) | Slice | Completed |

@@ -21,6 +21,7 @@ const REQUIRED_FILES = {
   'docs/issues/README.md': [],
   'docs/issues/TEMPLATE.md': ['**Status:**', '## Definition of done'],
   'docs/issues/001-guizzo.md': ['**Type:** Epic'],
+  'docs/designs.md': ['https://www.magicpatterns.com/os/pfQA88nTSZTckYC6pJYfzi'],
 };
 
 const read = (root, file) => readFileSync(path.join(root, file), 'utf8').replace(/\r\n?/g, '\n');

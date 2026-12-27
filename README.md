@@ -19,6 +19,7 @@ npm test
 ## Documentation
 
 - [Project brief](docs/project-brief.md)
+- [Designs and the Magic Patterns project](docs/designs.md)
 - [Product epic and milestones](docs/issues/001-guizzo.md)
 - [Issues](docs/issues/README.md)
 - [Definition of done](docs/definition-of-done.md)
