@@ -106,6 +106,35 @@
         <button (click)="save()">Save goal</button>
       </div>
     </section>
+    <section class="workspace__card">
+      <h2>On-device assistance</h2>
+      <p>No cloud fallback. Only the text you select below goes to the local model.</p>
+      <div class="workspace__fields">
+        <label>Draft task<select [(ngModel)]="assist.task">
+          <option>Refine prompt</option><option>Propose milestones</option><option>Split into bounded tasks</option><option>Critique alignment</option>
+        </select></label>
+        <label>Selected context<textarea [(ngModel)]="assist.text" (ngModelChange)="assist.proposal.set('')"></textarea></label>
+        <button (click)="assist.check()">Check model</button>
+        @switch(assist.status()){
+          @case('available'){<button (click)="assist.run()">Propose</button>}
+          @case('downloadable'){<button (click)="assist.run(true)">Download model</button>}
+          @case('downloading'){<button (click)="assist.run(true)">Follow download</button>}
+          @case('Downloading'){<label>Download progress<progress max="100" [value]="assist.progress()"></progress></label>}
+        }
+        @if(['Downloading','Working'].includes(assist.status())){<button (click)="assist.cancel()">Cancel</button>}
+        @if(assist.status().toLowerCase().includes('retry')){<button (click)="assist.check()">Retry</button>}
+      </div>
+      <p role="status">{{assist.status()}}</p>
+      @if(assist.proposal()){
+        <p>Before · {{assist.text}}</p>
+        <label>Proposed replacement<textarea [ngModel]="assist.proposal()" (ngModelChange)="assist.proposal.set($event)"></textarea></label>
+        <button (click)="assist.apply()">Apply proposal</button>
+        <button (click)="assist.proposal.set('')">Reject</button>
+      }
+      @if(assist.previous!==null){<button (click)="assist.undo()">Undo</button>}
+      <button [disabled]="!assist.text" (click)="item.title=assist.text;item.approved=false">Copy to work draft</button>
+    </section>
+
   }@else if(!error()){<p role="status">Loading goals…</p>}
 </main>
 

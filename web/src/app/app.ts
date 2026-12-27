@@ -1,3 +1,4 @@
+import {Assistant} from './assistant'
 import { Component,signal } from '@angular/core'
 import { FormsModule } from '@angular/forms'
 const empty=()=>({id:'',title:'',priority:1,date:'',metric:'',unit:'',direction:'Increase',baseline:0,target:0,status:'Active'})
@@ -9,6 +10,7 @@ const newWindow=()=>({id:'',provider:'codex',account:'',label:'short',remaining:
 type State={fixture:boolean,sample:boolean,windows:ReturnType<typeof newWindow>[],plan:{item:Item,reason:string}[],goals:Goal[],checks:Check[],revision:number}
 @Component({selector:'app-root',imports:[FormsModule],templateUrl:'./app.html',styleUrl:'./app.scss'})
 export class App {
+  assist=new Assistant()
   state=signal<State|null>(null)
   error=signal('')
   draft=empty()

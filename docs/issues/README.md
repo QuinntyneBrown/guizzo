@@ -51,3 +51,6 @@ and choose the `docs/` folder.
 | [014 — Save goals and record progress](014-local-goals.md) | Slice | Open |
 | [015 — Plan work across allowance windows](015-local-planning.md) | Slice | Open |
 | [016 — Prove replay and settlement locally](016-dispatch-proof.md) | Slice | Open |
+| [017 — Draft with browser assistance](017-local-assist.md) | Slice | Open |
+| [018 — Review local outcomes and commitments](018-weekly-review.md) | Slice | Open |
+| [019 — Verify the local workspace](019-workspace-proof.md) | Slice | Open |
