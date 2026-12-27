@@ -15,15 +15,16 @@
     } @else if (!data.goals.length && !data.windows.length && !data.plan.length) {
       <button (click)="request('sample', {})">Load sample</button>
     }
+    <span role="status">{{notice()}}</span>
+    @if (!data.plan.length){<h2>{{next(data)}}</h2>}
     @if (data.plan.length) {
       <section class="workspace__card" aria-label="Plan">
-        <h2>
-          {{
-            data.plan[0].reason === 'Scheduled'
-              ? 'Next action · ' + data.plan[0].item.title
-              : 'No eligible work'
-          }}
-        </h2>
+        <h2>{{next(data)}}</h2>
+        @if(data.plan[0].reason==='Scheduled'){
+          <p>{{explanation(data.plan[0].item,data)}}</p>
+        }@else{
+          @for(reason of reasons(data);track reason){<p>{{reason}}</p>}
+        }
         @for (d of data.plan; track d.item.id) {
           @let i = d.item;
           <p>

@@ -161,3 +161,39 @@ test("L2-009#1 L2-009#2 L2-009#3 L2-009#4 L2-021#3 override respects shared limi
     "8. short",
   );
 });
+// Traces to: L2-016, L2-071
+test('L2-016#3 L2-071#4 reset during execution and duplicate settlement',async({app})=>{
+  await app.stop()
+  app.time='2027-01-01T01:00:00Z'
+  await app.start()
+  await setup(app)
+  const s=await app.read()
+  const first={...s.windows[0],allowance:20,renewHours:5,reset:'2027-01-01T05:00:00Z'}
+  await app.write('windows',first)
+  const id=s.plan[0].item.id
+  await app.write('dispatch',{id})
+  await app.stop()
+  app.time='2027-01-01T06:00:00Z'
+  await app.start()
+  expect((await app.read()).capacity[0].available).toBe(8)
+  await app.write('result',{id})
+  const done=await app.write('result',{id})
+  expect(done.capacity[0].available).toBe(18)
+  expect(done.settlements.filter(s=>s.window===first.id)).toEqual([expect.objectContaining({amount:10,period:'2027-01-01T05:00:00+00:00'})])
+  expect(done.windows[1].remaining).toBe(30)
+  await app.write('override',{id:s.plan.find(d=>d.item.title==='Too large').item.id,mode:'pin'})
+  const second=(await app.read()).plan[0].item.id
+  await app.write('dispatch',{id:second})
+  expect((await app.write('result',{id:second})).windows[0].remaining).toBe(9)
+})
+// Traces to: L2-007, L2-008, L2-025
+test('L2-007#3 explain the next action from empty through approval',async({app,page})=>{
+  await expect(page.getByText('Next action · Create a goal')).toBeVisible()
+  await setup(app)
+  await expect(page.getByText(/Why now · priority 1/)).toBeVisible()
+  await expect(page.getByText(/Earliest reset/)).toBeVisible()
+  const state=await app.read()
+  await app.write('windows',{...state.windows[0],remaining:null})
+  await page.reload()
+  await expect(page.getByText(/Enter allowances/)).toBeVisible()
+})

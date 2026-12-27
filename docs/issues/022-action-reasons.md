@@ -34,3 +34,4 @@ See [the definition of done](../definition-of-done.md). Mark steps that don't ap
 ## Notes
 
 Uses existing design, mock and token catalogue (009–011). Remote delivery excluded by local-only instruction.
+The empty-state test failed before the next-action heading was added. It now verifies creation guidance, priority, earliest reset and a request for missing allowances. Alternative comparisons and milestone links remain incomplete.

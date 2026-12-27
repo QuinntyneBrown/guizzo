@@ -110,6 +110,29 @@ export class App {
   profiles = ['claude', 'codex', 'agy', 'copilot'];
   item = newItem();
   win = newWindow();
+  reasons(s:State){
+    const failures=s.plan.filter(d=>/^\d+\./.test(d.reason)).map(d=>d.reason)
+    return [...new Set(failures)].map(reason=>reason+' × '+failures.filter(x=>x===reason).length)
+  }
+  next(s:State){
+    if(!s.goals.length)return 'Next action · Create a goal'
+    const first=s.plan[0]
+    if(first?.reason==='Scheduled')return 'Next action · '+first.item.title
+    if(first?.reason.startsWith('3.')&&first.item.ready)return 'Review and approve · '+first.item.title
+    if(!s.windows.length||s.capacity.some(c=>['Unknown','Stale'].includes(c.status)))return 'Enter allowances to check capacity'
+    return 'Add or prepare work for an active goal'
+  }
+  explanation(i:Item,s:State){
+    const w=s.windows.find(w=>w.id===i.window)
+    const account=s.windows.filter(o=>o.account===w?.account && o.provider===w?.provider)
+    const reset=account.map(o=>o.reset).sort()[0]
+    const estimated=account.some(o=>s.capacity[s.windows.indexOf(o)].status==='Estimated')
+    const goal=s.goals.find(g=>g.id===i.goal)
+    return 'Why now · priority '+goal?.priority+' · contribution × value '+i.contribution*i.value+
+      ' · deadline '+(i.deadline||'unknown')+' · milestone unknown. '+w?.provider+' '+w?.account+
+      ' is the approved account and fits all '+account.length+' windows. Earliest reset '+this.local(reset)+
+      ' · '+i.estimate+' requests · '+(estimated?'estimated capacity':'manual capacity')+'.'
+  }
   describe(i: Item, s: State) {
     const w = s.windows.find((w) => w.id === i.window);
     const goal = s.goals.find((g) => g.id === i.goal);
@@ -145,6 +168,26 @@ export class App {
   constructor() {
     this.setTheme(this.theme);
     void this.request();
+    setInterval(()=>void this.refreshPlan(),1500);
+  }
+  notice=signal('')
+  private async refreshPlan(){
+    const previous=this.state()
+    if(!previous || (!previous.windows.length&&!previous.plan.length))return
+    try{
+      const response=await fetch('/api')
+      if(!response.ok)return
+      const latest:State=await response.json()
+      if(this.state()!==previous)return
+      if(latest.revision!==previous.revision){
+        this.notice.set('Changes in another tab. Reload before saving.')
+        return
+      }
+      if(JSON.stringify(previous.plan)!==JSON.stringify(latest.plan)||JSON.stringify(previous.capacity)!==JSON.stringify(latest.capacity)){
+        this.state.set(latest)
+        this.notice.set('Plan refreshed. '+this.next(latest))
+      }
+    }catch{this.notice.set('Offline. Displaying the last plan.')}
   }
   async request(path = '', body?: unknown) {
     this.error.set('');
