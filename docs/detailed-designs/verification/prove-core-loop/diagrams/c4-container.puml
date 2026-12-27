@@ -1,0 +1,15 @@
+@startuml
+!include <C4/C4_Container>
+title Prove core loop — Container
+Person(owner, "Test runner", "Isolated fixture")
+System_Boundary(g,"Guizzo") {
+Container(ui, "Guizzo Web under Playwright", "Angular", "NextActionPage")
+Container(api, "Guizzo test host", "ASP.NET Core", "Proof endpoints and application logic")
+ContainerDb(db, "Fixture store", "SQLite", "FixtureRun records")
+}
+Rel(owner, ui, "Prove core loop")
+Rel(ui, api, "Test runner requests", "HTTP(S)")
+Rel(api, db, "Accesses FixtureRun", "SQL")
+System_Ext(fake, "Fake Tutti", "In-memory job registry")
+Rel(api, fake, "Uses contract fixtures")
+@enduml

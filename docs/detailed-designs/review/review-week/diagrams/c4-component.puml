@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Component>
+title Review week — Component
+Person(owner, "Owner", "Single builder")
+Container(ui, "Guizzo Web", "Angular", "WeeklyPage")
+Container_Boundary(api, "Guizzo host") {
+Component(ep, "WeeklyEndpoints", "ASP.NET Core", "Checks owner access")
+Component(h, "WeeklyHandler", "C#", "Review week")
+Component(store, "GuizzoDbContext", "EF Core", "Maps Commitment")
+}
+ContainerDb(db, "Guizzo store", "SQLite")
+Rel(owner, ui, "Review week")
+Rel(ui, ep, "Requests or observes state")
+Rel(ep, h, "Invokes")
+Rel(h, store, "Accesses Commitment")
+Rel(store, db, "Executes SQL")
+@enduml

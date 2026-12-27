@@ -1,0 +1,9 @@
+@startuml
+!include <C4/C4_Context>
+title Prove core loop — Context
+Person(owner, "Test runner", "Isolated fixture")
+System(g, "Guizzo", "Prove core loop")
+Rel(owner, g, "Prove core loop")
+System_Ext(fake, "Fake Tutti", "In-memory job registry")
+Rel(g, fake, "Uses contract fixtures")
+@enduml

@@ -1,0 +1,19 @@
+@startuml
+!include <C4/C4_Component>
+title Control jobs — Component
+Person(owner, "Owner", "Single builder")
+System_Ext(tutti, "Tutti", "Local job service")
+Container(ui, "Guizzo Web", "Angular", "ControlPage")
+Container_Boundary(api, "Guizzo host") {
+Component(ep, "ControlEndpoints", "ASP.NET Core", "Checks owner access")
+Component(h, "ControlHandler", "C#", "Control jobs")
+Component(store, "GuizzoDbContext", "EF Core", "Maps JobControl")
+}
+ContainerDb(db, "Guizzo store", "SQLite")
+Rel(owner, ui, "Control jobs")
+Rel(ui, ep, "Requests or observes state")
+Rel(ep, h, "Invokes")
+Rel(h, store, "Accesses JobControl")
+Rel(store, db, "Executes SQL")
+Rel(h, tutti, "Calls approved routes", "HTTPS")
+@enduml

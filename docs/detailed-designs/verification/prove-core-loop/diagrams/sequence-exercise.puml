@@ -1,0 +1,44 @@
+@startuml
+title Prove core loop — Exercise
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam maxMessageSize 280
+skinparam rectangle {
+ BorderColor #344054
+ FontColor #101828
+}
+skinparam package {
+ BorderColor #667085
+ FontColor #101828
+ BackgroundColor #F9FAFB
+}
+actor "Test runner" as o
+box "Frontend — Guizzo Web under Playwright" #E0F2FE
+participant "NextActionPage" as p
+participant "PageObject" as c
+end box
+box "Backend — Guizzo test API" #D1FADF
+participant "TestHost" as e
+end box
+box "Backend — Application and domain" #ECFDF3
+participant "ScenarioDriver" as h
+end box
+box "Backend — Infrastructure" #FFF4E5
+database "SQLite" as db
+end box
+participant "Fake Tutti" as f
+o -> e : Seed overlapping windows and blocked work (L2-071)
+o -> e : Advance fake clock through reset
+e -> db : Rotate period and carry open hold
+f -> e : Repeat final report
+e -> db : Check unique settlement before booking
+o -> c : Inspect plan
+c -> p : Open next action
+p -> e : GET /api/plan
+e --> p : Placements and first failure codes
+p --> c : Blocked reasons and balances
+c --> o : Check independent limits and no repeated usage
+@enduml

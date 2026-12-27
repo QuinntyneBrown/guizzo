@@ -1,0 +1,13 @@
+@startuml
+!include <C4/C4_Container>
+title Forecast usage — Container
+Person(owner, "Owner", "Single builder")
+System_Boundary(g,"Guizzo") {
+Container(ui, "Guizzo Web", "Angular", "ForecastPage")
+Container(api, "Guizzo host", "ASP.NET Core", "Forecast endpoints and application logic")
+ContainerDb(db, "Guizzo store", "SQLite", "WindowSummary records")
+}
+Rel(owner, ui, "Forecast usage")
+Rel(ui, api, "Owner requests", "HTTP(S)")
+Rel(api, db, "Accesses WindowSummary", "SQL")
+@enduml

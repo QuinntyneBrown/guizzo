@@ -1,0 +1,31 @@
+@startuml
+title Simulate changes — structure
+skinparam classAttributeIconSize 0
+hide circle
+class SimulationPage {
+  +state: SimulationResult
+  +render(): void
+}
+class SimulationHandler {
+  +Compare(input): SimulationResult
+  +Apply(input): SimulationResult
+}
+class Scenario {
+  +baseRevision:long
+  +edits:Change[]
+  +asOf:Instant
+}
+class SimulationResult {
+  +message: string
+  +data: Scenario[]
+}
+class SimulationEndpoints {
+  +Map(routes): void
+}
+SimulationPage ..> SimulationEndpoints : HTTP
+SimulationEndpoints ..> SimulationHandler : invokes
+SimulationHandler ..> Scenario : evaluates
+SimulationHandler ..> SimulationResult : returns
+SimulationResult "1" o-- "0..*" Scenario : projected facts
+Scenario --> "0..*" Change : groups
+@enduml

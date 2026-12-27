@@ -124,6 +124,7 @@ or an AI provider.
 - [Designs and the Magic Patterns project](docs/designs.md): screens, states and coverage
 - [HTML mocks](docs/mocks/README.md): every screen and state, with a journey matrix
 - [Design system](docs/design-system/README.md): tokens, components, states and patterns
+- [Detailed designs](docs/detailed-designs/README.md) for Angular, ASP.NET Core, storage and the planner
 - [Issues](docs/issues/README.md): index, conventions and viewer
 - [Definition of done](docs/definition-of-done.md)
 - [Project guidance](AGENTS.md)

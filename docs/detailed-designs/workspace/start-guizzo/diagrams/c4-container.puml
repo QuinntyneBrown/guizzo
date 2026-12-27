@@ -1,0 +1,13 @@
+@startuml
+!include <C4/C4_Container>
+title Start Guizzo — Container
+Person(owner, "Owner", "Single builder")
+System_Boundary(g,"Guizzo") {
+Container(ui, "Guizzo Web", "Angular", "SetupPage")
+Container(api, "Guizzo host", "ASP.NET Core", "Setup endpoints and application logic")
+ContainerDb(db, "Guizzo store", "SQLite", "Workspace records")
+}
+Rel(owner, ui, "Start Guizzo")
+Rel(ui, api, "Owner requests", "HTTP(S)")
+Rel(api, db, "Accesses Workspace", "SQL")
+@enduml

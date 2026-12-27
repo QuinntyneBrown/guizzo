@@ -1,0 +1,19 @@
+@startuml
+!include <C4/C4_Component>
+title Run queue — Component
+Person(owner, "Owner", "Single builder")
+Container(ui, "Guizzo Web", "Angular", "QueuePage")
+Container_Boundary(api, "Guizzo host") {
+Component(ep, "QueueEndpoints", "ASP.NET Core", "Checks owner access")
+Component(worker, "PlannerWorker", "BackgroundService", "Processes due work")
+Component(h, "QueueHandler", "C#", "Run queue")
+Component(store, "GuizzoDbContext", "EF Core", "Maps QueuePolicy")
+}
+ContainerDb(db, "Guizzo store", "SQLite")
+Rel(owner, ui, "Run queue")
+Rel(ui, ep, "Requests or observes state")
+Rel(ep, h, "Invokes")
+Rel(h, store, "Accesses QueuePolicy")
+Rel(store, db, "Executes SQL")
+Rel(worker, h, "Runs due pass")
+@enduml

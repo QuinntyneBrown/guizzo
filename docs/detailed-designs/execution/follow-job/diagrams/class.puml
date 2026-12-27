@@ -1,0 +1,32 @@
+@startuml
+title Follow job — structure
+skinparam classAttributeIconSize 0
+hide circle
+class MonitorPage {
+  +state: MonitorResult
+  +render(): void
+}
+class MonitorHandler {
+  +Observe(input): MonitorResult
+  +Wait(input): MonitorResult
+}
+class JobSnapshot {
+  +jobId:Guid
+  +cursor:string
+  +status:JobState
+  +actualAgent:string?
+}
+class MonitorResult {
+  +message: string
+  +data: JobSnapshot[]
+}
+class MonitorEndpoints {
+  +Map(routes): void
+}
+MonitorPage ..> MonitorEndpoints : HTTP
+MonitorEndpoints ..> MonitorHandler : invokes
+MonitorHandler ..> JobSnapshot : evaluates
+MonitorHandler ..> MonitorResult : returns
+MonitorResult "1" o-- "0..*" JobSnapshot : projected facts
+JobSnapshot --> "1" Envelope : references
+@enduml

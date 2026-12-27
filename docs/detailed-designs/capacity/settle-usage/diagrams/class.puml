@@ -1,0 +1,33 @@
+@startuml
+title Settle usage — structure
+skinparam classAttributeIconSize 0
+hide circle
+class SettlementPage {
+  +state: SettlementResult
+  +render(): void
+}
+class SettlementHandler {
+  +Settle(input): SettlementResult
+  +Correct(input): SettlementResult
+}
+class Reservation {
+  +dispatchId:Guid
+  +periodId:Guid
+  +amount:decimal
+  +unit:Unit
+  +settled:bool
+}
+class SettlementResult {
+  +message: string
+  +data: Reservation[]
+}
+class SettlementEndpoints {
+  +Map(routes): void
+}
+SettlementPage ..> SettlementEndpoints : HTTP
+SettlementEndpoints ..> SettlementHandler : invokes
+SettlementHandler ..> Reservation : evaluates
+SettlementHandler ..> SettlementResult : returns
+SettlementResult "1" o-- "0..*" Reservation : projected facts
+Reservation --> "1" Period : references
+@enduml

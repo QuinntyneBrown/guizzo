@@ -1,0 +1,42 @@
+@startuml
+title Prove core loop — Verify
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam maxMessageSize 280
+skinparam rectangle {
+ BorderColor #344054
+ FontColor #101828
+}
+skinparam package {
+ BorderColor #667085
+ FontColor #101828
+ BackgroundColor #F9FAFB
+}
+actor "Test runner" as o
+box "Frontend — Guizzo Web under Playwright" #E0F2FE
+participant "NextActionPage" as p
+participant "PageObject" as c
+end box
+box "Backend — Guizzo test API" #D1FADF
+participant "TestHost" as e
+end box
+box "Backend — Application and domain" #ECFDF3
+participant "ScenarioDriver" as h
+end box
+box "Backend — Infrastructure" #FFF4E5
+database "SQLite" as db
+end box
+participant "Fake Tutti" as f
+o -> c : Select theme, input, viewport and fake model (L2-072)
+c -> p : Complete manual journey
+p -> e : GET /api/next
+e -> db : Read plan projection
+db --> e : Stable ranking
+e --> p : Next action
+p --> c : Accessible page
+c --> o : Compare order and inspect focus and layout
+o -> o : Record gaps and contract version (L2-073)
+@enduml

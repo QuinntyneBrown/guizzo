@@ -1,0 +1,50 @@
+@startuml
+title Override suggestion — Override
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam maxMessageSize 280
+skinparam rectangle {
+ BorderColor #344054
+ FontColor #101828
+}
+skinparam package {
+ BorderColor #667085
+ FontColor #101828
+ BackgroundColor #F9FAFB
+}
+actor "Owner" as o
+box "Frontend — Guizzo Web" #E0F2FE
+participant "OverridePage" as p
+participant "OverrideClient" as c
+end box
+box "Backend — Guizzo API" #D1FADF
+participant "OverrideEndpoints" as e
+end box
+box "Backend — Application and domain" #ECFDF3
+participant "OverrideHandler" as h
+end box
+box "Backend — Infrastructure" #FFF4E5
+database "SQLite" as db
+end box
+o -> p : Override
+p -> c : Build request
+c -> e : PUT /api/work/{id}/preference
+e -> e : Check endpoint policy
+e -> h : Override
+h -> db : Read Preference state
+db --> h : Snapshot or absence
+h -> h : Validate preference and expiry (L2-009)
+alt Pin fails hard check
+h -> h : Report constraint without scheduling
+else Proceed
+h -> db : Save owner choice and invalidate plan
+db --> h : Committed revision
+end
+h --> e : OverrideResult
+e --> c : Result or ProblemDetails
+c --> p : View state
+p --> o : Label override or offer restore or reason
+@enduml

@@ -1,0 +1,9 @@
+@startuml
+!include <C4/C4_Context>
+title Recover dispatch — Context
+Person(owner, "Owner", "Single builder")
+System_Ext(tutti, "Tutti", "Local job service")
+System(g, "Guizzo", "Recover dispatch")
+Rel(owner, g, "Recover dispatch")
+Rel(g, tutti, "Calls approved routes", "HTTPS")
+@enduml

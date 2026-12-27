@@ -1,0 +1,49 @@
+@startuml
+title Rank work — Allocate
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam maxMessageSize 280
+skinparam rectangle {
+ BorderColor #344054
+ FontColor #101828
+}
+skinparam package {
+ BorderColor #667085
+ FontColor #101828
+ BackgroundColor #F9FAFB
+}
+actor "Owner" as o
+box "Frontend — Guizzo Web" #E0F2FE
+participant "RankingPage" as p
+participant "RankingClient" as c
+end box
+box "Backend — Guizzo API" #D1FADF
+participant "RankingEndpoints" as e
+end box
+box "Backend — Application and domain" #ECFDF3
+participant "RankingHandler" as h
+end box
+box "Backend — Infrastructure" #FFF4E5
+database "SQLite" as db
+end box
+o -> p : Allocate
+p -> c : Build request
+c -> e : GET /api/plan
+e -> e : Check endpoint policy
+e -> h : Allocate
+h -> db : Read Candidate state
+db --> h : Snapshot or absence
+h -> h : Walk ranked pairs against residual balances (L2-021, L2-023)
+alt Any window too small
+h -> h : Skip pair and examine smaller tasks
+else Proceed
+h -> h : Debit all applicable windows in plan copy
+end
+h --> e : RankingResult
+e --> c : Result or ProblemDetails
+c --> p : View state
+p --> o : Show fitting work and gaps or reason
+@enduml

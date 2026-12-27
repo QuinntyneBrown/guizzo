@@ -1,0 +1,55 @@
+@startuml
+title Follow job — Observe
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam maxMessageSize 280
+skinparam rectangle {
+ BorderColor #344054
+ FontColor #101828
+}
+skinparam package {
+ BorderColor #667085
+ FontColor #101828
+ BackgroundColor #F9FAFB
+}
+actor "Owner" as o
+box "Frontend — Guizzo Web" #E0F2FE
+participant "MonitorPage" as p
+participant "MonitorClient" as c
+end box
+box "Backend — Guizzo API" #D1FADF
+participant "PlannerWorker" as e
+end box
+box "Backend — Application and domain" #ECFDF3
+participant "MonitorHandler" as h
+end box
+box "Backend — Infrastructure" #FFF4E5
+database "SQLite" as db
+end box
+participant "Tutti" as t
+e -> e : TICK events
+e -> h : Observe
+h -> db : Read JobSnapshot state
+db --> h : Snapshot or absence
+h -> h : Validate hint age, signature if applicable and cursor (L2-040)
+alt Invalid, duplicate or late
+h -> h : Reject or ignore without changing state
+else Proceed
+h -> t : GET /api/jobs/{id}
+alt Transport fault or error status
+t --> h : Failure or uncertain outcome
+h -> h : Apply route error policy and skip success write
+else Successful reply
+t --> h : Contract response
+h -> db : Update status, actual agent and output cursor
+db --> h : Committed revision
+end
+end
+h --> e : MonitorResult
+e -> c : Revision event on change
+c --> p : View state
+p --> o : Show progress or unavailable fields or reason
+@enduml

@@ -1,0 +1,13 @@
+@startuml
+!include <C4/C4_Container>
+title Renew windows — Container
+Person(owner, "Owner", "Single builder")
+System_Boundary(g,"Guizzo") {
+Container(ui, "Guizzo Web", "Angular", "RenewalPage")
+Container(api, "Guizzo host", "ASP.NET Core", "Renewal endpoints and application logic")
+ContainerDb(db, "Guizzo store", "SQLite", "Period records")
+}
+Rel(owner, ui, "Renew windows")
+Rel(ui, api, "Owner requests", "HTTP(S)")
+Rel(api, db, "Accesses Period", "SQL")
+@enduml

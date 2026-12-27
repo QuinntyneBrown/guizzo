@@ -1,0 +1,33 @@
+@startuml
+title Prove core loop — structure
+skinparam classAttributeIconSize 0
+hide circle
+class NextActionPage {
+  +state: ProofResult
+  +render(): void
+}
+class ScenarioDriver {
+  +Replay(input): ProofResult
+  +Exercise(input): ProofResult
+  +Verify(input): ProofResult
+}
+class FixtureRun {
+  +id:Guid
+  +seed:int
+  +instant:Instant
+  +scenario:string
+}
+class ProofResult {
+  +message: string
+  +data: FixtureRun[]
+}
+class TestHost {
+  +Map(routes): void
+}
+NextActionPage ..> TestHost : HTTP
+TestHost ..> ScenarioDriver : invokes
+ScenarioDriver ..> FixtureRun : evaluates
+ScenarioDriver ..> ProofResult : returns
+ProofResult "1" o-- "0..*" FixtureRun : projected facts
+FixtureRun --> "1" FakeTutti : references
+@enduml

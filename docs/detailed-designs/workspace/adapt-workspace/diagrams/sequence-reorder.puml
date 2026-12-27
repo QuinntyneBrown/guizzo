@@ -1,0 +1,50 @@
+@startuml
+title Adapt workspace — Reorder
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam maxMessageSize 280
+skinparam rectangle {
+ BorderColor #344054
+ FontColor #101828
+}
+skinparam package {
+ BorderColor #667085
+ FontColor #101828
+ BackgroundColor #F9FAFB
+}
+actor "Owner" as o
+box "Frontend — Guizzo Web" #E0F2FE
+participant "DisplayPage" as p
+participant "DisplayClient" as c
+end box
+box "Backend — Guizzo API" #D1FADF
+participant "DisplayEndpoints" as e
+end box
+box "Backend — Application and domain" #ECFDF3
+participant "DisplayHandler" as h
+end box
+box "Backend — Infrastructure" #FFF4E5
+database "SQLite" as db
+end box
+o -> p : Reorder
+p -> c : Build request
+c -> e : PUT /api/plan/order
+e -> e : Check endpoint policy
+e -> h : Reorder
+h -> db : Read DisplaySettings state
+db --> h : Snapshot or absence
+h -> h : Resolve move button or drag intent (L2-064, L2-065)
+alt Boundary reached
+h -> h : Keep focus and explain position
+else Proceed
+h -> db : Persist identical order for both inputs
+db --> h : Committed revision
+end
+h --> e : DisplayResult
+e --> c : Result or ProblemDetails
+c --> p : View state
+p --> o : Announce position without moving focus or reason
+@enduml

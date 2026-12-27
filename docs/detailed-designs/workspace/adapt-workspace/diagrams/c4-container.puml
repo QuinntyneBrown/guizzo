@@ -1,0 +1,13 @@
+@startuml
+!include <C4/C4_Container>
+title Adapt workspace — Container
+Person(owner, "Owner", "Single builder")
+System_Boundary(g,"Guizzo") {
+Container(ui, "Guizzo Web", "Angular", "DisplayPage")
+Container(api, "Guizzo host", "ASP.NET Core", "Display endpoints and application logic")
+ContainerDb(db, "Guizzo store", "SQLite", "DisplaySettings records")
+}
+Rel(owner, ui, "Adapt workspace")
+Rel(ui, api, "Owner requests", "HTTP(S)")
+Rel(api, db, "Accesses DisplaySettings", "SQL")
+@enduml

@@ -1,0 +1,9 @@
+@startuml
+!include <C4/C4_Context>
+title Start workflow — Context
+Person(owner, "Owner", "Single builder")
+System_Ext(tutti, "Tutti", "Local job service")
+System(g, "Guizzo", "Start workflow")
+Rel(owner, g, "Start workflow")
+Rel(g, tutti, "Calls approved routes", "HTTPS")
+@enduml

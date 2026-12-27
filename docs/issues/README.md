@@ -46,3 +46,4 @@ and choose the `docs/` folder.
 | [009 — Design the brand and every interface](009-brand-and-interface-design.md) | Slice | Completed |
 | [010 — Build HTML mocks from the designs](010-html-mocks.md) | Slice | Completed |
 | [011 — Extract the design system](011-design-system.md) | Slice | Completed |
+| [012 — Design Guizzo feature slices](012-detailed-designs.md) | Slice | Completed |

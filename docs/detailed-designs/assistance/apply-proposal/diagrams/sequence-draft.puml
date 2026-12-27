@@ -1,0 +1,35 @@
+@startuml
+title Apply proposal — Draft
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam maxMessageSize 280
+skinparam rectangle {
+ BorderColor #344054
+ FontColor #101828
+}
+skinparam package {
+ BorderColor #667085
+ FontColor #101828
+ BackgroundColor #F9FAFB
+}
+actor "Owner" as o
+box "Frontend — Guizzo Web" #E0F2FE
+participant "ProposalPage" as p
+participant "DraftAdapter" as h
+participant "LanguageModel" as lm
+end box
+o -> p : Draft
+p -> h : LOCAL prompt
+h -> lm : Send selected context to browser session (L2-046)
+lm --> h : Local result
+alt Abort, invalid output or quota
+h -> h : Preserve draft and offer manual edit
+else Proceed
+h -> h : Validate schema and label additions and edits
+end
+h --> p : Local state
+p --> o : Show editable diff or reason
+@enduml

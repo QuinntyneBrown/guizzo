@@ -38,7 +38,7 @@ The extension adds the product milestones below on `main`.
   [009](009-brand-and-interface-design.md))
 - [x] M5. [HTML mocks](../mocks/README.md) ([010](010-html-mocks.md))
 - [x] M6. [Design system](../design-system/README.md) ([011](011-design-system.md))
-- [ ] M7. Detailed designs
+- [x] M7. [Detailed designs](../detailed-designs/README.md) ([012](012-detailed-designs.md))
 - [ ] M8. Goals and roadmap, built by ATDD
 - [ ] M9. Capacity tracking and deterministic planner
 - [ ] M10. Approved dispatch through Tutti, with recovery

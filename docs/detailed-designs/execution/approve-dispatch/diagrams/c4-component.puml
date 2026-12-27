@@ -1,0 +1,21 @@
+@startuml
+!include <C4/C4_Component>
+title Approve dispatch — Component
+Person(owner, "Owner", "Single builder")
+System_Ext(tutti, "Tutti", "Local job service")
+Container(ui, "Guizzo Web", "Angular", "DispatchPage")
+Container_Boundary(api, "Guizzo host") {
+Component(ep, "DispatchEndpoints", "ASP.NET Core", "Checks owner access")
+Component(worker, "PlannerWorker", "BackgroundService", "Processes due work")
+Component(h, "DispatchHandler", "C#", "Approve dispatch")
+Component(store, "GuizzoDbContext", "EF Core", "Maps Envelope")
+}
+ContainerDb(db, "Guizzo store", "SQLite")
+Rel(owner, ui, "Approve dispatch")
+Rel(ui, ep, "Requests or observes state")
+Rel(ep, h, "Invokes")
+Rel(h, store, "Accesses Envelope")
+Rel(store, db, "Executes SQL")
+Rel(worker, h, "Runs due pass")
+Rel(h, tutti, "Calls approved routes", "HTTPS")
+@enduml

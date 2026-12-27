@@ -1,0 +1,46 @@
+@startuml
+title Recover dispatch — Classify
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam maxMessageSize 280
+skinparam rectangle {
+ BorderColor #344054
+ FontColor #101828
+}
+skinparam package {
+ BorderColor #667085
+ FontColor #101828
+ BackgroundColor #F9FAFB
+}
+actor "Owner" as o
+box "Frontend — Guizzo Web" #E0F2FE
+participant "RecoveryPage" as p
+participant "RecoveryClient" as c
+end box
+box "Backend — Guizzo API" #D1FADF
+participant "PlannerWorker" as e
+end box
+box "Backend — Application and domain" #ECFDF3
+participant "RecoveryHandler" as h
+end box
+box "Backend — Infrastructure" #FFF4E5
+database "SQLite" as db
+end box
+e -> e : TICK response
+e -> h : Classify
+h -> db : Read PendingAttempt state
+db --> h : Snapshot or absence
+h -> h : Classify last HTTP failure (L2-039)
+alt 400, 401, 403 or 422
+h -> h : Release on 400, halt auth on 401, flag config on 403 or defect on 422
+else Proceed
+h -> h : Keep 404 unknown, reread 409, respect Retry-After on 429, back off on transport errors
+end
+h --> e : RecoveryResult
+e -> c : Revision event on change
+c --> p : View state
+p --> o : Explain possible activity and remedy or reason
+@enduml

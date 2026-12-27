@@ -1,0 +1,47 @@
+@startuml
+title Follow job — Wait
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam maxMessageSize 280
+skinparam rectangle {
+ BorderColor #344054
+ FontColor #101828
+}
+skinparam package {
+ BorderColor #667085
+ FontColor #101828
+ BackgroundColor #F9FAFB
+}
+actor "Owner" as o
+box "Frontend — Guizzo Web" #E0F2FE
+participant "MonitorPage" as p
+participant "MonitorClient" as c
+end box
+box "Backend — Guizzo API" #D1FADF
+participant "PlannerWorker" as e
+end box
+box "Backend — Application and domain" #ECFDF3
+participant "MonitorHandler" as h
+end box
+box "Backend — Infrastructure" #FFF4E5
+database "SQLite" as db
+end box
+e -> e : TICK waiting
+e -> h : Wait
+h -> db : Read JobSnapshot state
+db --> h : Snapshot or absence
+h -> h : Read waiting reason and approval validity (L2-042)
+alt Waiting past approval or reset
+h -> h : Offer cancel or request it in queue mode
+else Proceed
+h -> db : Persist provider block independently of allowance
+db --> h : Committed revision
+end
+h --> e : MonitorResult
+e -> c : Revision event on change
+c --> p : View state
+p --> o : Show reason, remedy and approximate time or reason
+@enduml

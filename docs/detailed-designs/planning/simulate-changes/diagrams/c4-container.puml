@@ -1,0 +1,13 @@
+@startuml
+!include <C4/C4_Container>
+title Simulate changes — Container
+Person(owner, "Owner", "Single builder")
+System_Boundary(g,"Guizzo") {
+Container(ui, "Guizzo Web", "Angular", "SimulationPage")
+Container(api, "Guizzo host", "ASP.NET Core", "Simulation endpoints and application logic")
+ContainerDb(db, "Guizzo store", "SQLite", "Scenario records")
+}
+Rel(owner, ui, "Simulate changes")
+Rel(ui, api, "Owner requests", "HTTP(S)")
+Rel(api, db, "Accesses Scenario", "SQL")
+@enduml

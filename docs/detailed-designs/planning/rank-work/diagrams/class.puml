@@ -1,0 +1,33 @@
+@startuml
+title Rank work — structure
+skinparam classAttributeIconSize 0
+hide circle
+class RankingPage {
+  +state: RankingResult
+  +render(): void
+}
+class RankingHandler {
+  +Evaluate(input): RankingResult
+  +Rank(input): RankingResult
+  +Allocate(input): RankingResult
+}
+class Candidate {
+  +itemId:Guid
+  +provider:Provider
+  +deadline:Date?
+  +pinned:bool
+}
+class RankingResult {
+  +message: string
+  +data: Candidate[]
+}
+class RankingEndpoints {
+  +Map(routes): void
+}
+RankingPage ..> RankingEndpoints : HTTP
+RankingEndpoints ..> RankingHandler : invokes
+RankingHandler ..> Candidate : evaluates
+RankingHandler ..> RankingResult : returns
+RankingResult "1" o-- "0..*" Candidate : projected facts
+Candidate --> "0..*" WindowEstimate : groups
+@enduml

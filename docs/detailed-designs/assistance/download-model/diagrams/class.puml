@@ -1,0 +1,27 @@
+@startuml
+title Download model — structure
+skinparam classAttributeIconSize 0
+hide circle
+class DownloadPage {
+  +state: DownloadResult
+  +render(): void
+}
+class DownloadHandler {
+  +Probe(input): DownloadResult
+  +Download(input): DownloadResult
+}
+class ModelState {
+  +availability:string
+  +progress:decimal
+  +aborted:bool
+}
+class DownloadResult {
+  +message: string
+  +data: ModelState[]
+}
+DownloadPage ..> DownloadHandler : calls
+DownloadHandler ..> ModelState : evaluates
+DownloadHandler ..> DownloadResult : returns
+DownloadResult "1" o-- "0..*" ModelState : projected facts
+ModelState --> "0..1" DownloadSession : references
+@enduml

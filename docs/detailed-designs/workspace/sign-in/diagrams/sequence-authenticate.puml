@@ -1,0 +1,50 @@
+@startuml
+title Sign in — Authenticate
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam maxMessageSize 280
+skinparam rectangle {
+ BorderColor #344054
+ FontColor #101828
+}
+skinparam package {
+ BorderColor #667085
+ FontColor #101828
+ BackgroundColor #F9FAFB
+}
+actor "Owner" as o
+box "Frontend — Guizzo Web" #E0F2FE
+participant "SessionPage" as p
+participant "SessionClient" as c
+end box
+box "Backend — Guizzo API" #D1FADF
+participant "SessionEndpoints" as e
+end box
+box "Backend — Application and domain" #ECFDF3
+participant "SessionHandler" as h
+end box
+box "Backend — Infrastructure" #FFF4E5
+database "SQLite" as db
+end box
+o -> p : Authenticate
+p -> c : Build request
+c -> e : POST /api/sign-in
+e -> e : Check endpoint policy
+e -> h : Authenticate
+h -> db : Read network policy and failure count
+db --> h : Snapshot or absence
+h -> h : Check failure window and salted hash (L2-051, L2-052)
+alt Invalid credentials or throttled
+h -> h : Delay repeated attempts and record failure
+else Proceed
+h -> db : Issue owner session
+db --> h : Committed revision
+end
+h --> e : SessionResult
+e --> c : Result or ProblemDetails
+c --> p : View state
+p --> o : Open next action or show error
+@enduml

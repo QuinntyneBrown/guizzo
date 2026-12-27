@@ -1,0 +1,32 @@
+@startuml
+title Accept evidence — structure
+skinparam classAttributeIconSize 0
+hide circle
+class EvidencePage {
+  +state: EvidenceResult
+  +render(): void
+}
+class EvidenceHandler {
+  +Review(input): EvidenceResult
+  +Close(input): EvidenceResult
+}
+class Decision {
+  +itemId:Guid
+  +dispatchId:Guid
+  +checkId:Guid
+  +accepted:bool
+}
+class EvidenceResult {
+  +message: string
+  +data: Decision[]
+}
+class EvidenceEndpoints {
+  +Map(routes): void
+}
+EvidencePage ..> EvidenceEndpoints : HTTP
+EvidenceEndpoints ..> EvidenceHandler : invokes
+EvidenceHandler ..> Decision : evaluates
+EvidenceHandler ..> EvidenceResult : returns
+EvidenceResult "1" o-- "0..*" Decision : projected facts
+Decision --> "1" AcceptanceCheck : references
+@enduml

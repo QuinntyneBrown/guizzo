@@ -1,0 +1,7 @@
+@startuml
+!include <C4/C4_Context>
+title Start Guizzo — Context
+Person(owner, "Owner", "Single builder")
+System(g, "Guizzo", "Start Guizzo")
+Rel(owner, g, "Start Guizzo")
+@enduml

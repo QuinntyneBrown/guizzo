@@ -1,0 +1,31 @@
+@startuml
+title Review week — structure
+skinparam classAttributeIconSize 0
+hide circle
+class WeeklyPage {
+  +state: WeeklyResult
+  +render(): void
+}
+class WeeklyHandler {
+  +Summarize(input): WeeklyResult
+  +Commit(input): WeeklyResult
+}
+class Commitment {
+  +week:Date
+  +itemId:Guid
+  +revision:long
+}
+class WeeklyResult {
+  +message: string
+  +data: Commitment[]
+}
+class WeeklyEndpoints {
+  +Map(routes): void
+}
+WeeklyPage ..> WeeklyEndpoints : HTTP
+WeeklyEndpoints ..> WeeklyHandler : invokes
+WeeklyHandler ..> Commitment : evaluates
+WeeklyHandler ..> WeeklyResult : returns
+WeeklyResult "1" o-- "0..*" Commitment : projected facts
+Commitment --> "1" WorkItem : references
+@enduml

@@ -1,0 +1,7 @@
+@startuml
+!include <C4/C4_Context>
+title Override suggestion — Context
+Person(owner, "Owner", "Single builder")
+System(g, "Guizzo", "Override suggestion")
+Rel(owner, g, "Override suggestion")
+@enduml

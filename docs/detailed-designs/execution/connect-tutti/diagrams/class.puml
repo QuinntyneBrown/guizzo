@@ -1,0 +1,31 @@
+@startuml
+title Connect Tutti — structure
+skinparam classAttributeIconSize 0
+hide circle
+class ConnectionPage {
+  +state: ConnectionResult
+  +render(): void
+}
+class ConnectionHandler {
+  +Probe(input): ConnectionResult
+}
+class ClientSettings {
+  +address:Uri
+  +authority:string
+  +tokenSet:bool
+  +revision:long
+}
+class ConnectionResult {
+  +message: string
+  +data: ClientSettings[]
+}
+class ConnectionEndpoints {
+  +Map(routes): void
+}
+ConnectionPage ..> ConnectionEndpoints : HTTP
+ConnectionEndpoints ..> ConnectionHandler : invokes
+ConnectionHandler ..> ClientSettings : evaluates
+ConnectionHandler ..> ConnectionResult : returns
+ConnectionResult "1" o-- "0..*" ClientSettings : projected facts
+ClientSettings --> "0..1" ClientIdentity : references
+@enduml

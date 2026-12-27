@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Container>
+title Download model — Container
+Person(owner, "Owner", "Single builder")
+System_Ext(lm, "LanguageModel", "On-device browser API")
+System_Boundary(g,"Guizzo") {
+Container(ui, "Guizzo Web", "Angular", "DownloadPage")
+}
+Rel(owner, ui, "Download model")
+Rel(ui, lm, "Uses browser model locally")
+@enduml

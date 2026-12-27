@@ -1,0 +1,31 @@
+@startuml
+title Override suggestion — structure
+skinparam classAttributeIconSize 0
+hide circle
+class OverridePage {
+  +state: OverrideResult
+  +render(): void
+}
+class OverrideHandler {
+  +Override(input): OverrideResult
+}
+class Preference {
+  +itemId:Guid
+  +kind:OverrideKind
+  +until:Instant?
+  +revision:long
+}
+class OverrideResult {
+  +message: string
+  +data: Preference[]
+}
+class OverrideEndpoints {
+  +Map(routes): void
+}
+OverridePage ..> OverrideEndpoints : HTTP
+OverrideEndpoints ..> OverrideHandler : invokes
+OverrideHandler ..> Preference : evaluates
+OverrideHandler ..> OverrideResult : returns
+OverrideResult "1" o-- "0..*" Preference : projected facts
+Preference --> "1" WorkItem : references
+@enduml

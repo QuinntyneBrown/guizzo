@@ -1,0 +1,7 @@
+@startuml
+!include <C4/C4_Context>
+title Save edits — Context
+Person(owner, "Owner", "Single builder")
+System(g, "Guizzo", "Save edits")
+Rel(owner, g, "Save edits")
+@enduml

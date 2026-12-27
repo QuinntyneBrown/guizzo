@@ -1,0 +1,33 @@
+@startuml
+title Prepare work — structure
+skinparam classAttributeIconSize 0
+hide circle
+class WorkPage {
+  +state: WorkResult
+  +render(): void
+}
+class WorkHandler {
+  +Prepare(input): WorkResult
+  +Depend(input): WorkResult
+}
+class WorkItem {
+  +id:Guid
+  +effort:int
+  +value:int
+  +contribution:int
+  +ready:bool
+}
+class WorkResult {
+  +message: string
+  +data: WorkItem[]
+}
+class WorkEndpoints {
+  +Map(routes): void
+}
+WorkPage ..> WorkEndpoints : HTTP
+WorkEndpoints ..> WorkHandler : invokes
+WorkHandler ..> WorkItem : evaluates
+WorkHandler ..> WorkResult : returns
+WorkResult "1" o-- "0..*" WorkItem : projected facts
+WorkItem --> "0..*" AcceptanceCheck : groups
+@enduml

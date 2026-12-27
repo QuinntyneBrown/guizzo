@@ -1,0 +1,33 @@
+@startuml
+title Measure alignment — structure
+skinparam classAttributeIconSize 0
+hide circle
+class AlignmentPage {
+  +state: AlignmentResult
+  +render(): void
+}
+class AlignmentHandler {
+  +Measure(input): AlignmentResult
+  +Inspect(input): AlignmentResult
+}
+class AcceptedWork {
+  +goalId:Guid?
+  +points:int
+  +active:bool
+  +contribution:int
+  +at:Instant
+}
+class AlignmentResult {
+  +message: string
+  +data: AcceptedWork[]
+}
+class AlignmentEndpoints {
+  +Map(routes): void
+}
+AlignmentPage ..> AlignmentEndpoints : HTTP
+AlignmentEndpoints ..> AlignmentHandler : invokes
+AlignmentHandler ..> AcceptedWork : evaluates
+AlignmentHandler ..> AlignmentResult : returns
+AlignmentResult "1" o-- "0..*" AcceptedWork : projected facts
+AcceptedWork --> "0..*" Decision : groups
+@enduml

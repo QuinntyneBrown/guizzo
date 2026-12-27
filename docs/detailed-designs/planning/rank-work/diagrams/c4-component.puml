@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Component>
+title Rank work — Component
+Person(owner, "Owner", "Single builder")
+Container(ui, "Guizzo Web", "Angular", "RankingPage")
+Container_Boundary(api, "Guizzo host") {
+Component(ep, "RankingEndpoints", "ASP.NET Core", "Checks owner access")
+Component(h, "RankingHandler", "C#", "Rank work")
+Component(store, "GuizzoDbContext", "EF Core", "Maps Candidate")
+}
+ContainerDb(db, "Guizzo store", "SQLite")
+Rel(owner, ui, "Rank work")
+Rel(ui, ep, "Requests or observes state")
+Rel(ep, h, "Invokes")
+Rel(h, store, "Accesses Candidate")
+Rel(store, db, "Executes SQL")
+@enduml

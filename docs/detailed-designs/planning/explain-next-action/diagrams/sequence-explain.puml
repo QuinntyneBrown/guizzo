@@ -1,0 +1,49 @@
+@startuml
+title Explain next action — Explain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam maxMessageSize 280
+skinparam rectangle {
+ BorderColor #344054
+ FontColor #101828
+}
+skinparam package {
+ BorderColor #667085
+ FontColor #101828
+ BackgroundColor #F9FAFB
+}
+actor "Owner" as o
+box "Frontend — Guizzo Web" #E0F2FE
+participant "NextActionPage" as p
+participant "NextActionClient" as c
+end box
+box "Backend — Guizzo API" #D1FADF
+participant "NextActionEndpoints" as e
+end box
+box "Backend — Application and domain" #ECFDF3
+participant "NextActionHandler" as h
+end box
+box "Backend — Infrastructure" #FFF4E5
+database "SQLite" as db
+end box
+o -> p : Explain
+p -> c : Build request
+c -> e : GET /api/next
+e -> e : Check endpoint policy
+e -> h : Explain
+h -> db : Read Suggestion state
+db --> h : Snapshot or absence
+h -> h : Read latest complete plan (L2-007, L2-008, L2-025)
+alt No eligible item
+h -> h : Offer setup, review or preparation with counts
+else Proceed
+h -> h : Return winner and comparison facts
+end
+h --> e : NextActionResult
+e --> c : Result or ProblemDetails
+c --> p : View state
+p --> o : Lead with one action or reason
+@enduml

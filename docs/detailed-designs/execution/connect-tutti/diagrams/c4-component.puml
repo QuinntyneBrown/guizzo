@@ -1,0 +1,19 @@
+@startuml
+!include <C4/C4_Component>
+title Connect Tutti — Component
+Person(owner, "Owner", "Single builder")
+System_Ext(tutti, "Tutti", "Local job service")
+Container(ui, "Guizzo Web", "Angular", "ConnectionPage")
+Container_Boundary(api, "Guizzo host") {
+Component(ep, "ConnectionEndpoints", "ASP.NET Core", "Checks owner access")
+Component(h, "ConnectionHandler", "C#", "Connect Tutti")
+Component(store, "GuizzoDbContext", "EF Core", "Maps ClientSettings")
+}
+ContainerDb(db, "Guizzo store", "SQLite")
+Rel(owner, ui, "Connect Tutti")
+Rel(ui, ep, "Requests or observes state")
+Rel(ep, h, "Invokes")
+Rel(h, store, "Accesses ClientSettings")
+Rel(store, db, "Executes SQL")
+Rel(h, tutti, "Calls approved routes", "HTTPS")
+@enduml

@@ -1,0 +1,7 @@
+@startuml
+!include <C4/C4_Context>
+title Organize work — Context
+Person(owner, "Owner", "Single builder")
+System(g, "Guizzo", "Organize work")
+Rel(owner, g, "Organize work")
+@enduml

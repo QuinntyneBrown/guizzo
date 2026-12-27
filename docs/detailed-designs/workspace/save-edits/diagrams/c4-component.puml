@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Component>
+title Save edits — Component
+Person(owner, "Owner", "Single builder")
+Container(ui, "Guizzo Web", "Angular", "EditorPage")
+Container_Boundary(api, "Guizzo host") {
+Component(ep, "EditorEndpoints", "ASP.NET Core", "Checks owner access")
+Component(h, "EditorHandler", "C#", "Save edits")
+Component(store, "GuizzoDbContext", "EF Core", "Maps EditVersion")
+}
+ContainerDb(db, "Guizzo store", "SQLite")
+Rel(owner, ui, "Save edits")
+Rel(ui, ep, "Requests or observes state")
+Rel(ep, h, "Invokes")
+Rel(h, store, "Accesses EditVersion")
+Rel(store, db, "Executes SQL")
+@enduml

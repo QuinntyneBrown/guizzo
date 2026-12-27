@@ -1,0 +1,33 @@
+@startuml
+title Start Guizzo — structure
+skinparam classAttributeIconSize 0
+hide circle
+class SetupPage {
+  +state: SetupResult
+  +render(): void
+}
+class SetupHandler {
+  +Migrate(input): SetupResult
+  +Open(input): SetupResult
+  +Sample(input): SetupResult
+  +Remove(input): SetupResult
+}
+class Workspace {
+  +id:Guid
+  +sample:bool
+  +schemaVersion:int
+}
+class SetupResult {
+  +message: string
+  +data: Workspace[]
+}
+class SetupEndpoints {
+  +Map(routes): void
+}
+SetupPage ..> SetupEndpoints : HTTP
+SetupEndpoints ..> SetupHandler : invokes
+SetupHandler ..> Workspace : evaluates
+SetupHandler ..> SetupResult : returns
+SetupResult "1" o-- "0..*" Workspace : projected facts
+Workspace --> "0..*" GoalRecord : groups
+@enduml

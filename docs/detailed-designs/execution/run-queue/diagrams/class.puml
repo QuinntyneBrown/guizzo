@@ -1,0 +1,33 @@
+@startuml
+title Run queue — structure
+skinparam classAttributeIconSize 0
+hide circle
+class QueuePage {
+  +state: QueueResult
+  +render(): void
+}
+class QueueHandler {
+  +Enable(input): QueueResult
+  +Schedule(input): QueueResult
+}
+class QueuePolicy {
+  +expires:Instant
+  +maxJobs:int
+  +concurrency:int
+  +sent:int
+  +enabled:bool
+}
+class QueueResult {
+  +message: string
+  +data: QueuePolicy[]
+}
+class QueueEndpoints {
+  +Map(routes): void
+}
+QueuePage ..> QueueEndpoints : HTTP
+QueueEndpoints ..> QueueHandler : invokes
+QueueHandler ..> QueuePolicy : evaluates
+QueueHandler ..> QueueResult : returns
+QueueResult "1" o-- "0..*" QueuePolicy : projected facts
+QueuePolicy --> "0..*" QueueCounter : groups
+@enduml

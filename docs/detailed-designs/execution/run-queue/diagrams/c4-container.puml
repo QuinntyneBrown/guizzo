@@ -1,0 +1,13 @@
+@startuml
+!include <C4/C4_Container>
+title Run queue — Container
+Person(owner, "Owner", "Single builder")
+System_Boundary(g,"Guizzo") {
+Container(ui, "Guizzo Web", "Angular", "QueuePage")
+Container(api, "Guizzo host", "ASP.NET Core", "Queue endpoints and application logic")
+ContainerDb(db, "Guizzo store", "SQLite", "QueuePolicy records")
+}
+Rel(owner, ui, "Run queue")
+Rel(ui, api, "Owner requests", "HTTP(S)")
+Rel(api, db, "Accesses QueuePolicy", "SQL")
+@enduml

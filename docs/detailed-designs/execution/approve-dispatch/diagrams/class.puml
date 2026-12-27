@@ -1,0 +1,34 @@
+@startuml
+title Approve dispatch — structure
+skinparam classAttributeIconSize 0
+hide circle
+class DispatchPage {
+  +state: DispatchResult
+  +render(): void
+}
+class DispatchHandler {
+  +Preview(input): DispatchResult
+  +Confirm(input): DispatchResult
+  +Send(input): DispatchResult
+}
+class Envelope {
+  +id:Guid
+  +body:byte[]
+  +key:string
+  +accountId:Guid
+  +version:long
+}
+class DispatchResult {
+  +message: string
+  +data: Envelope[]
+}
+class DispatchEndpoints {
+  +Map(routes): void
+}
+DispatchPage ..> DispatchEndpoints : HTTP
+DispatchEndpoints ..> DispatchHandler : invokes
+DispatchHandler ..> Envelope : evaluates
+DispatchHandler ..> DispatchResult : returns
+DispatchResult "1" o-- "0..*" Envelope : projected facts
+Envelope --> "0..*" Reservation : groups
+@enduml

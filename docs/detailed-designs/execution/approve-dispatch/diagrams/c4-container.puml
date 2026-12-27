@@ -1,0 +1,15 @@
+@startuml
+!include <C4/C4_Container>
+title Approve dispatch — Container
+Person(owner, "Owner", "Single builder")
+System_Ext(tutti, "Tutti", "Local job service")
+System_Boundary(g,"Guizzo") {
+Container(ui, "Guizzo Web", "Angular", "DispatchPage")
+Container(api, "Guizzo host", "ASP.NET Core", "Dispatch endpoints and application logic")
+ContainerDb(db, "Guizzo store", "SQLite", "Envelope records")
+}
+Rel(owner, ui, "Approve dispatch")
+Rel(ui, api, "Owner requests", "HTTP(S)")
+Rel(api, db, "Accesses Envelope", "SQL")
+Rel(api, tutti, "Calls approved routes", "HTTPS")
+@enduml

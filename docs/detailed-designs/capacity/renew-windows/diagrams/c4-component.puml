@@ -1,0 +1,19 @@
+@startuml
+!include <C4/C4_Component>
+title Renew windows — Component
+Person(owner, "Owner", "Single builder")
+Container(ui, "Guizzo Web", "Angular", "RenewalPage")
+Container_Boundary(api, "Guizzo host") {
+Component(ep, "RenewalEndpoints", "ASP.NET Core", "Checks owner access")
+Component(worker, "PlannerWorker", "BackgroundService", "Processes due work")
+Component(h, "RenewalHandler", "C#", "Renew windows")
+Component(store, "GuizzoDbContext", "EF Core", "Maps Period")
+}
+ContainerDb(db, "Guizzo store", "SQLite")
+Rel(owner, ui, "Renew windows")
+Rel(ui, ep, "Requests or observes state")
+Rel(ep, h, "Invokes")
+Rel(h, store, "Accesses Period")
+Rel(store, db, "Executes SQL")
+Rel(worker, h, "Runs due pass")
+@enduml

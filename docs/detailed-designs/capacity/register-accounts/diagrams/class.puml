@@ -1,0 +1,33 @@
+@startuml
+title Register accounts — structure
+skinparam classAttributeIconSize 0
+hide circle
+class AccountPage {
+  +state: AccountResult
+  +render(): void
+}
+class AccountHandler {
+  +Register(input): AccountResult
+  +Confirm(input): AccountResult
+  +Describe(input): AccountResult
+}
+class ProviderAccount {
+  +id:Guid
+  +provider:Provider
+  +label:string
+  +confirmed:bool
+}
+class AccountResult {
+  +message: string
+  +data: ProviderAccount[]
+}
+class AccountEndpoints {
+  +Map(routes): void
+}
+AccountPage ..> AccountEndpoints : HTTP
+AccountEndpoints ..> AccountHandler : invokes
+AccountHandler ..> ProviderAccount : evaluates
+AccountHandler ..> AccountResult : returns
+AccountResult "1" o-- "0..*" ProviderAccount : projected facts
+ProviderAccount --> "0..*" WindowDefinition : groups
+@enduml

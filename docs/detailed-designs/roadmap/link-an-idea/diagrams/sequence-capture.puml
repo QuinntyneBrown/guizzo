@@ -1,0 +1,50 @@
+@startuml
+title Link an idea — Capture
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam maxMessageSize 280
+skinparam rectangle {
+ BorderColor #344054
+ FontColor #101828
+}
+skinparam package {
+ BorderColor #667085
+ FontColor #101828
+ BackgroundColor #F9FAFB
+}
+actor "Owner" as o
+box "Frontend — Guizzo Web" #E0F2FE
+participant "InboxPage" as p
+participant "InboxClient" as c
+end box
+box "Backend — Guizzo API" #D1FADF
+participant "InboxEndpoints" as e
+end box
+box "Backend — Application and domain" #ECFDF3
+participant "InboxHandler" as h
+end box
+box "Backend — Infrastructure" #FFF4E5
+database "SQLite" as db
+end box
+o -> p : Capture
+p -> c : Build request
+c -> e : POST /api/ideas
+e -> e : Check endpoint policy
+e -> h : Capture
+h -> db : Read Idea state
+db --> h : Snapshot or absence
+h -> h : Check title (L2-003)
+alt Empty title
+h -> h : Focus title
+else Proceed
+h -> db : Insert unlinked draft outside planner
+db --> h : Committed revision
+end
+h --> e : InboxResult
+e --> c : Result or ProblemDetails
+c --> p : View state
+p --> o : Show inbox entry or reason
+@enduml

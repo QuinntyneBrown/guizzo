@@ -1,0 +1,33 @@
+@startuml
+title Set a goal — structure
+skinparam classAttributeIconSize 0
+hide circle
+class GoalPage {
+  +state: GoalResult
+  +render(): void
+}
+class GoalHandler {
+  +Save(input): GoalResult
+  +Transition(input): GoalResult
+}
+class GoalRecord {
+  +title:string
+  +priority:int
+  +baseline:decimal
+  +target:decimal
+  +status:GoalStatus
+}
+class GoalResult {
+  +message: string
+  +data: GoalRecord[]
+}
+class GoalEndpoints {
+  +Map(routes): void
+}
+GoalPage ..> GoalEndpoints : HTTP
+GoalEndpoints ..> GoalHandler : invokes
+GoalHandler ..> GoalRecord : evaluates
+GoalHandler ..> GoalResult : returns
+GoalResult "1" o-- "0..*" GoalRecord : projected facts
+GoalRecord --> "0..*" Milestone : groups
+@enduml

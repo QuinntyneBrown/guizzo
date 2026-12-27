@@ -1,0 +1,19 @@
+@startuml
+!include <C4/C4_Component>
+title Prove core loop — Component
+Person(owner, "Test runner", "Isolated fixture")
+Container(ui, "Guizzo Web under Playwright", "Angular", "NextActionPage")
+Container_Boundary(api, "Guizzo test host") {
+Component(ep, "TestHost", "ASP.NET Core", "Checks fixture isolation")
+Component(h, "ScenarioDriver", "C#", "Prove core loop")
+Component(store, "GuizzoDbContext", "EF Core", "Maps FixtureRun")
+}
+ContainerDb(db, "Fixture store", "SQLite")
+Rel(owner, ui, "Prove core loop")
+Rel(ui, ep, "Requests or observes state")
+Rel(ep, h, "Invokes")
+Rel(h, store, "Accesses FixtureRun")
+Rel(store, db, "Executes SQL")
+System_Ext(fake, "Fake Tutti", "In-memory job registry")
+Rel(h, fake, "Uses contract fixtures")
+@enduml

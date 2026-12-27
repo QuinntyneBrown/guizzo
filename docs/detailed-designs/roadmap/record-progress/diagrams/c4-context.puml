@@ -1,0 +1,7 @@
+@startuml
+!include <C4/C4_Context>
+title Record progress — Context
+Person(owner, "Owner", "Single builder")
+System(g, "Guizzo", "Record progress")
+Rel(owner, g, "Record progress")
+@enduml

@@ -1,0 +1,32 @@
+@startuml
+title Control jobs — structure
+skinparam classAttributeIconSize 0
+hide circle
+class ControlPage {
+  +state: ControlResult
+  +render(): void
+}
+class ControlHandler {
+  +Stop(input): ControlResult
+  +Cancel(input): ControlResult
+  +Retry(input): ControlResult
+}
+class JobControl {
+  +dispatchId:Guid
+  +cancelRequested:bool
+  +final:bool
+}
+class ControlResult {
+  +message: string
+  +data: JobControl[]
+}
+class ControlEndpoints {
+  +Map(routes): void
+}
+ControlPage ..> ControlEndpoints : HTTP
+ControlEndpoints ..> ControlHandler : invokes
+ControlHandler ..> JobControl : evaluates
+ControlHandler ..> ControlResult : returns
+ControlResult "1" o-- "0..*" JobControl : projected facts
+JobControl --> "1" Envelope : references
+@enduml

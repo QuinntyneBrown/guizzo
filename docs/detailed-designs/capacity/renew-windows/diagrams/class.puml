@@ -1,0 +1,32 @@
+@startuml
+title Renew windows — structure
+skinparam classAttributeIconSize 0
+hide circle
+class RenewalPage {
+  +state: RenewalResult
+  +render(): void
+}
+class RenewalHandler {
+  +Advance(input): RenewalResult
+  +Display(input): RenewalResult
+}
+class Period {
+  +windowId:Guid
+  +start:Instant
+  +end:Instant
+  +zone:string
+}
+class RenewalResult {
+  +message: string
+  +data: Period[]
+}
+class RenewalEndpoints {
+  +Map(routes): void
+}
+RenewalPage ..> RenewalEndpoints : HTTP
+RenewalEndpoints ..> RenewalHandler : invokes
+RenewalHandler ..> Period : evaluates
+RenewalHandler ..> RenewalResult : returns
+RenewalResult "1" o-- "0..*" Period : projected facts
+Period --> "0..*" Reservation : groups
+@enduml

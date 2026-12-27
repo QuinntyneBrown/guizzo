@@ -1,0 +1,13 @@
+@startuml
+!include <C4/C4_Component>
+title Download model — Component
+Person(owner, "Owner", "Single builder")
+System_Ext(lm, "LanguageModel", "On-device browser API")
+Container_Boundary(ui, "Guizzo Web") {
+Component(p, "DownloadPage", "Angular", "Shows progress")
+Component(h, "DownloadHandler", "TypeScript", "Checks support and handles abort")
+}
+Rel(owner, p, "Requests download")
+Rel(p, h, "Passes click")
+Rel(h, lm, "Checks or creates session")
+@enduml

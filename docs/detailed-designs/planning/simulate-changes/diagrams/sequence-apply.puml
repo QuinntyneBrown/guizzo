@@ -1,0 +1,50 @@
+@startuml
+title Simulate changes — Apply
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam maxMessageSize 280
+skinparam rectangle {
+ BorderColor #344054
+ FontColor #101828
+}
+skinparam package {
+ BorderColor #667085
+ FontColor #101828
+ BackgroundColor #F9FAFB
+}
+actor "Owner" as o
+box "Frontend — Guizzo Web" #E0F2FE
+participant "SimulationPage" as p
+participant "SimulationClient" as c
+end box
+box "Backend — Guizzo API" #D1FADF
+participant "SimulationEndpoints" as e
+end box
+box "Backend — Application and domain" #ECFDF3
+participant "SimulationHandler" as h
+end box
+box "Backend — Infrastructure" #FFF4E5
+database "SQLite" as db
+end box
+o -> p : Apply
+p -> c : Build request
+c -> e : POST /api/plan/changes
+e -> e : Check endpoint policy
+e -> h : Apply
+h -> db : Read Scenario state
+db --> h : Snapshot or absence
+h -> h : Check base revision and constraints (L2-024)
+alt Invalid or stale change
+h -> h : Return conflict without writes
+else Proceed
+h -> db : Save selected edits and request new plan
+db --> h : Committed revision
+end
+h --> e : SimulationResult
+e --> c : Result or ProblemDetails
+c --> p : View state
+p --> o : Show revised work or reason
+@enduml

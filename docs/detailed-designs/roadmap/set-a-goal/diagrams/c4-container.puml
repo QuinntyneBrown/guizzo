@@ -1,0 +1,13 @@
+@startuml
+!include <C4/C4_Container>
+title Set a goal — Container
+Person(owner, "Owner", "Single builder")
+System_Boundary(g,"Guizzo") {
+Container(ui, "Guizzo Web", "Angular", "GoalPage")
+Container(api, "Guizzo host", "ASP.NET Core", "Goal endpoints and application logic")
+ContainerDb(db, "Guizzo store", "SQLite", "GoalRecord records")
+}
+Rel(owner, ui, "Set a goal")
+Rel(ui, api, "Owner requests", "HTTP(S)")
+Rel(api, db, "Accesses GoalRecord", "SQL")
+@enduml

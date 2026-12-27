@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Component>
+title Set a goal — Component
+Person(owner, "Owner", "Single builder")
+Container(ui, "Guizzo Web", "Angular", "GoalPage")
+Container_Boundary(api, "Guizzo host") {
+Component(ep, "GoalEndpoints", "ASP.NET Core", "Checks owner access")
+Component(h, "GoalHandler", "C#", "Set a goal")
+Component(store, "GuizzoDbContext", "EF Core", "Maps GoalRecord")
+}
+ContainerDb(db, "Guizzo store", "SQLite")
+Rel(owner, ui, "Set a goal")
+Rel(ui, ep, "Requests or observes state")
+Rel(ep, h, "Invokes")
+Rel(h, store, "Accesses GoalRecord")
+Rel(store, db, "Executes SQL")
+@enduml

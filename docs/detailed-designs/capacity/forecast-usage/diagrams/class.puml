@@ -1,0 +1,32 @@
+@startuml
+title Forecast usage — structure
+skinparam classAttributeIconSize 0
+hide circle
+class ForecastPage {
+  +state: ForecastResult
+  +render(): void
+}
+class ForecastHandler {
+  +Project(input): ForecastResult
+  +Compare(input): ForecastResult
+}
+class WindowSummary {
+  +allowance:decimal
+  +reserve:decimal
+  +held:decimal
+  +used:decimal?
+}
+class ForecastResult {
+  +message: string
+  +data: WindowSummary[]
+}
+class ForecastEndpoints {
+  +Map(routes): void
+}
+ForecastPage ..> ForecastEndpoints : HTTP
+ForecastEndpoints ..> ForecastHandler : invokes
+ForecastHandler ..> WindowSummary : evaluates
+ForecastHandler ..> ForecastResult : returns
+ForecastResult "1" o-- "0..*" WindowSummary : projected facts
+WindowSummary --> "1" Period : references
+@enduml

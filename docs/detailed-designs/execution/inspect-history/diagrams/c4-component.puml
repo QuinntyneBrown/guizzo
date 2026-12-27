@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Component>
+title Inspect history — Component
+Person(owner, "Owner", "Single builder")
+Container(ui, "Guizzo Web", "Angular", "HistoryPage")
+Container_Boundary(api, "Guizzo host") {
+Component(ep, "HistoryEndpoints", "ASP.NET Core", "Checks owner access")
+Component(h, "HistoryHandler", "C#", "Inspect history")
+Component(store, "GuizzoDbContext", "EF Core", "Maps AuditEvent")
+}
+ContainerDb(db, "Guizzo store", "SQLite")
+Rel(owner, ui, "Inspect history")
+Rel(ui, ep, "Requests or observes state")
+Rel(ep, h, "Invokes")
+Rel(h, store, "Accesses AuditEvent")
+Rel(store, db, "Executes SQL")
+@enduml

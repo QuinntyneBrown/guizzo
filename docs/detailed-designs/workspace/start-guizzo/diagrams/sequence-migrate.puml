@@ -1,0 +1,39 @@
+@startuml
+title Start Guizzo — Migrate
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam maxMessageSize 280
+skinparam rectangle {
+ BorderColor #344054
+ FontColor #101828
+}
+skinparam package {
+ BorderColor #667085
+ FontColor #101828
+ BackgroundColor #F9FAFB
+}
+actor "Owner" as o
+box "Backend — Guizzo host" #D1FADF
+participant "Startup" as e
+end box
+box "Backend — Infrastructure" #FFF4E5
+participant "Migrator" as h
+database "SQLite" as db
+end box
+o -> e : Start local host
+e -> h : Acquire exclusive migration access
+h -> db : Compare schema history (L2-055)
+db --> h : Installed revisions
+alt Newer schema or upgrade failure
+h --> e : Preserve prior file
+e --> o : Stop and report reason
+else Supported schema
+h -> db : Apply migrations to copy and verify
+db --> h : Ready for swap
+h --> e : Activate verified store
+e --> o : Serve Angular and start planner
+end
+@enduml

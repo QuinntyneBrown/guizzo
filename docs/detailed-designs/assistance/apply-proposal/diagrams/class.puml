@@ -1,0 +1,36 @@
+@startuml
+title Apply proposal — structure
+skinparam classAttributeIconSize 0
+hide circle
+class ProposalPage {
+  +state: ProposalResult
+  +render(): void
+}
+class DraftAdapter {
+  +Draft(input): ProposalResult
+}
+ProposalPage ..> DraftAdapter : local
+class ProposalHandler {
+  +Apply(input): ProposalResult
+  +Undo(input): ProposalResult
+}
+class ChangeSet {
+  +id:Guid
+  +baseRevision:long
+  +edits:Edit[]
+  +inverse:Edit[]
+}
+class ProposalResult {
+  +message: string
+  +data: ChangeSet[]
+}
+class ProposalEndpoints {
+  +Map(routes): void
+}
+ProposalPage ..> ProposalEndpoints : HTTP
+ProposalEndpoints ..> ProposalHandler : invokes
+ProposalHandler ..> ChangeSet : evaluates
+ProposalHandler ..> ProposalResult : returns
+ProposalResult "1" o-- "0..*" ChangeSet : projected facts
+ChangeSet --> "0..*" Edit : groups
+@enduml

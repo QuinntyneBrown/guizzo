@@ -1,0 +1,50 @@
+@startuml
+title Register accounts — Confirm
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam maxMessageSize 280
+skinparam rectangle {
+ BorderColor #344054
+ FontColor #101828
+}
+skinparam package {
+ BorderColor #667085
+ FontColor #101828
+ BackgroundColor #F9FAFB
+}
+actor "Owner" as o
+box "Frontend — Guizzo Web" #E0F2FE
+participant "AccountPage" as p
+participant "AccountClient" as c
+end box
+box "Backend — Guizzo API" #D1FADF
+participant "AccountEndpoints" as e
+end box
+box "Backend — Application and domain" #ECFDF3
+participant "AccountHandler" as h
+end box
+box "Backend — Infrastructure" #FFF4E5
+database "SQLite" as db
+end box
+o -> p : Confirm
+p -> c : Build request
+c -> e : PUT /api/accounts/{id}/confirmation
+e -> e : Check endpoint policy
+e -> h : Confirm
+h -> db : Read ProviderAccount state
+db --> h : Snapshot or absence
+h -> h : Match selected provider (L2-011)
+alt Account removed
+h -> h : Request selection
+else Proceed
+h -> db : Replace confirmed account and invalidate plan
+db --> h : Committed revision
+end
+h --> e : AccountResult
+e --> c : Result or ProblemDetails
+c --> p : View state
+p --> o : Label owner confirmation or reason
+@enduml

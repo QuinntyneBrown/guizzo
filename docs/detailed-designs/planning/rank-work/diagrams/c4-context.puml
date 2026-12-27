@@ -1,0 +1,7 @@
+@startuml
+!include <C4/C4_Context>
+title Rank work — Context
+Person(owner, "Owner", "Single builder")
+System(g, "Guizzo", "Rank work")
+Rel(owner, g, "Rank work")
+@enduml

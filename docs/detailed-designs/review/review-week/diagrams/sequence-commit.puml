@@ -1,0 +1,50 @@
+@startuml
+title Review week — Commit
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam maxMessageSize 280
+skinparam rectangle {
+ BorderColor #344054
+ FontColor #101828
+}
+skinparam package {
+ BorderColor #667085
+ FontColor #101828
+ BackgroundColor #F9FAFB
+}
+actor "Owner" as o
+box "Frontend — Guizzo Web" #E0F2FE
+participant "WeeklyPage" as p
+participant "WeeklyClient" as c
+end box
+box "Backend — Guizzo API" #D1FADF
+participant "WeeklyEndpoints" as e
+end box
+box "Backend — Application and domain" #ECFDF3
+participant "WeeklyHandler" as h
+end box
+box "Backend — Infrastructure" #FFF4E5
+database "SQLite" as db
+end box
+o -> p : Commit
+p -> c : Build request
+c -> e : POST /api/review/commitments
+e -> e : Check endpoint policy
+e -> h : Commit
+h -> db : Read Commitment state
+db --> h : Snapshot or absence
+h -> h : Validate selected backlog versions (L2-050)
+alt Stale selection
+h -> h : Return conflicting items
+else Proceed
+h -> db : Save week and move selected items to Now without approval
+db --> h : Committed revision
+end
+h --> e : WeeklyResult
+e --> c : Result or ProblemDetails
+c --> p : View state
+p --> o : Show next commitments or reason
+@enduml

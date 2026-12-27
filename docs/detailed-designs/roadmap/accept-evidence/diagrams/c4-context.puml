@@ -1,0 +1,7 @@
+@startuml
+!include <C4/C4_Context>
+title Accept evidence — Context
+Person(owner, "Owner", "Single builder")
+System(g, "Guizzo", "Accept evidence")
+Rel(owner, g, "Accept evidence")
+@enduml

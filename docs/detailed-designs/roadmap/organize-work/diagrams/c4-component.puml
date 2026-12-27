@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Component>
+title Organize work — Component
+Person(owner, "Owner", "Single builder")
+Container(ui, "Guizzo Web", "Angular", "RoadmapPage")
+Container_Boundary(api, "Guizzo host") {
+Component(ep, "RoadmapEndpoints", "ASP.NET Core", "Checks owner access")
+Component(h, "RoadmapHandler", "C#", "Organize work")
+Component(store, "GuizzoDbContext", "EF Core", "Maps Placement")
+}
+ContainerDb(db, "Guizzo store", "SQLite")
+Rel(owner, ui, "Organize work")
+Rel(ui, ep, "Requests or observes state")
+Rel(ep, h, "Invokes")
+Rel(h, store, "Accesses Placement")
+Rel(store, db, "Executes SQL")
+@enduml

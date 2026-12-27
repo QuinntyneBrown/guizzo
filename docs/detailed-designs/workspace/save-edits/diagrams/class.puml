@@ -1,0 +1,32 @@
+@startuml
+title Save edits — structure
+skinparam classAttributeIconSize 0
+hide circle
+class EditorPage {
+  +state: EditorResult
+  +render(): void
+}
+class EditorHandler {
+  +Validate(input): EditorResult
+  +Save(input): EditorResult
+  +Reload(input): EditorResult
+}
+class EditVersion {
+  +resourceId:Guid
+  +revision:long
+  +updatedAt:Instant
+}
+class EditorResult {
+  +message: string
+  +data: EditVersion[]
+}
+class EditorEndpoints {
+  +Map(routes): void
+}
+EditorPage ..> EditorEndpoints : HTTP
+EditorEndpoints ..> EditorHandler : invokes
+EditorHandler ..> EditVersion : evaluates
+EditorHandler ..> EditorResult : returns
+EditorResult "1" o-- "0..*" EditVersion : projected facts
+EditVersion --> "1" WorkItem : references
+@enduml

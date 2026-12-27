@@ -1,0 +1,7 @@
+@startuml
+!include <C4/C4_Context>
+title Settle usage — Context
+Person(owner, "Owner", "Single builder")
+System(g, "Guizzo", "Settle usage")
+Rel(owner, g, "Settle usage")
+@enduml

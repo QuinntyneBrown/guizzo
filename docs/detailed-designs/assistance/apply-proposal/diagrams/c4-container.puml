@@ -1,0 +1,15 @@
+@startuml
+!include <C4/C4_Container>
+title Apply proposal — Container
+Person(owner, "Owner", "Single builder")
+System_Ext(lm, "LanguageModel", "On-device browser API")
+System_Boundary(g,"Guizzo") {
+Container(ui, "Guizzo Web", "Angular", "ProposalPage")
+Container(api, "Guizzo host", "ASP.NET Core", "Proposal endpoints and application logic")
+ContainerDb(db, "Guizzo store", "SQLite", "ChangeSet records")
+}
+Rel(owner, ui, "Apply proposal")
+Rel(ui, api, "Owner requests", "HTTP(S)")
+Rel(api, db, "Accesses ChangeSet", "SQL")
+Rel(ui, lm, "Uses browser model locally")
+@enduml

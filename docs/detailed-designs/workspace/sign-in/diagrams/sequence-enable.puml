@@ -1,0 +1,50 @@
+@startuml
+title Sign in — Enable
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam maxMessageSize 280
+skinparam rectangle {
+ BorderColor #344054
+ FontColor #101828
+}
+skinparam package {
+ BorderColor #667085
+ FontColor #101828
+ BackgroundColor #F9FAFB
+}
+actor "Owner" as o
+box "Frontend — Guizzo Web" #E0F2FE
+participant "SessionPage" as p
+participant "SessionClient" as c
+end box
+box "Backend — Guizzo API" #D1FADF
+participant "SessionEndpoints" as e
+end box
+box "Backend — Application and domain" #ECFDF3
+participant "SessionHandler" as h
+end box
+box "Backend — Infrastructure" #FFF4E5
+database "SQLite" as db
+end box
+o -> p : Enable
+p -> c : Build request
+c -> e : PUT /api/access
+e -> e : Check endpoint policy
+e -> h : Enable
+h -> db : Read network policy and failure count
+db --> h : Snapshot or absence
+h -> h : Validate local owner, certificate and passphrase (L2-051)
+alt Missing prerequisite
+h -> h : Keep loopback binding
+else Proceed
+h -> db : Persist access policy and restart listener
+db --> h : Committed revision
+end
+h --> e : SessionResult
+e --> c : Result or ProblemDetails
+c --> p : View state
+p --> o : Show network mode or reason
+@enduml

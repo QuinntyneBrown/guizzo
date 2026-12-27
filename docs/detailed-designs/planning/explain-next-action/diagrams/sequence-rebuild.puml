@@ -1,0 +1,47 @@
+@startuml
+title Explain next action — Rebuild
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam maxMessageSize 280
+skinparam rectangle {
+ BorderColor #344054
+ FontColor #101828
+}
+skinparam package {
+ BorderColor #667085
+ FontColor #101828
+ BackgroundColor #F9FAFB
+}
+actor "Owner" as o
+box "Frontend — Guizzo Web" #E0F2FE
+participant "NextActionPage" as p
+participant "NextActionClient" as c
+end box
+box "Backend — Guizzo API" #D1FADF
+participant "PlannerWorker" as e
+end box
+box "Backend — Application and domain" #ECFDF3
+participant "NextActionHandler" as h
+end box
+box "Backend — Infrastructure" #FFF4E5
+database "SQLite" as db
+end box
+e -> e : TICK changes
+e -> h : Rebuild
+h -> db : Read Suggestion state
+db --> h : Snapshot or absence
+h -> h : Rank dirty snapshot (L2-010)
+alt Newer input exists
+h -> h : Discard result and repeat
+else Proceed
+h -> db : Commit plan and publish revision
+db --> h : Committed revision
+end
+h --> e : NextActionResult
+e -> c : Revision event on change
+c --> p : View state
+p --> o : Refresh without moving focus or reason
+@enduml

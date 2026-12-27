@@ -1,0 +1,7 @@
+@startuml
+!include <C4/C4_Context>
+title Sign in — Context
+Person(owner, "Owner", "Single builder")
+System(g, "Guizzo", "Sign in")
+Rel(owner, g, "Sign in")
+@enduml

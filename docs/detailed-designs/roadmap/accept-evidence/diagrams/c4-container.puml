@@ -1,0 +1,13 @@
+@startuml
+!include <C4/C4_Container>
+title Accept evidence — Container
+Person(owner, "Owner", "Single builder")
+System_Boundary(g,"Guizzo") {
+Container(ui, "Guizzo Web", "Angular", "EvidencePage")
+Container(api, "Guizzo host", "ASP.NET Core", "Evidence endpoints and application logic")
+ContainerDb(db, "Guizzo store", "SQLite", "Decision records")
+}
+Rel(owner, ui, "Accept evidence")
+Rel(ui, api, "Owner requests", "HTTP(S)")
+Rel(api, db, "Accesses Decision", "SQL")
+@enduml

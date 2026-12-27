@@ -1,0 +1,7 @@
+@startuml
+!include <C4/C4_Context>
+title Simulate changes — Context
+Person(owner, "Owner", "Single builder")
+System(g, "Guizzo", "Simulate changes")
+Rel(owner, g, "Simulate changes")
+@enduml

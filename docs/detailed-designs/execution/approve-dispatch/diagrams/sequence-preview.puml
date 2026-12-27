@@ -1,0 +1,50 @@
+@startuml
+title Approve dispatch — Preview
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam maxMessageSize 280
+skinparam rectangle {
+ BorderColor #344054
+ FontColor #101828
+}
+skinparam package {
+ BorderColor #667085
+ FontColor #101828
+ BackgroundColor #F9FAFB
+}
+actor "Owner" as o
+box "Frontend — Guizzo Web" #E0F2FE
+participant "DispatchPage" as p
+participant "DispatchClient" as c
+end box
+box "Backend — Guizzo API" #D1FADF
+participant "DispatchEndpoints" as e
+end box
+box "Backend — Application and domain" #ECFDF3
+participant "DispatchHandler" as h
+end box
+box "Backend — Infrastructure" #FFF4E5
+database "SQLite" as db
+end box
+o -> p : Preview
+p -> c : Build request
+c -> e : POST /api/dispatch/previews
+e -> e : Check endpoint policy
+e -> h : Preview
+h -> db : Read Envelope state
+db --> h : Snapshot or absence
+h -> h : Validate schema, allowlists and bounds (L2-031, L2-037)
+alt Invalid or blocked
+h -> h : Return named reason without holding
+else Proceed
+h -> db : Store immutable preview bytes and facts
+db --> h : Committed revision
+end
+h --> e : DispatchResult
+e --> c : Result or ProblemDetails
+c --> p : View state
+p --> o : Display exact body and destination or reason
+@enduml

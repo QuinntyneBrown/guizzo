@@ -1,0 +1,21 @@
+@startuml
+!include <C4/C4_Component>
+title Follow job — Component
+Person(owner, "Owner", "Single builder")
+System_Ext(tutti, "Tutti", "Local job service")
+Container(ui, "Guizzo Web", "Angular", "MonitorPage")
+Container_Boundary(api, "Guizzo host") {
+Component(ep, "MonitorEndpoints", "ASP.NET Core", "Checks owner access")
+Component(worker, "PlannerWorker", "BackgroundService", "Processes due work")
+Component(h, "MonitorHandler", "C#", "Follow job")
+Component(store, "GuizzoDbContext", "EF Core", "Maps JobSnapshot")
+}
+ContainerDb(db, "Guizzo store", "SQLite")
+Rel(owner, ui, "Follow job")
+Rel(ui, ep, "Requests or observes state")
+Rel(ep, h, "Invokes")
+Rel(h, store, "Accesses JobSnapshot")
+Rel(store, db, "Executes SQL")
+Rel(worker, h, "Runs due pass")
+Rel(h, tutti, "Calls approved routes", "HTTPS")
+@enduml

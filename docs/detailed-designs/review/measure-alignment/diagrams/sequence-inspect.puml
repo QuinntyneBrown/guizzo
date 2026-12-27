@@ -1,0 +1,49 @@
+@startuml
+title Measure alignment — Inspect
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam maxMessageSize 280
+skinparam rectangle {
+ BorderColor #344054
+ FontColor #101828
+}
+skinparam package {
+ BorderColor #667085
+ FontColor #101828
+ BackgroundColor #F9FAFB
+}
+actor "Owner" as o
+box "Frontend — Guizzo Web" #E0F2FE
+participant "AlignmentPage" as p
+participant "AlignmentClient" as c
+end box
+box "Backend — Guizzo API" #D1FADF
+participant "AlignmentEndpoints" as e
+end box
+box "Backend — Application and domain" #ECFDF3
+participant "AlignmentHandler" as h
+end box
+box "Backend — Infrastructure" #FFF4E5
+database "SQLite" as db
+end box
+o -> p : Inspect
+p -> c : Build request
+c -> e : GET /api/review/drift
+e -> e : Check endpoint policy
+e -> h : Inspect
+h -> db : Read AcceptedWork state
+db --> h : Snapshot or absence
+h -> h : Join period activity to goals and backlog (L2-027)
+alt No departures
+h -> h : Name period with no detected drift
+else Proceed
+h -> h : List unaligned share and affected goals or items
+end
+h --> e : AlignmentResult
+e --> c : Result or ProblemDetails
+c --> p : View state
+p --> o : Link each reason to its source or reason
+@enduml

@@ -1,0 +1,49 @@
+@startuml
+title Organize work — Browse
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam maxMessageSize 280
+skinparam rectangle {
+ BorderColor #344054
+ FontColor #101828
+}
+skinparam package {
+ BorderColor #667085
+ FontColor #101828
+ BackgroundColor #F9FAFB
+}
+actor "Owner" as o
+box "Frontend — Guizzo Web" #E0F2FE
+participant "RoadmapPage" as p
+participant "RoadmapClient" as c
+end box
+box "Backend — Guizzo API" #D1FADF
+participant "RoadmapEndpoints" as e
+end box
+box "Backend — Application and domain" #ECFDF3
+participant "RoadmapHandler" as h
+end box
+box "Backend — Infrastructure" #FFF4E5
+database "SQLite" as db
+end box
+o -> p : Browse
+p -> c : Build request
+c -> e : GET /api/plan/items
+e -> e : Check endpoint policy
+e -> h : Browse
+h -> db : Read Placement state
+db --> h : Snapshot or absence
+h -> h : Group filtered items by chosen dimension (L2-006)
+alt Missing date or goal
+h -> h : Include labelled fallback group
+else Proceed
+h -> h : Page stable groups with filter summary
+end
+h --> e : RoadmapResult
+e --> c : Result or ProblemDetails
+c --> p : View state
+p --> o : Show rows and clear filters action or reason
+@enduml

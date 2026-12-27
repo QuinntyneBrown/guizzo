@@ -1,0 +1,49 @@
+@startuml
+title Forecast usage — Compare
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam maxMessageSize 280
+skinparam rectangle {
+ BorderColor #344054
+ FontColor #101828
+}
+skinparam package {
+ BorderColor #667085
+ FontColor #101828
+ BackgroundColor #F9FAFB
+}
+actor "Owner" as o
+box "Frontend — Guizzo Web" #E0F2FE
+participant "ForecastPage" as p
+participant "ForecastClient" as c
+end box
+box "Backend — Guizzo API" #D1FADF
+participant "ForecastEndpoints" as e
+end box
+box "Backend — Application and domain" #ECFDF3
+participant "ForecastHandler" as h
+end box
+box "Backend — Infrastructure" #FFF4E5
+database "SQLite" as db
+end box
+o -> p : Compare
+p -> c : Build request
+c -> e : GET /api/windows/history
+e -> e : Check endpoint policy
+e -> h : Compare
+h -> db : Read WindowSummary state
+db --> h : Snapshot or absence
+h -> h : Divide used by usable per period (L2-028)
+alt Undefined ratio
+h -> h : Explain omission from averages
+else Proceed
+h -> h : Group by account, window and unit
+end
+h --> e : ForecastResult
+e --> c : Result or ProblemDetails
+c --> p : View state
+p --> o : Show actual unused and efficiency or reason
+@enduml

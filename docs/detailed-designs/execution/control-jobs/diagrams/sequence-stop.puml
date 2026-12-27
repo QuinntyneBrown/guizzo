@@ -1,0 +1,50 @@
+@startuml
+title Control jobs — Stop
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam maxMessageSize 280
+skinparam rectangle {
+ BorderColor #344054
+ FontColor #101828
+}
+skinparam package {
+ BorderColor #667085
+ FontColor #101828
+ BackgroundColor #F9FAFB
+}
+actor "Owner" as o
+box "Frontend — Guizzo Web" #E0F2FE
+participant "ControlPage" as p
+participant "ControlClient" as c
+end box
+box "Backend — Guizzo API" #D1FADF
+participant "ControlEndpoints" as e
+end box
+box "Backend — Application and domain" #ECFDF3
+participant "ControlHandler" as h
+end box
+box "Backend — Infrastructure" #FFF4E5
+database "SQLite" as db
+end box
+o -> p : Stop
+p -> c : Build request
+c -> e : POST /api/dispatch/stop
+e -> e : Check endpoint policy
+e -> h : Stop
+h -> db : Read JobControl state
+db --> h : Snapshot or absence
+h -> h : Check sender state (L2-033)
+alt Already stopped
+h -> h : Return existing stop state
+else Proceed
+h -> db : Fence sends without issuing cancellations
+db --> h : Committed revision
+end
+h --> e : ControlResult
+e --> c : Result or ProblemDetails
+c --> p : View state
+p --> o : Explain that running jobs continue or reason
+@enduml

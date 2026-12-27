@@ -1,0 +1,50 @@
+@startuml
+title Adapt workspace — Configure
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam maxMessageSize 280
+skinparam rectangle {
+ BorderColor #344054
+ FontColor #101828
+}
+skinparam package {
+ BorderColor #667085
+ FontColor #101828
+ BackgroundColor #F9FAFB
+}
+actor "Owner" as o
+box "Frontend — Guizzo Web" #E0F2FE
+participant "DisplayPage" as p
+participant "DisplayClient" as c
+end box
+box "Backend — Guizzo API" #D1FADF
+participant "DisplayEndpoints" as e
+end box
+box "Backend — Application and domain" #ECFDF3
+participant "DisplayHandler" as h
+end box
+box "Backend — Infrastructure" #FFF4E5
+database "SQLite" as db
+end box
+o -> p : Configure
+p -> c : Build request
+c -> e : PUT /api/settings/display
+e -> e : Check endpoint policy
+e -> h : Configure
+h -> db : Read DisplaySettings state
+db --> h : Snapshot or absence
+h -> h : Validate theme, zone and freshness (L2-060, L2-061, L2-066)
+alt Invalid preference
+h -> h : Keep previous settings
+else Proceed
+h -> db : Persist choices and respect device motion preference
+db --> h : Committed revision
+end
+h --> e : DisplayResult
+e --> c : Result or ProblemDetails
+c --> p : View state
+p --> o : Apply tokens and reflow navigation or reason
+@enduml

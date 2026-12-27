@@ -1,0 +1,7 @@
+@startuml
+!include <C4/C4_Context>
+title Explain next action — Context
+Person(owner, "Owner", "Single builder")
+System(g, "Guizzo", "Explain next action")
+Rel(owner, g, "Explain next action")
+@enduml

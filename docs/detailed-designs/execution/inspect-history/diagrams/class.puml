@@ -1,0 +1,32 @@
+@startuml
+title Inspect history — structure
+skinparam classAttributeIconSize 0
+hide circle
+class HistoryPage {
+  +state: HistoryResult
+  +render(): void
+}
+class HistoryHandler {
+  +Inspect(input): HistoryResult
+}
+class AuditEvent {
+  +dispatchId:Guid
+  +sequence:long
+  +at:Instant
+  +actor:string
+  +outcome:string
+}
+class HistoryResult {
+  +message: string
+  +data: AuditEvent[]
+}
+class HistoryEndpoints {
+  +Map(routes): void
+}
+HistoryPage ..> HistoryEndpoints : HTTP
+HistoryEndpoints ..> HistoryHandler : invokes
+HistoryHandler ..> AuditEvent : evaluates
+HistoryHandler ..> HistoryResult : returns
+HistoryResult "1" o-- "0..*" AuditEvent : projected facts
+AuditEvent --> "0..1" Envelope : references
+@enduml

@@ -1,0 +1,7 @@
+@startuml
+!include <C4/C4_Context>
+title Record allowances — Context
+Person(owner, "Owner", "Single builder")
+System(g, "Guizzo", "Record allowances")
+Rel(owner, g, "Record allowances")
+@enduml

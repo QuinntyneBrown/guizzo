@@ -1,0 +1,15 @@
+@startuml
+!include <C4/C4_Container>
+title Connect Tutti — Container
+Person(owner, "Owner", "Single builder")
+System_Ext(tutti, "Tutti", "Local job service")
+System_Boundary(g,"Guizzo") {
+Container(ui, "Guizzo Web", "Angular", "ConnectionPage")
+Container(api, "Guizzo host", "ASP.NET Core", "Connection endpoints and application logic")
+ContainerDb(db, "Guizzo store", "SQLite", "ClientSettings records")
+}
+Rel(owner, ui, "Connect Tutti")
+Rel(ui, api, "Owner requests", "HTTP(S)")
+Rel(api, db, "Accesses ClientSettings", "SQL")
+Rel(api, tutti, "Calls approved routes", "HTTPS")
+@enduml

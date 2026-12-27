@@ -1,0 +1,13 @@
+@startuml
+!include <C4/C4_Container>
+title Settle usage — Container
+Person(owner, "Owner", "Single builder")
+System_Boundary(g,"Guizzo") {
+Container(ui, "Guizzo Web", "Angular", "SettlementPage")
+Container(api, "Guizzo host", "ASP.NET Core", "Settlement endpoints and application logic")
+ContainerDb(db, "Guizzo store", "SQLite", "Reservation records")
+}
+Rel(owner, ui, "Settle usage")
+Rel(ui, api, "Owner requests", "HTTP(S)")
+Rel(api, db, "Accesses Reservation", "SQL")
+@enduml

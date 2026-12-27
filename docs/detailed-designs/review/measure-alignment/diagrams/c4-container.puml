@@ -1,0 +1,13 @@
+@startuml
+!include <C4/C4_Container>
+title Measure alignment — Container
+Person(owner, "Owner", "Single builder")
+System_Boundary(g,"Guizzo") {
+Container(ui, "Guizzo Web", "Angular", "AlignmentPage")
+Container(api, "Guizzo host", "ASP.NET Core", "Alignment endpoints and application logic")
+ContainerDb(db, "Guizzo store", "SQLite", "AcceptedWork records")
+}
+Rel(owner, ui, "Measure alignment")
+Rel(ui, api, "Owner requests", "HTTP(S)")
+Rel(api, db, "Accesses AcceptedWork", "SQL")
+@enduml

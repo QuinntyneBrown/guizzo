@@ -1,0 +1,34 @@
+@startuml
+title Recover dispatch — structure
+skinparam classAttributeIconSize 0
+hide circle
+class RecoveryPage {
+  +state: RecoveryResult
+  +render(): void
+}
+class RecoveryHandler {
+  +Resume(input): RecoveryResult
+  +Replay(input): RecoveryResult
+  +Lookup(input): RecoveryResult
+  +Classify(input): RecoveryResult
+}
+class PendingAttempt {
+  +key:string
+  +firstSend:Instant
+  +jobId:Guid?
+  +retryAt:Instant?
+}
+class RecoveryResult {
+  +message: string
+  +data: PendingAttempt[]
+}
+class RecoveryEndpoints {
+  +Map(routes): void
+}
+RecoveryPage ..> RecoveryEndpoints : HTTP
+RecoveryEndpoints ..> RecoveryHandler : invokes
+RecoveryHandler ..> PendingAttempt : evaluates
+RecoveryHandler ..> RecoveryResult : returns
+RecoveryResult "1" o-- "0..*" PendingAttempt : projected facts
+PendingAttempt --> "1" Envelope : references
+@enduml

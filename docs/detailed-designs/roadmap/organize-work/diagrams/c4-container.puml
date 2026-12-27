@@ -1,0 +1,13 @@
+@startuml
+!include <C4/C4_Container>
+title Organize work — Container
+Person(owner, "Owner", "Single builder")
+System_Boundary(g,"Guizzo") {
+Container(ui, "Guizzo Web", "Angular", "RoadmapPage")
+Container(api, "Guizzo host", "ASP.NET Core", "Roadmap endpoints and application logic")
+ContainerDb(db, "Guizzo store", "SQLite", "Placement records")
+}
+Rel(owner, ui, "Organize work")
+Rel(ui, api, "Owner requests", "HTTP(S)")
+Rel(api, db, "Accesses Placement", "SQL")
+@enduml

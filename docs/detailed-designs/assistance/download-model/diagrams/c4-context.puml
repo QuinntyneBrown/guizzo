@@ -1,0 +1,9 @@
+@startuml
+!include <C4/C4_Context>
+title Download model — Context
+Person(owner, "Owner", "Single builder")
+System_Ext(lm, "LanguageModel", "On-device browser API")
+System(g, "Guizzo", "Download model")
+Rel(owner, g, "Download model")
+Rel(g, lm, "Uses browser model locally")
+@enduml

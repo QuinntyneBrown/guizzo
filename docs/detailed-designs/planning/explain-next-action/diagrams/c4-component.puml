@@ -1,0 +1,19 @@
+@startuml
+!include <C4/C4_Component>
+title Explain next action — Component
+Person(owner, "Owner", "Single builder")
+Container(ui, "Guizzo Web", "Angular", "NextActionPage")
+Container_Boundary(api, "Guizzo host") {
+Component(ep, "NextActionEndpoints", "ASP.NET Core", "Checks owner access")
+Component(worker, "PlannerWorker", "BackgroundService", "Processes due work")
+Component(h, "NextActionHandler", "C#", "Explain next action")
+Component(store, "GuizzoDbContext", "EF Core", "Maps Suggestion")
+}
+ContainerDb(db, "Guizzo store", "SQLite")
+Rel(owner, ui, "Explain next action")
+Rel(ui, ep, "Requests or observes state")
+Rel(ep, h, "Invokes")
+Rel(h, store, "Accesses Suggestion")
+Rel(store, db, "Executes SQL")
+Rel(worker, h, "Runs due pass")
+@enduml

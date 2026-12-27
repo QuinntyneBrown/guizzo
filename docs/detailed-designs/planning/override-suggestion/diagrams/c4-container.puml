@@ -1,0 +1,13 @@
+@startuml
+!include <C4/C4_Container>
+title Override suggestion — Container
+Person(owner, "Owner", "Single builder")
+System_Boundary(g,"Guizzo") {
+Container(ui, "Guizzo Web", "Angular", "OverridePage")
+Container(api, "Guizzo host", "ASP.NET Core", "Override endpoints and application logic")
+ContainerDb(db, "Guizzo store", "SQLite", "Preference records")
+}
+Rel(owner, ui, "Override suggestion")
+Rel(ui, api, "Owner requests", "HTTP(S)")
+Rel(api, db, "Accesses Preference", "SQL")
+@enduml

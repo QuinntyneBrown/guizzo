@@ -1,0 +1,7 @@
+@startuml
+!include <C4/C4_Context>
+title Set a goal — Context
+Person(owner, "Owner", "Single builder")
+System(g, "Guizzo", "Set a goal")
+Rel(owner, g, "Set a goal")
+@enduml

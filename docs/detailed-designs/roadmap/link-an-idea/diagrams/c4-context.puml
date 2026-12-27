@@ -1,0 +1,7 @@
+@startuml
+!include <C4/C4_Context>
+title Link an idea — Context
+Person(owner, "Owner", "Single builder")
+System(g, "Guizzo", "Link an idea")
+Rel(owner, g, "Link an idea")
+@enduml

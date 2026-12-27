@@ -1,0 +1,58 @@
+@startuml
+title Start workflow — Start
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam maxMessageSize 280
+skinparam rectangle {
+ BorderColor #344054
+ FontColor #101828
+}
+skinparam package {
+ BorderColor #667085
+ FontColor #101828
+ BackgroundColor #F9FAFB
+}
+actor "Owner" as o
+box "Frontend — Guizzo Web" #E0F2FE
+participant "WorkflowPage" as p
+participant "WorkflowClient" as c
+end box
+box "Backend — Guizzo API" #D1FADF
+participant "WorkflowEndpoints" as e
+end box
+box "Backend — Application and domain" #ECFDF3
+participant "WorkflowHandler" as h
+end box
+box "Backend — Infrastructure" #FFF4E5
+database "SQLite" as db
+end box
+participant "Tutti" as t
+o -> p : Start
+p -> c : Build request
+c -> e : POST /api/workflows/{id}/start
+e -> e : Check endpoint policy
+e -> h : Start
+h -> db : Read WorkflowRun state
+db --> h : Snapshot or absence
+h -> h : Verify exact parameters and acknowledgement (L2-043)
+alt Changed or not accepted
+h -> h : Return to preview
+else Proceed
+h -> t : POST /api/client/workflows/{id}/runs
+alt Transport fault or error status
+t --> h : Failure or uncertain outcome
+h -> h : Apply route error policy and skip success write
+else Successful reply
+t --> h : Contract response
+h -> db : Save run ID with unknown usage
+db --> h : Committed revision
+end
+end
+h --> e : WorkflowResult
+e --> c : Result or ProblemDetails
+c --> p : View state
+p --> o : Open read-only steps or reason
+@enduml

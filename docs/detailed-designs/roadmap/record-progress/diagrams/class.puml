@@ -1,0 +1,32 @@
+@startuml
+title Record progress — structure
+skinparam classAttributeIconSize 0
+hide circle
+class ProgressPage {
+  +state: ProgressResult
+  +render(): void
+}
+class ProgressHandler {
+  +Record(input): ProgressResult
+  +Measure(input): ProgressResult
+}
+class CheckIn {
+  +goalId:Guid
+  +value:decimal
+  +at:Instant
+  +note:string
+}
+class ProgressResult {
+  +message: string
+  +data: CheckIn[]
+}
+class ProgressEndpoints {
+  +Map(routes): void
+}
+ProgressPage ..> ProgressEndpoints : HTTP
+ProgressEndpoints ..> ProgressHandler : invokes
+ProgressHandler ..> CheckIn : evaluates
+ProgressHandler ..> ProgressResult : returns
+ProgressResult "1" o-- "0..*" CheckIn : projected facts
+CheckIn --> "1" GoalRecord : references
+@enduml

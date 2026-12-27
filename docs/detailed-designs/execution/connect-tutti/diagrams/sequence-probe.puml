@@ -1,0 +1,58 @@
+@startuml
+title Connect Tutti — Probe
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam maxMessageSize 280
+skinparam rectangle {
+ BorderColor #344054
+ FontColor #101828
+}
+skinparam package {
+ BorderColor #667085
+ FontColor #101828
+ BackgroundColor #F9FAFB
+}
+actor "Owner" as o
+box "Frontend — Guizzo Web" #E0F2FE
+participant "ConnectionPage" as p
+participant "ConnectionClient" as c
+end box
+box "Backend — Guizzo API" #D1FADF
+participant "ConnectionEndpoints" as e
+end box
+box "Backend — Application and domain" #ECFDF3
+participant "ConnectionHandler" as h
+end box
+box "Backend — Infrastructure" #FFF4E5
+database "SQLite" as db
+end box
+participant "Tutti" as t
+o -> p : Probe
+p -> c : Build request
+c -> e : POST /api/connection/test
+e -> e : Check endpoint policy
+e -> h : Probe
+h -> db : Read ClientSettings state
+db --> h : Snapshot or absence
+h -> h : Check configured endpoint and token presence (L2-036, L2-052)
+alt Missing configuration or failed TLS
+h -> h : Keep planning available and show remedy
+else Proceed
+h -> t : GET /api/client
+alt Transport fault or error status
+t --> h : Failure or uncertain outcome
+h -> h : Apply route error policy and skip success write
+else Successful reply
+t --> h : Contract response
+h -> db : Record client name and contact time
+db --> h : Committed revision
+end
+end
+h --> e : ConnectionResult
+e --> c : Result or ProblemDetails
+c --> p : View state
+p --> o : Show verified destination or reason
+@enduml

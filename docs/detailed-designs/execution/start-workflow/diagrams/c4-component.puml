@@ -1,0 +1,19 @@
+@startuml
+!include <C4/C4_Component>
+title Start workflow — Component
+Person(owner, "Owner", "Single builder")
+System_Ext(tutti, "Tutti", "Local job service")
+Container(ui, "Guizzo Web", "Angular", "WorkflowPage")
+Container_Boundary(api, "Guizzo host") {
+Component(ep, "WorkflowEndpoints", "ASP.NET Core", "Checks owner access")
+Component(h, "WorkflowHandler", "C#", "Start workflow")
+Component(store, "GuizzoDbContext", "EF Core", "Maps WorkflowRun")
+}
+ContainerDb(db, "Guizzo store", "SQLite")
+Rel(owner, ui, "Start workflow")
+Rel(ui, ep, "Requests or observes state")
+Rel(ep, h, "Invokes")
+Rel(h, store, "Accesses WorkflowRun")
+Rel(store, db, "Executes SQL")
+Rel(h, tutti, "Calls approved routes", "HTTPS")
+@enduml

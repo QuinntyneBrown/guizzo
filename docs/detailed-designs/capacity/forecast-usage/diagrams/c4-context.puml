@@ -1,0 +1,7 @@
+@startuml
+!include <C4/C4_Context>
+title Forecast usage — Context
+Person(owner, "Owner", "Single builder")
+System(g, "Guizzo", "Forecast usage")
+Rel(owner, g, "Forecast usage")
+@enduml

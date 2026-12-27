@@ -1,0 +1,7 @@
+@startuml
+!include <C4/C4_Context>
+title Review week — Context
+Person(owner, "Owner", "Single builder")
+System(g, "Guizzo", "Review week")
+Rel(owner, g, "Review week")
+@enduml

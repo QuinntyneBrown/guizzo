@@ -1,0 +1,7 @@
+@startuml
+!include <C4/C4_Context>
+title Inspect history — Context
+Person(owner, "Owner", "Single builder")
+System(g, "Guizzo", "Inspect history")
+Rel(owner, g, "Inspect history")
+@enduml

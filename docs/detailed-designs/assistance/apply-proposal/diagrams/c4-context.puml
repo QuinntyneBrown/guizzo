@@ -1,0 +1,9 @@
+@startuml
+!include <C4/C4_Context>
+title Apply proposal — Context
+Person(owner, "Owner", "Single builder")
+System_Ext(lm, "LanguageModel", "On-device browser API")
+System(g, "Guizzo", "Apply proposal")
+Rel(owner, g, "Apply proposal")
+Rel(g, lm, "Uses browser model locally")
+@enduml

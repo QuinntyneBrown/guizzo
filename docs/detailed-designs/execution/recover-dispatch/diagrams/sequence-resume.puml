@@ -1,0 +1,47 @@
+@startuml
+title Recover dispatch — Resume
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam maxMessageSize 280
+skinparam rectangle {
+ BorderColor #344054
+ FontColor #101828
+}
+skinparam package {
+ BorderColor #667085
+ FontColor #101828
+ BackgroundColor #F9FAFB
+}
+actor "Owner" as o
+box "Frontend — Guizzo Web" #E0F2FE
+participant "RecoveryPage" as p
+participant "RecoveryClient" as c
+end box
+box "Backend — Guizzo API" #D1FADF
+participant "PlannerWorker" as e
+end box
+box "Backend — Application and domain" #ECFDF3
+participant "RecoveryHandler" as h
+end box
+box "Backend — Infrastructure" #FFF4E5
+database "SQLite" as db
+end box
+e -> e : TICK startup
+e -> h : Resume
+h -> db : Read PendingAttempt state
+db --> h : Snapshot or absence
+h -> h : Acquire lease and scan pending rows (L2-056)
+alt Another pass holds lease
+h -> h : Skip duplicate pass
+else Proceed
+h -> db : Reconcile each open attempt before opening send gate
+db --> h : Committed revision
+end
+h --> e : RecoveryResult
+e -> c : Revision event on change
+c --> p : View state
+p --> o : Show recovered state or reason
+@enduml

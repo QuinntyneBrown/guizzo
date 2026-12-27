@@ -1,0 +1,31 @@
+@startuml
+title Sign in — structure
+skinparam classAttributeIconSize 0
+hide circle
+class SessionPage {
+  +state: SessionResult
+  +render(): void
+}
+class SessionHandler {
+  +Enable(input): SessionResult
+  +Authenticate(input): SessionResult
+}
+class AccessPolicy {
+  +network:bool
+  +certificateSet:bool
+  +revision:long
+}
+class SessionResult {
+  +message: string
+  +data: AccessPolicy[]
+}
+class SessionEndpoints {
+  +Map(routes): void
+}
+SessionPage ..> SessionEndpoints : HTTP
+SessionEndpoints ..> SessionHandler : invokes
+SessionHandler ..> AccessPolicy : evaluates
+SessionHandler ..> SessionResult : returns
+SessionResult "1" o-- "0..*" AccessPolicy : projected facts
+AccessPolicy --> "0..*" OwnerSession : groups
+@enduml

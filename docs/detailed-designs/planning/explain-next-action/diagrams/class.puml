@@ -1,0 +1,32 @@
+@startuml
+title Explain next action — structure
+skinparam classAttributeIconSize 0
+hide circle
+class NextActionPage {
+  +state: NextActionResult
+  +render(): void
+}
+class NextActionHandler {
+  +Explain(input): NextActionResult
+  +Rebuild(input): NextActionResult
+}
+class Suggestion {
+  +itemId:Guid?
+  +reason:string
+  +revision:long
+  +alternatives:Choice[]
+}
+class NextActionResult {
+  +message: string
+  +data: Suggestion[]
+}
+class NextActionEndpoints {
+  +Map(routes): void
+}
+NextActionPage ..> NextActionEndpoints : HTTP
+NextActionEndpoints ..> NextActionHandler : invokes
+NextActionHandler ..> Suggestion : evaluates
+NextActionHandler ..> NextActionResult : returns
+NextActionResult "1" o-- "0..*" Suggestion : projected facts
+Suggestion --> "0..*" Candidate : groups
+@enduml

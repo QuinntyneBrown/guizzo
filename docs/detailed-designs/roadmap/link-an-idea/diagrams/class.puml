@@ -1,0 +1,33 @@
+@startuml
+title Link an idea — structure
+skinparam classAttributeIconSize 0
+hide circle
+class InboxPage {
+  +state: InboxResult
+  +render(): void
+}
+class InboxHandler {
+  +Capture(input): InboxResult
+  +Link(input): InboxResult
+  +Detach(input): InboxResult
+}
+class Idea {
+  +id:Guid
+  +title:string
+  +featureId:Guid?
+  +revision:long
+}
+class InboxResult {
+  +message: string
+  +data: Idea[]
+}
+class InboxEndpoints {
+  +Map(routes): void
+}
+InboxPage ..> InboxEndpoints : HTTP
+InboxEndpoints ..> InboxHandler : invokes
+InboxHandler ..> Idea : evaluates
+InboxHandler ..> InboxResult : returns
+InboxResult "1" o-- "0..*" Idea : projected facts
+Idea --> "0..1" Feature : references
+@enduml

@@ -1,0 +1,33 @@
+@startuml
+title Adapt workspace — structure
+skinparam classAttributeIconSize 0
+hide circle
+class DisplayPage {
+  +state: DisplayResult
+  +render(): void
+}
+class DisplayHandler {
+  +Configure(input): DisplayResult
+  +Load(input): DisplayResult
+  +Reorder(input): DisplayResult
+}
+class DisplaySettings {
+  +theme:Theme
+  +zone:string
+  +freshness:Duration
+  +revision:long
+}
+class DisplayResult {
+  +message: string
+  +data: DisplaySettings[]
+}
+class DisplayEndpoints {
+  +Map(routes): void
+}
+DisplayPage ..> DisplayEndpoints : HTTP
+DisplayEndpoints ..> DisplayHandler : invokes
+DisplayHandler ..> DisplaySettings : evaluates
+DisplayHandler ..> DisplayResult : returns
+DisplayResult "1" o-- "0..*" DisplaySettings : projected facts
+DisplaySettings --> "1" Workspace : references
+@enduml

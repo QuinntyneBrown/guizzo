@@ -1,0 +1,32 @@
+@startuml
+title Organize work — structure
+skinparam classAttributeIconSize 0
+hide circle
+class RoadmapPage {
+  +state: RoadmapResult
+  +render(): void
+}
+class RoadmapHandler {
+  +Browse(input): RoadmapResult
+  +Move(input): RoadmapResult
+}
+class Placement {
+  +itemId:Guid
+  +horizon:Horizon
+  +position:int
+  +due:Date?
+}
+class RoadmapResult {
+  +message: string
+  +data: Placement[]
+}
+class RoadmapEndpoints {
+  +Map(routes): void
+}
+RoadmapPage ..> RoadmapEndpoints : HTTP
+RoadmapEndpoints ..> RoadmapHandler : invokes
+RoadmapHandler ..> Placement : evaluates
+RoadmapHandler ..> RoadmapResult : returns
+RoadmapResult "1" o-- "0..*" Placement : projected facts
+Placement --> "1" WorkItem : references
+@enduml

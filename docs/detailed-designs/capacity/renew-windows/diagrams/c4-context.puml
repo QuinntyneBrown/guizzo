@@ -1,0 +1,7 @@
+@startuml
+!include <C4/C4_Context>
+title Renew windows — Context
+Person(owner, "Owner", "Single builder")
+System(g, "Guizzo", "Renew windows")
+Rel(owner, g, "Renew windows")
+@enduml

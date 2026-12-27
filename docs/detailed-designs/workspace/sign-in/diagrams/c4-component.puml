@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Component>
+title Sign in — Component
+Person(owner, "Owner", "Single builder")
+Container(ui, "Guizzo Web", "Angular", "SessionPage")
+Container_Boundary(api, "Guizzo host") {
+Component(ep, "SessionEndpoints", "ASP.NET Core", "Checks owner access")
+Component(h, "SessionHandler", "C#", "Sign in")
+Component(store, "GuizzoDbContext", "EF Core", "Maps AccessPolicy")
+}
+ContainerDb(db, "Guizzo store", "SQLite")
+Rel(owner, ui, "Sign in")
+Rel(ui, ep, "Requests or observes state")
+Rel(ep, h, "Invokes")
+Rel(h, store, "Accesses AccessPolicy")
+Rel(store, db, "Executes SQL")
+@enduml

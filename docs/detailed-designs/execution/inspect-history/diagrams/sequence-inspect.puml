@@ -1,0 +1,49 @@
+@startuml
+title Inspect history — Inspect
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam maxMessageSize 280
+skinparam rectangle {
+ BorderColor #344054
+ FontColor #101828
+}
+skinparam package {
+ BorderColor #667085
+ FontColor #101828
+ BackgroundColor #F9FAFB
+}
+actor "Owner" as o
+box "Frontend — Guizzo Web" #E0F2FE
+participant "HistoryPage" as p
+participant "HistoryClient" as c
+end box
+box "Backend — Guizzo API" #D1FADF
+participant "HistoryEndpoints" as e
+end box
+box "Backend — Application and domain" #ECFDF3
+participant "HistoryHandler" as h
+end box
+box "Backend — Infrastructure" #FFF4E5
+database "SQLite" as db
+end box
+o -> p : Inspect
+p -> c : Build request
+c -> e : GET /api/dispatch/{id}/history
+e -> e : Check endpoint policy
+e -> h : Inspect
+h -> db : Read AuditEvent state
+db --> h : Snapshot or absence
+h -> h : Resolve attempt and ordered event range (L2-044)
+alt No matching events
+h -> h : Return empty timeline
+else Proceed
+h -> h : Page redacted actor, instant and outcome records
+end
+h --> e : HistoryResult
+e --> c : Result or ProblemDetails
+c --> p : View state
+p --> o : Show decision through settlement or reason
+@enduml

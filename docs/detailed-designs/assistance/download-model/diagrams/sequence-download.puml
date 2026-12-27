@@ -1,0 +1,35 @@
+@startuml
+title Download model — Download
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam maxMessageSize 280
+skinparam rectangle {
+ BorderColor #344054
+ FontColor #101828
+}
+skinparam package {
+ BorderColor #667085
+ FontColor #101828
+ BackgroundColor #F9FAFB
+}
+actor "Owner" as o
+box "Frontend — Guizzo Web" #E0F2FE
+participant "DownloadPage" as p
+participant "DownloadHandler" as h
+participant "LanguageModel" as lm
+end box
+o -> p : Download
+p -> h : LOCAL click
+h -> lm : Call create from activated click and observe progress (L2-045)
+lm --> h : Local result
+alt Cancelled or failed
+h -> h : Abort wait and offer retry
+else Proceed
+h -> h : Retain ready session in memory
+end
+h --> p : Local state
+p --> o : Announce status without moving focus or reason
+@enduml

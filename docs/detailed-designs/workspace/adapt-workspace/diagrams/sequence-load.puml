@@ -1,0 +1,49 @@
+@startuml
+title Adapt workspace — Load
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam maxMessageSize 280
+skinparam rectangle {
+ BorderColor #344054
+ FontColor #101828
+}
+skinparam package {
+ BorderColor #667085
+ FontColor #101828
+ BackgroundColor #F9FAFB
+}
+actor "Owner" as o
+box "Frontend — Guizzo Web" #E0F2FE
+participant "DisplayPage" as p
+participant "DisplayClient" as c
+end box
+box "Backend — Guizzo API" #D1FADF
+participant "DisplayEndpoints" as e
+end box
+box "Backend — Application and domain" #ECFDF3
+participant "DisplayHandler" as h
+end box
+box "Backend — Infrastructure" #FFF4E5
+database "SQLite" as db
+end box
+o -> p : Load
+p -> c : Build request
+c -> e : GET /api/next
+e -> e : Check endpoint policy
+e -> h : Load
+h -> db : Read DisplaySettings state
+db --> h : Snapshot or absence
+h -> h : Read indexed plan projection (L2-062, L2-063)
+alt No known outcome
+h -> h : Label missing measure explicitly
+else Proceed
+h -> h : Return first action before paged history
+end
+h --> e : DisplayResult
+e --> c : Result or ProblemDetails
+c --> p : View state
+p --> o : Separate activity from progress or reason
+@enduml

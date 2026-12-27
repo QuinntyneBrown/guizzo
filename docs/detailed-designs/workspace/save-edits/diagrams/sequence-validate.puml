@@ -1,0 +1,49 @@
+@startuml
+title Save edits — Validate
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam maxMessageSize 280
+skinparam rectangle {
+ BorderColor #344054
+ FontColor #101828
+}
+skinparam package {
+ BorderColor #667085
+ FontColor #101828
+ BackgroundColor #F9FAFB
+}
+actor "Owner" as o
+box "Frontend — Guizzo Web" #E0F2FE
+participant "EditorPage" as p
+participant "EditorClient" as c
+end box
+box "Backend — Guizzo API" #D1FADF
+participant "EditorEndpoints" as e
+end box
+box "Backend — Application and domain" #ECFDF3
+participant "EditorHandler" as h
+end box
+box "Backend — Infrastructure" #FFF4E5
+database "SQLite" as db
+end box
+o -> p : Validate
+p -> c : Build request
+c -> e : PUT /api/work/{id}
+e -> e : Check endpoint policy
+e -> h : Validate
+h -> db : Read EditVersion state
+db --> h : Snapshot or absence
+h -> h : Check body size, schema and repository URL (L2-053, L2-054)
+alt Oversized or unsafe input
+h -> h : Return problem response before writes
+else Proceed
+h -> h : Pass allowed fields to versioned save
+end
+h --> e : EditorResult
+e --> c : Result or ProblemDetails
+c --> p : View state
+p --> o : Show field feedback or reason
+@enduml

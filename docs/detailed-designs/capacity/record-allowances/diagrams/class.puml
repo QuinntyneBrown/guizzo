@@ -1,0 +1,34 @@
+@startuml
+title Record allowances — structure
+skinparam classAttributeIconSize 0
+hide circle
+class BalancePage {
+  +state: BalanceResult
+  +render(): void
+}
+class BalanceHandler {
+  +Define(input): BalanceResult
+  +Observe(input): BalanceResult
+  +Refresh(input): BalanceResult
+}
+class Observation {
+  +windowId:Guid
+  +amount:decimal
+  +unit:Unit
+  +source:Source
+  +at:Instant
+}
+class BalanceResult {
+  +message: string
+  +data: Observation[]
+}
+class BalanceEndpoints {
+  +Map(routes): void
+}
+BalancePage ..> BalanceEndpoints : HTTP
+BalanceEndpoints ..> BalanceHandler : invokes
+BalanceHandler ..> Observation : evaluates
+BalanceHandler ..> BalanceResult : returns
+BalanceResult "1" o-- "0..*" Observation : projected facts
+Observation --> "1" Period : references
+@enduml

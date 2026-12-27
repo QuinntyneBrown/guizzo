@@ -1,0 +1,32 @@
+@startuml
+title Start workflow — structure
+skinparam classAttributeIconSize 0
+hide circle
+class WorkflowPage {
+  +state: WorkflowResult
+  +render(): void
+}
+class WorkflowHandler {
+  +Start(input): WorkflowResult
+  +Follow(input): WorkflowResult
+}
+class WorkflowRun {
+  +workflowId:Guid
+  +parameters:string
+  +runId:Guid?
+  +status:string
+}
+class WorkflowResult {
+  +message: string
+  +data: WorkflowRun[]
+}
+class WorkflowEndpoints {
+  +Map(routes): void
+}
+WorkflowPage ..> WorkflowEndpoints : HTTP
+WorkflowEndpoints ..> WorkflowHandler : invokes
+WorkflowHandler ..> WorkflowRun : evaluates
+WorkflowHandler ..> WorkflowResult : returns
+WorkflowResult "1" o-- "0..*" WorkflowRun : projected facts
+WorkflowRun --> "0..*" RunStep : groups
+@enduml
