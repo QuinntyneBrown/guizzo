@@ -30,6 +30,7 @@ Then open <http://127.0.0.1:4321>. See [Issues](docs/issues/README.md).
 ## Documentation
 
 - [Project brief](docs/project-brief.md)
+- [Integration contracts](docs/integration-contracts.md)
 - [Designs and the Magic Patterns project](docs/designs.md)
 - [Product epic and milestones](docs/issues/001-guizzo.md)
 - [Issues](docs/issues/README.md)
