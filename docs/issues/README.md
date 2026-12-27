@@ -40,3 +40,4 @@ and choose the `docs/` folder.
 | [003 — Magic Patterns project](003-magic-patterns-project.md) | Slice | Completed |
 | [004 — Issues Viewer](004-issues-viewer.md) | Slice | Completed |
 | [005 — Integration contracts](005-integration-contracts.md) | Slice | Completed |
+| [006 — Root README](006-root-readme.md) | Slice | Completed |
