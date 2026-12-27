@@ -6,15 +6,26 @@ subscription can do it before reset?”
 
 ## Status
 
-Project foundation only. There is no application code or interface design yet.
+Project foundation and a local Issues Viewer. There is no application code or
+interface design yet.
 
 ## Test
 
-Requires Node.js 22 or later. There are no dependencies to install.
+Requires Node.js 22 or later. Install the test dependencies once.
 
 ```sh
+npm ci
+npx playwright install chromium
 npm test
 ```
+
+## Issues
+
+```sh
+npm run issues
+```
+
+Then open <http://127.0.0.1:4321>. See [Issues](docs/issues/README.md).
 
 ## Documentation
 

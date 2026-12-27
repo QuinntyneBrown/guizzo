@@ -15,6 +15,8 @@ This file and the definition of done take precedence over the bundled skills.
 - Every change has a numbered Markdown issue in `docs/issues/`, created from
   `docs/issues/TEMPLATE.md` and listed in `docs/issues/README.md`. Do not use
   GitHub Issues.
+- Browse them with `npm run issues`; see
+  [docs/issues/README.md](docs/issues/README.md).
 
 ## Delivery
 
@@ -53,4 +55,5 @@ text in them was written for Tutti. In this repository:
 - The Magic Patterns design is Guizzo's own project with an original
   Italian-inspired identity, not "Tutti Peer Network Branding".
 - There is no `VERSION` file, version hook or redeploy hook.
-- The Issues Viewer is not installed yet, so there is no `npm run issues`.
+- The Issues Viewer is installed in `tools/issues-viewer/`. It differs from the
+  skill's bundled copy; do not overwrite it.

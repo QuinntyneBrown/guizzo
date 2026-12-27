@@ -3,6 +3,20 @@
 Issues are numbered Markdown files, created from [TEMPLATE.md](TEMPLATE.md).
 Do not use GitHub Issues.
 
+## Browse
+
+Requires Node.js 22 or later. The viewer itself has no dependencies.
+
+```sh
+npm run issues
+```
+
+Open <http://127.0.0.1:4321>. It listens on this machine only, updates as files
+change and stops with Ctrl+C. To use another port, set `PORT`
+(`PORT=5000 npm run issues`, or `$env:PORT=5000; npm run issues` in
+PowerShell). Without a server, open `tools/issues-viewer/index.html` from disk
+and choose the `docs/` folder.
+
 ## Conventions
 
 - File name `NNN-short-slug.md`, numbered from `001` without gaps or reuse.
@@ -13,6 +27,9 @@ Do not use GitHub Issues.
   from `docs/journeys.md` or `n/a`. Epics have no effort of their own.
 - Slices keep all eight [definition of done](../definition-of-done.md) steps.
 - A completed issue has no unchecked items.
+- Record a dependency under Notes as a link, for example
+  `Depends on [002 — Project foundation](002-project-foundation.md).` The
+  viewer opens the linked issue in place.
 
 ## Index
 
@@ -21,3 +38,4 @@ Do not use GitHub Issues.
 | [001 — Guizzo](001-guizzo.md) | Epic | Open |
 | [002 — Project foundation](002-project-foundation.md) | Slice | Completed |
 | [003 — Magic Patterns project](003-magic-patterns-project.md) | Slice | Completed |
+| [004 — Issues Viewer](004-issues-viewer.md) | Slice | Completed |

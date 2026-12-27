@@ -3,7 +3,7 @@
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { parseIssueMeta } from '../.agents/skills/creating-issues-viewer/assets/issues-viewer-handler.mjs';
+import { parseIssueMeta } from '../tools/issues-viewer/issues-viewer-handler.mjs';
 
 // Required file -> text it must contain.
 const REQUIRED_FILES = {
