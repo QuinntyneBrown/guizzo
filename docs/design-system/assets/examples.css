@@ -1,0 +1,79 @@
+/* Layout of the live examples on the documentation pages only. */
+.gz--example { border-radius: var(--radius-md); }
+.gz--pad { padding: var(--space-3); }
+.gz--pad > * + *, .gz--pad.gz > .row + .row { margin-top: var(--space-3); }
+.gz--inline { container-type: normal; display: inline-block; width: auto; max-width: 100%; background: transparent; vertical-align: top; }
+.gz--anatomy { container-type: normal; width: min(100%, 26rem); }
+.gz--cell { min-width: 11rem; }
+.gz--cell-wide { min-width: 17rem; }
+
+/* Numbered anatomy markers sit on the parts they name. */
+.ds-anatomy__figure [data-part] { outline: var(--border-width-hairline) dashed var(--color-accent); outline-offset: var(--space-0-5); }
+.ds-anatomy__figure [data-part]:not(input):not(select):not(textarea):not(progress) { position: relative; }
+.ds-anatomy__figure [data-part]::after { content: attr(data-part); position: absolute; top: calc(var(--space-2-5) * -1); right: calc(var(--space-2) * -1); z-index: var(--z-popover); width: var(--space-5); height: var(--space-5); border-radius: var(--radius-full); background: var(--color-accent); color: var(--color-fg-on-accent); font: var(--text-overline); display: grid; place-items: center; }
+
+/* Documentation headings and lists must not restyle product examples. */
+.ds-section .gz h2, .ds-anatomy .gz h2, .ds-section .gz h3 { margin: 0; letter-spacing: normal; }
+.ds-section .gz h2 { font: var(--text-h2); }
+.ds-section .gz h3 { font: var(--text-h3); }
+.ds-section .gz li + li { margin-top: 0; }
+.ds-section .gz pre:not(.code) { border: 0; }
+
+/* Fixed-width product frames: container queries respond to the frame. */
+.ex-scroll { overflow-x: auto; margin-top: var(--space-4); }
+.ex-frame { position: relative; overflow: hidden; border: var(--border-width-hairline) solid var(--color-border-strong); border-radius: var(--radius-lg); }
+.ex-frame--phone { width: 22.5rem; }
+.ex-frame--wide { width: 50rem; }
+.ex-frame > .gz { height: 100%; overflow: hidden; }
+.ex-frame--h12 { height: 12rem; }
+.ex-frame--h20 { height: 20rem; }
+.ex-frame--h28 { height: 28rem; }
+.ex-frame--h32 { height: 32rem; }
+.ex-caption { font: var(--text-caption); color: var(--color-fg-muted); margin-top: var(--space-1); }
+.ex-stage { position: relative; min-height: 20rem; }
+
+.ex-theme { border: var(--border-width-hairline) solid var(--color-border-default); border-radius: var(--radius-lg); padding: var(--space-3); background: var(--color-bg-canvas); color: var(--color-fg-default); min-width: 0; }
+.ds-themes--pairs > [data-theme]::before { content: none; }
+.ds-themes--pairs > [data-theme] { padding: var(--space-3); }
+.stack-pairs { display: flex; flex-direction: column; gap: var(--space-2); }
+.ds-pair { flex-wrap: wrap; overflow-wrap: anywhere; }
+.ds-swatches { grid-template-columns: repeat(auto-fill, minmax(min(100%, 7rem), 1fr)); }
+.ex-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: var(--space-3); }
+.ex-icon { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); font: var(--text-caption); }
+.ex-more { position: relative; min-height: 24rem; }
+.ex-skip { position: relative; min-height: var(--space-16); }
+.ex-faint { border: var(--border-width-hairline) solid var(--color-border-default); border-radius: var(--radius-md); padding: var(--space-2) var(--space-3); }
+.ex-nowrap { white-space: nowrap; overflow: hidden; }
+.gz .code.ex-nowrap { white-space: nowrap; overflow: hidden; }
+.ex-flash { color: var(--color-flash); background: var(--color-brand-navy); padding: 0 var(--space-2); }
+.ex-dot { width: var(--space-3); height: var(--space-3); border-radius: var(--radius-full); background: var(--color-success-fg); display: inline-block; }
+
+/* Long tokens and code never widen the page. */
+.ds-main { min-width: 0; }
+.ds-section, .ds-anatomy > * { min-width: 0; }
+.ds-main pre { max-width: 100%; }
+.ds-table code { white-space: normal; overflow-wrap: anywhere; }
+.ds-scale__row { grid-template-columns: minmax(0, 9rem) 3rem minmax(0, 1fr); overflow-wrap: anywhere; }
+
+/* A non-text contrast pair: a sample swatch beside its label and ratio. */
+.ex-pair { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding: var(--space-3); border-radius: var(--radius-md); border: var(--border-width-hairline) solid var(--color-border-default); background: var(--color-bg-surface); color: var(--color-fg-default); overflow-wrap: anywhere; }
+.ex-pair i { flex: none; width: var(--space-6); height: var(--space-6); border: var(--space-1) solid; border-radius: var(--radius-sm); }
+.ex-pair .ds-pair__ratio { margin-left: auto; }
+.ds-anatomy__figure { min-width: 0; grid-template-columns: minmax(0, 1fr); justify-items: center; }
+.ds-anatomy__figure > .gz { min-width: 0; }
+
+/* Even-numbered markers sit on the left so nested parts never share a corner. */
+.ds-anatomy__figure [data-part="2"]::after, .ds-anatomy__figure [data-part="4"]::after { right: auto; left: calc(var(--space-4) * -1); }
+.ds-anatomy__figure .gz { background: transparent; padding: var(--space-4); }
+.ds-themes .stack > .btn { align-self: flex-start; }
+
+/* Phone-only and rail-only parts shown outside a full-width product frame. */
+.ex-narrow { width: min(100%, 22rem); }
+.gz--anatomy:has(.ex-frame--wide) { width: 100%; }
+.ex-rail .shell__nav { flex-direction: column; width: var(--layout-rail-width); border-top: 0; gap: var(--space-1); padding: var(--space-2); }
+.ex-rail .shell__link { flex: none; width: 100%; min-height: var(--space-10); flex-direction: row; justify-content: flex-start; gap: var(--space-2-5); padding: 0 var(--space-2-5); border-radius: var(--radius-md); font-size: var(--font-size-md); }
+.ex-rail .shell__link[aria-current='page'], .ex-rail .gz a.shell__link[aria-current='page'], .gz .ex-rail a.shell__link[aria-current='page'] { box-shadow: none; background: var(--color-bg-surface-sunken); }
+
+/* Room for anatomy markers inside the shell. */
+.ds-anatomy__figure .shell__bar { flex-wrap: wrap; gap: var(--space-4) var(--space-8); }
+.ds-anatomy__figure .shell__nav { padding-inline: var(--space-4); }

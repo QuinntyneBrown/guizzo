@@ -6,8 +6,8 @@ subscription can do it before reset?”
 
 ## Status
 
-**Guizzo is not an app yet.** Its interface is designed and mocked in static
-HTML, but there is no front end, API, database or planner, so there is no app
+**Guizzo is not an app yet.** Its interface is designed, mocked in static
+HTML and documented as a design system, but there is no front end, API, database or planner, so there is no app
 quick start. It will be added here once the app is implemented.
 
 ### Works today
@@ -16,7 +16,8 @@ quick start. It will be added here once the app is implemented.
 | --- | --- |
 | Issues Viewer, a local developer tool for this repository's issues | `npm run issues` |
 | Clickable HTML mocks of every designed screen; nothing is saved or sent | Open `docs/mocks/index.html` from disk |
-| Root checks: documentation integrity, contract document, Issues Viewer and mock tests | `npm test` |
+| Design system: tokens in light and dark, `tokens.json`, components and patterns | Open `docs/design-system/index.html` from disk; see its [README](docs/design-system/README.md) |
+| Root checks: documentation integrity, contract document, Issues Viewer, mock and design system tests | `npm test` |
 | Project documents: brief, requirements, definition of done, integration contracts, design record | [Documentation](#documentation) |
 
 ### Planned
@@ -87,6 +88,7 @@ choose the `docs/` folder.
 | `docs/` | Brief, requirements, definition of done, contracts and issues |
 | `scripts/` | Documentation integrity checks |
 | `docs/mocks/` | Static HTML mocks |
+| `docs/design-system/` | Design tokens, component styles and their documentation |
 | `tools/issues-viewer/` | The Issues Viewer |
 | `tests/` | Node tests, plus Playwright specs and page objects in `tests/browser/` |
 | `.agents/skills/`, `.claude/skills/` | Skills for coding agents |
@@ -103,8 +105,9 @@ npx playwright test                 # browser tests only
 
 The Node tests fail on missing foundation documents, malformed or unindexed
 issues, broken relative links in `README.md`, `AGENTS.md` and `docs/`, and
-skills without valid frontmatter. The browser tests cover the Issues Viewer and
-the HTML mocks in Chromium only, including automated accessibility checks. No test contacts Tutti
+skills without valid frontmatter. The browser tests cover the Issues Viewer, the
+HTML mocks and the design system in Chromium only, including automated
+accessibility checks. No test contacts Tutti
 or an AI provider.
 
 ## Documentation
@@ -120,6 +123,7 @@ or an AI provider.
 - [Brand guide](docs/brand.md): logo, colour, type and voice
 - [Designs and the Magic Patterns project](docs/designs.md): screens, states and coverage
 - [HTML mocks](docs/mocks/README.md): every screen and state, with a journey matrix
+- [Design system](docs/design-system/README.md): tokens, components, states and patterns
 - [Issues](docs/issues/README.md): index, conventions and viewer
 - [Definition of done](docs/definition-of-done.md)
 - [Project guidance](AGENTS.md)

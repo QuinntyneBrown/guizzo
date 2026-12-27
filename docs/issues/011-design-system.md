@@ -1,6 +1,6 @@
 # 011 — Extract the design system
 
-**Status:** Open · **Type:** Slice · **Journey:** n/a · **Effort:** 2 days
+**Status:** Completed · **Type:** Slice · **Journey:** n/a · **Effort:** 2 days
 
 ## Goal
 
@@ -32,14 +32,14 @@ This is milestone M6 of [001](001-guizzo.md). It documents the
 
 See [the definition of done](../definition-of-done.md).
 
-- [ ] 1. N/A — no requirement changes
-- [ ] 2. N/A — no journey changes; completion stays 0% because nothing is built
-- [ ] 3. N/A — no screen changes; the design is the input
+- [x] 1. N/A — no requirement changes
+- [x] 2. N/A — no journey changes; completion stays 0% because nothing is built
+- [x] 3. N/A — no screen changes; the design is the input
 - [x] 4. HTML mocks match the design (UI)
-- [ ] 5. Design system updated (UI)
-- [ ] 6. N/A — no code to design; the design system is static documentation and CSS
-- [ ] 7. Acceptance tests written and failing, then passing; `npm test` green
-- [ ] 8. Requirement statuses, journeys and this issue's status updated; pushed to `main`
+- [x] 5. Design system updated (UI)
+- [x] 6. N/A — no code to design; the design system is static documentation and CSS
+- [x] 7. Acceptance tests written and failing, then passing; `npm test` green
+- [x] 8. Requirement statuses, journeys and this issue's status updated; pushed to `main`
 
 ## Notes
 
@@ -50,3 +50,16 @@ See [the definition of done](../definition-of-done.md).
   mock documents at 360, 800 and 1280 px in light and dark, computed styles and
   element geometry matched the previous revision, apart from the mocks' index,
   which takes the system's scale, and invisible differences in equivalent values.
+- Red for the documentation pages: three "design system site" tests failed
+  before the pages existed. A later browser test for blank examples, clipped
+  panels and hidden anatomy markers failed on the top bar, side rail, bottom bar
+  and skip link before their examples were fixed.
+- Green on 2026-12-27: `check_design_system.py` 0 errors and 0 warnings across
+  66 pages, `check_contrast.py` 108 pairs passed, and `npm test` passed. Nine
+  pages were also inspected by eye from screenshots at 360 and 1280 px in light
+  and dark, with side rail, top bar and skip link added after their fixes.
+- Not verified, and recorded in the
+  [design system README](../design-system/README.md): screen reader, touch
+  device, 200% text, 320 px, forced colours and non-Chromium browsers. Disabled
+  fields, the reserve meter segment and the components added beyond the mocks
+  await the owner's decision.

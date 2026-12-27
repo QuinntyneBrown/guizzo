@@ -124,3 +124,42 @@ describe('the mocks use the design system', () => {
     assert.deepEqual([...used].filter((name) => !new RegExp(`\\.${name}(?![\\w-])`).test(css)).sort(), []);
   });
 });
+
+const inventory = {
+  foundations: ['color', 'typography', 'spacing', 'layout', 'elevation', 'shape', 'motion',
+    'iconography', 'theming', 'responsive', 'accessibility', 'content'],
+  // What the mocks use, then the skill's core set.
+  components: ['allowance-window', 'board', 'bottom-bar', 'brand-mark', 'button-group', 'code-block',
+    'date-picker', 'rule-ladder', 'alert', 'avatar', 'badge', 'breadcrumb', 'button', 'card', 'checkbox',
+    'chip', 'container-grid-stack', 'description-list', 'dialog', 'divider', 'empty-state', 'error-page',
+    'footer', 'form-field', 'form-layout', 'inline-message', 'link', 'list', 'menu', 'pagination',
+    'progress-bar', 'radio-group', 'select', 'sidebar-navigation', 'skeleton', 'skip-link', 'spinner',
+    'switch', 'table', 'tabs', 'text-field', 'textarea', 'toast', 'tooltip', 'top-bar'],
+  patterns: ['forms', 'feedback-and-loading', 'empty-and-error-states', 'navigation-and-page-structure',
+    'dialogs-and-overlays', 'data-tables-and-lists', 'notifications', 'content-and-tone'],
+};
+
+describe('the design system site', () => {
+  test('has a page for every foundation, component and pattern', () => {
+    const missing = Object.entries(inventory).flatMap(([folder, names]) => names
+      .filter((name) => !existsSync(path.join(system, folder, `${name}.html`)))
+      .map((name) => `${folder}/${name}.html`));
+    assert.deepEqual(missing, []);
+  });
+
+  test("passes the skill's structure, link and tokens-only colour checks", () => {
+    const run = python('check_design_system.py', system);
+    assert.equal(run.status, 0, run.output);
+    assert.match(run.output, /0 errors, 0 warnings/, run.output);
+  });
+
+  test('shows every token on exactly one foundation page', () => {
+    const tokens = new Set([...read(tokensFile).matchAll(/^\s*(--[\w-]+)\s*:/gm)].map((match) => match[1]));
+    const pages = inventory.foundations.map((name) => read(path.join(system, 'foundations', `${name}.html`)));
+    const problems = [...tokens].flatMap((token) => {
+      const count = pages.filter((html) => html.includes(`data-token="${token}"`)).length;
+      return count === 1 ? [] : [`${token}: on ${count} pages`];
+    });
+    assert.deepEqual(problems, []);
+  });
+});
