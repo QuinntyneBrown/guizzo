@@ -197,3 +197,25 @@ test('L2-007#3 explain the next action from empty through approval',async({app,p
   await page.reload()
   await expect(page.getByText(/Enter allowances/)).toBeVisible()
 })
+// Traces to: L2-021, L2-022, L2-023, L2-019
+test('L2-021#5 L2-023#1 L2-023#2 L2-023#3 L2-019#2 L2-022#1 exact fit with zero reserve and stable order', async({app})=>{
+  await setup(app)
+  const s=await app.read()
+  const original=s.plan[0].item
+  await app.write('windows',{...s.windows[0],reserve:0,remaining:10})
+  const make=async(title,estimate,value,id='')=>{
+    const initial=await app.write('items',{...original,title,estimate,value,id})
+    return app.write('items',{...initial.plan.find(d=>d.item.title===title).item,approved:true})
+  }
+  const seven=await make('Test',7,5,original.id)
+  expect(seven.capacity[0].unused).toBe(3)
+  expect(seven.plan).toHaveLength(3)
+  await make('Review',5,3)
+  const result=await make('Docs',3,2)
+  expect(result.plan.filter(d=>d.reason==='Scheduled').map(d=>d.item.title)).toEqual(['Test','Docs'])
+  expect(result.plan.find(d=>d.item.title==='Review').reason).toContain('8. short')
+  expect(result.capacity[0].unused).toBe(0)
+  await app.stop()
+  await app.start()
+  expect((await app.read()).plan).toEqual(result.plan)
+})
