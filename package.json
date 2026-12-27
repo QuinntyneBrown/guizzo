@@ -7,7 +7,8 @@
   },
   "scripts": {
     "test": "node --test \"tests/**/*.test.mjs\" && playwright test",
-    "issues": "node tools/issues-viewer/server.mjs"
+    "issues": "node tools/issues-viewer/server.mjs",
+    "atdd": "npm test && node scripts/completion.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

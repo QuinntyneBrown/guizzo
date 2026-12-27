@@ -1,6 +1,6 @@
 | Name | Description | Completion % | Effort (days) |
 | --- | --- | --- | --- |
-| J01 Set a goal | Record priority, target date, metric, baseline and target. | 0% | 7 |
+| J01 Set a goal | Save priority, target date, metric, baseline and target. | 0% | 7 |
 | J02 Prepare goal work | Turn a goal into linked, ready, owner-checkable work. | 0% | 6 |
 | J03 Record subscription capacity | Enter allowances and resets; see unknown or stale figures. | 0% | 6 |
 | J04 Get the next action | See the best eligible work and why it ranks first. | 0% | 8 |

@@ -4,3 +4,7 @@ node_modules/
 *.log
 test-results/
 playwright-report/
+api/bin/
+api/obj/
+*.db*
+red-results/
