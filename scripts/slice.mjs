@@ -1,7 +1,8 @@
 import {spawnSync} from 'node:child_process'
 import {mkdirSync,readFileSync,writeFileSync,existsSync,unlinkSync} from 'node:fs'
 import {qualifies} from './phase.mjs'
-const [phase,id,expected]=process.argv.slice(2)
+const [phase,id,...words]=process.argv.slice(2)
+const expected=words.join(' ')
 if(!/^L2-\d{3}#[1-9]\d*$/.test(id)||!['red','green'].includes(phase)||phase==='red'&&!expected)
   throw Error('Use npm run slice -- red L2-057#1 "expected text" or npm run slice -- green L2-057#1')
 const [req,n]=id.split('#')
@@ -28,7 +29,7 @@ if(phase==='green'){
     throw Error('Criterion or test changed. Verify the red phase again.')
 }
 if(report.errors.length||run.status!==(phase==='red'?1:0)||!qualifies(specs,phase,expected)){
-  console.error(run.stderr,report.errors,specs.flatMap(s=>s.tests.map(t=>t.results.at(-1)?.error?.message)))
+  console.error({phase,expected,exit:run.status,statuses:specs.flatMap(s=>s.tests.map(t=>t.results.at(-1)?.status))},run.stderr,report.errors,specs.flatMap(s=>s.tests.map(t=>t.results.at(-1)?.error?.message)))
   throw Error('Unexpected result. Phase not recorded.')
 }
 writeFileSync(phase==='red'?red:green,JSON.stringify({criterion,titles,expected,phase,at:new Date(),specs},null,2))

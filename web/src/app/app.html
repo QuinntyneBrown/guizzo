@@ -8,6 +8,8 @@
     </select>
   </header>
   <p role="alert">{{ error() }}</p>
+  @if(failed();as f){<button (click)="retry()">{{f.path?'Retry save':'Retry load'}}</button>}
+  @if(loading()){<p role="status">Waiting for the local workspace…</p>}
   @if (state(); as data) {
     @if (data.sample) {
       <strong>Sample workspace · dispatch disabled</strong>

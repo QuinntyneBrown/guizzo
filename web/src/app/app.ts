@@ -236,7 +236,21 @@ export class App {
       }
     }catch{this.notice.set('Offline. Displaying the last plan.')}
   }
+  pending=signal(false)
+  loading=signal(false)
+  failed=signal<{path:string,body:unknown}|null>(null)
+  async retry(){
+    const failed=this.failed()
+    if(!failed)return
+    if(failed.body===this.draft)return this.save()
+    if(failed.body===this.item)return this.saveItem()
+    return this.request(failed.path,failed.body)
+  }
   async request(path = '', body?: unknown) {
+    if(this.pending())return false
+    this.pending.set(true)
+    this.failed.set(null)
+    const timer=setTimeout(()=>this.loading.set(true),300)
     this.error.set('');
     try {
       const response = await fetch(
@@ -250,7 +264,15 @@ export class App {
           : {},
       );
       if (!response.ok) {
-        this.error.set(await response.json().catch(() => 'Check the required fields.'));
+        if(response.status===409){
+          const latest:State=await (await fetch('/api')).json()
+          const id=(body as {id?:string})?.id
+          const current=path==='goals'?latest.goals.find(g=>g.id===id):latest.plan.find(d=>d.item.id===id)?.item
+          this.error.set('Workspace changed. Your draft is preserved. Review the newer values before reloading. '+(current?JSON.stringify(current):''))
+        }else{
+          const issue=await response.json().catch(()=>null)
+          this.error.set(typeof issue==='string'?issue:'Check the required fields.')
+        }
         return false;
       }
       const result:State=await response.json()
@@ -258,8 +280,13 @@ export class App {
       this.state.set(result);
       return true;
     } catch {
-      this.error.set('Cannot reach Guizzo. Reload to check the last save.');
-      return false;
+      this.failed.set({path,body})
+      this.error.set('Cannot reach Guizzo. Your changes are still here.')
+      return false
+    } finally {
+      clearTimeout(timer)
+      this.loading.set(false)
+      this.pending.set(false)
     }
   }
   edit(g: Goal) {
