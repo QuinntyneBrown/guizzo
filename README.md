@@ -9,11 +9,11 @@ subscription can do it before reset?”
 Guizzo runs locally as an Angular and ASP.NET Core application with SQLite.
 It supports goals, check-ins, request-based planning, manual capacity, local drafts
 and weekly commitments. Dispatch is available only in isolated tests with fake
-Tutti. The complete product remains in development.
+Tutti. Reserve simulations, weekly metrics and the roadmap run locally. The complete product remains in development.
 
 ### Quick start
 
-Use Node 22.12+ and the .NET 10 SDK. From the repository root run
+Use Node 22.13+ and the .NET 10 SDK. From the repository root run
 
 ```sh
 npm ci
@@ -63,7 +63,7 @@ in the [product epic](docs/issues/001-guizzo.md).
 ## Prerequisites
 
 - Git, with access to the private repository.
-- [Node.js](https://nodejs.org/) 22 or later, which includes npm.
+- [Node.js](https://nodejs.org/) 22.13 or later, which includes npm.
 - Python 3.9 or later on the path as `python3` or `python`; `npm test` uses it to
   check the design system. It needs no packages.
 - Chromium for Playwright, installed during setup. The browser tests use it.
@@ -119,7 +119,7 @@ choose the `docs/` folder.
    `npm run atdd`. Record the issue, design and expected behaviour.
 2. Add a page-object test under `tests/browser/specs`. Include the criterion
    in its title, for example `L2-057#1`. To build, run and verify the failure
-   for a missing retry action, use `npm run slice -- red "L2-057#1" "Retry save"`.
+   for a missing retry action, use `npm run slice -- red "L2-057#1" Retry save`.
    Use the expected message for your own scenario. Inspect the failure.
 3. Implement the smallest change, then run `npm run slice -- green "L2-057#1"`.
    The runner checks the same scenario names and criterion, and saves local

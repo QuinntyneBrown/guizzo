@@ -47,14 +47,14 @@ and choose the `docs/` folder.
 | [010 — Build HTML mocks from the designs](010-html-mocks.md) | Slice | Completed |
 | [011 — Extract the design system](011-design-system.md) | Slice | Completed |
 | [012 — Design Guizzo feature slices](012-detailed-designs.md) | Slice | Completed |
-| [013 — Run local acceptance workflow](013-local-atdd.md) | Slice | Open |
+| [013 — Run local acceptance workflow](013-local-atdd.md) | Slice | Completed |
 | [014 — Save goals and record progress](014-local-goals.md) | Slice | Open |
 | [015 — Plan work across allowance windows](015-local-planning.md) | Slice | Open |
 | [016 — Prove replay and settlement locally](016-dispatch-proof.md) | Slice | Open |
 | [017 — Draft with browser assistance](017-local-assist.md) | Slice | Open |
 | [018 — Review local outcomes and commitments](018-weekly-review.md) | Slice | Open |
 | [019 — Verify the local workspace](019-workspace-proof.md) | Slice | Open |
-| [020 — Override a recommendation](020-overrides.md) | Slice | Open |
+| [020 — Override a recommendation](020-overrides.md) | Slice | Completed |
 | [021 — Track allowance history and freshness](021-window-history.md) | Slice | Open |
 | [022 — Explain rankings and blocked work](022-action-reasons.md) | Slice | Open |
 | [023 — Organize linked roadmap work](023-roadmap.md) | Slice | Open |

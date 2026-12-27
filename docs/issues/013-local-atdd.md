@@ -1,6 +1,6 @@
 # 013 — Run local acceptance workflow
 
-**Status:** Open · **Type:** Slice · **Journey:** n/a · **Effort:** 1 day
+**Status:** Completed · **Type:** Slice · **Journey:** n/a · **Effort:** 1 day
 
 ## Goal
 
@@ -28,9 +28,11 @@ See [the definition of done](../definition-of-done.md). Mark steps that don't ap
 - [x] 4. HTML mocks match the design (UI)
 - [x] 5. Design system updated (UI)
 - [x] 6. Detailed design written
-- [ ] 7. Acceptance tests written and failing, then passing; `npm test` green
-- [ ] 8. Requirement statuses, journeys and this issue's status updated; pushed to `main`
+- [x] 7. Acceptance tests written and failing, then passing; `npm test` green
+- [x] 8. Local evidence recorded. Push and remote verification N/A — user requested local-only delivery.
 
 ## Notes
 
 3–5 N/A — local test infrastructure. Remote delivery excluded by local-only instruction.
+
+The initial guard failed without an evidence collector. The workflow now rejects skipped proof and unexpected failures. It recorded red and green phases for offline save, conflicts, provider limits and viewport navigation. The root regression run passed before later slices. The completion gate correctly reported outstanding criteria.
