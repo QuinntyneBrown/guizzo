@@ -76,6 +76,7 @@ The .NET 10 SDK is required. Angular CLI and SQLite are project dependencies.
 git clone https://github.com/QuinntyneBrown/guizzo.git
 cd guizzo
 npm ci
+npm --prefix web ci
 npx playwright install chromium
 npm test
 ```
@@ -117,9 +118,12 @@ choose the `docs/` folder.
 1. Pick the next missing criterion in `test-results/acceptance.md` after running
    `npm run atdd`. Record the issue, design and expected behaviour.
 2. Add a page-object test under `tests/browser/specs`. Include the criterion
-   in its title, for example `L2-021#3`. Build and observe the expected failure
-   with `npm run build` and `npx playwright test -g "L2-021#3"`.
-3. Implement the smallest change, rebuild, rerun that test and refactor.
+   in its title, for example `L2-057#1`. To build, run and verify the failure
+   for a missing retry action, use `npm run slice -- red "L2-057#1" "Retry save"`.
+   Use the expected message for your own scenario. Inspect the failure.
+3. Implement the smallest change, then run `npm run slice -- green "L2-057#1"`.
+   The runner checks the same scenario names and criterion, and saves local
+   results in `.atdd/`. Refactor and rerun the green phase.
    Record the evidence and update requirement and journey status.
 4. Run `npm run atdd` for both root regressions and the completion check.
    It returns nonzero for failing regressions or incomplete delivery. A green

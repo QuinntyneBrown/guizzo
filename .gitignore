@@ -8,3 +8,4 @@ api/bin/
 api/obj/
 *.db*
 red-results/
+.atdd/

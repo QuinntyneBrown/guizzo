@@ -10,7 +10,8 @@
     "issues": "node tools/issues-viewer/server.mjs",
     "atdd": "npm test && node scripts/completion.mjs",
     "build": "npm --prefix web run build && dotnet build api",
-    "start": "npm run build && dotnet api/bin/Debug/net10.0/Guizzo.dll"
+    "start": "npm run build && dotnet api/bin/Debug/net10.0/Guizzo.dll",
+    "slice": "npm run build && node scripts/slice.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
