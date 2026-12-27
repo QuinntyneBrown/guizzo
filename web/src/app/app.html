@@ -119,6 +119,12 @@
       <details [open]="!!item.id">
         <summary>Work and inbox</summary>
         <div class="workspace__fields">
+          <label>Horizon<select [(ngModel)]="item.horizon"><option>Now</option><option>Next</option><option>Later</option></select></label>
+          <label>Milestone<input [(ngModel)]="item.milestone"></label>
+          <label>Feature<input [(ngModel)]="item.feature"></label>
+          <label>Project<input [(ngModel)]="item.project"></label>
+          <label>Repository URL<input [(ngModel)]="item.repository"></label>
+          <label>Allowed ref<input [(ngModel)]="item.ref"></label>
           <label>Work title<input [(ngModel)]="item.title" /></label>
           <label
             >Goal<select [(ngModel)]="item.goal">
@@ -155,6 +161,36 @@
           <button (click)="saveItem()">Save work</button>
         </div>
       </details>
+    }
+
+    <button (click)="roadmap=!roadmap">{{roadmap?'Hide roadmap':'Roadmap'}}</button>
+    @if(roadmap){
+      <section class="workspace__card" aria-label="Roadmap">
+        <h2>Roadmap</h2>
+        <div class="workspace__fields">
+          <label>Group by<select [(ngModel)]="groupBy"><option>Horizon</option><option>Date</option><option>Goal</option></select></label>
+          <label>Filter goal<select [(ngModel)]="goalFilter"><option value="">All goals</option>@for(g of data.goals;track g.id){<option [value]="g.id">{{g.title}}</option>}</select></label>
+          <label>Filter provider<select [(ngModel)]="providerFilter"><option value="">All providers</option>@for(p of profiles;track p){<option>{{p}}</option>}</select></label>
+          <label>Readiness<select [(ngModel)]="readyFilter"><option value="">Any</option><option>Ready</option><option>Draft</option></select></label>
+          <label>Approval<select [(ngModel)]="approvalFilter"><option value="">Any</option><option>Approved</option><option>Not approved</option></select></label>
+          <button (click)="clearFilters()">Clear filters</button>
+        </div>
+        @for(group of groups(data);track group[0]){
+          <h3>{{group[0]}}</h3>
+          <ul>
+          @for(d of group[1];track d.item.id){
+            @let i=d.item;
+            <li>
+              <strong>{{i.title}}</strong> · {{describe(i,data)}} · {{i.ready?'Ready':'Draft'}} · {{d.reason}}
+              <p>{{i.milestone||'No milestone'}} / {{i.feature||'No feature'}} · {{i.project}} {{i.repository}} {{i.ref}}</p>
+              @if(!data.sample && !$first){
+                <button (click)="request('move',{id:i.id,before:group[1][$index-1].item.id})">Move up {{i.title}}</button>
+              }
+            </li>
+          }
+          </ul>
+        }@empty{<p>No matching work.</p>}
+      </section>
     }
 
     <button (click)="review = !review">{{ review ? 'Hide review' : 'Review week' }}</button>

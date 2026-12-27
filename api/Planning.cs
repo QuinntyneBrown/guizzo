@@ -1,6 +1,8 @@
 record Item(string Id,string Title,string Goal,string Window,int Contribution,int Value,int Effort,
     int Estimate,string Dependency,string Acceptance,bool Approved,bool Ready,bool Pin=false,string? Deadline=null,bool Now=false,
-    bool Declined=false,DateTimeOffset? Until=null);
+    bool Declined=false,DateTimeOffset? Until=null,string Milestone="",string Feature="",string Project="",
+    string Repository="",string Ref="",string Horizon="Next",int Position=0);
+record Move(string Id,string Before);
 record OverrideRequest(string Id,string Mode,DateTimeOffset? Until);
 record Decision(Item Item,string Reason);
 static class Planning {

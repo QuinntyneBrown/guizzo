@@ -20,6 +20,7 @@ const newItem = () => ({
   title: '',
   goal: '',
   window: '',
+  milestone:'',feature:'',project:'',repository:'',ref:'',horizon:'Next',position:0,
   contribution: 0,
   value: 1,
   effort: 1,
@@ -110,6 +111,28 @@ export class App {
   profiles = ['claude', 'codex', 'agy', 'copilot'];
   item = newItem();
   win = newWindow();
+  roadmap=false
+  groupBy='Horizon'
+  goalFilter=''
+  providerFilter=''
+  readyFilter=''
+  approvalFilter=''
+  clearFilters(){this.goalFilter=this.providerFilter=this.readyFilter=this.approvalFilter=''}
+  groups(s:State){
+    const map=new Map<string,State['plan']>()
+    for(const d of [...s.plan].sort((a,b)=>a.item.position-b.item.position)){
+      const i=d.item
+      const goal=s.goals.find(g=>g.id===i.goal)
+      if(this.goalFilter&&this.goalFilter!==i.goal)continue
+      if(this.providerFilter&&s.windows.find(w=>w.id===i.window)?.provider!==this.providerFilter)continue
+      if(this.readyFilter&&this.readyFilter!==(i.ready?'Ready':'Draft'))continue
+      if(this.approvalFilter&&this.approvalFilter!==(i.approved?'Approved':'Not approved'))continue
+      const key=this.groupBy==='Goal'?goal?.title||'Inbox':this.groupBy==='Date'?i.deadline||'Undated':i.horizon
+      if(!map.has(key))map.set(key,[])
+      map.get(key)!.push(d)
+    }
+    return [...map.entries()]
+  }
   reasons(s:State){
     const failures=s.plan.filter(d=>/^\d+\./.test(d.reason)).map(d=>d.reason)
     return [...new Set(failures)].map(reason=>reason+' × '+failures.filter(x=>x===reason).length)
@@ -129,7 +152,7 @@ export class App {
     const estimated=account.some(o=>s.capacity[s.windows.indexOf(o)].status==='Estimated')
     const goal=s.goals.find(g=>g.id===i.goal)
     return 'Why now · priority '+goal?.priority+' · contribution × value '+i.contribution*i.value+
-      ' · deadline '+(i.deadline||'unknown')+' · milestone unknown. '+w?.provider+' '+w?.account+
+      ' · deadline '+(i.deadline||'unknown')+' · milestone '+(i.milestone||'unknown')+'. '+w?.provider+' '+w?.account+
       ' is the approved account and fits all '+account.length+' windows. Earliest reset '+this.local(reset)+
       ' · '+i.estimate+' requests · '+(estimated?'estimated capacity':'manual capacity')+'.'
   }

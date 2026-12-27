@@ -40,6 +40,8 @@ if((long)Sql("PRAGMA user_version").ExecuteScalar()! == 3)
     Sql("CREATE TABLE observations(id INTEGER PRIMARY KEY,data TEXT NOT NULL); INSERT INTO observations(data) SELECT data FROM windows; PRAGMA user_version=4").ExecuteNonQuery();
 if((long)Sql("PRAGMA user_version").ExecuteScalar()! == 4)
     Sql("CREATE TABLE settlements(id TEXT PRIMARY KEY,data TEXT NOT NULL); PRAGMA user_version=5").ExecuteNonQuery();
+if((long)Sql("PRAGMA user_version").ExecuteScalar()! == 5)
+    Sql("CREATE TABLE edits(id INTEGER PRIMARY KEY,item TEXT REFERENCES items(id),data TEXT NOT NULL); PRAGMA user_version=6").ExecuteNonQuery();
 Sql("COMMIT").ExecuteNonQuery();
 app.Use(async (ctx,next) => {
     var req=ctx.Request;
@@ -171,13 +173,29 @@ app.MapPost("/api/items/{version:long}",(long version,Item i)=>Write(version,()=
     }
     if(i.Ready && (i.Contribution is <1 or >3 || i.Value is <1 or >5 || i.Effort is not (1 or 2 or 3 or 5 or 8)
         || string.IsNullOrWhiteSpace(i.Acceptance)))return "Ready needs contribution, value, effort and acceptance checks.";
-    if(old==null)i=i with{Id=Guid.NewGuid().ToString()};
+    if(i.Horizon is not ("Next" or "Later" or "Now"))return "Invalid horizon";
+    if(!string.IsNullOrEmpty(i.Repository) && (!Uri.TryCreate(i.Repository,UriKind.Absolute,out var uri)
+       || uri.Scheme!="https" || uri.UserInfo!="" || uri.Query!="" || string.IsNullOrWhiteSpace(i.Ref)))
+        return "Enter a credential-free HTTPS repository and ref";
+    if(old==null)i=i with{Id=Guid.NewGuid().ToString(),Position=all.Count};
+    else i=i with{Position=old.Position};
+    i=i with {Now=i.Horizon=="Now"};
     if(old!=null && (i with{Approved=old.Approved})!=old)i=i with{Declined=false,Until=null};
     if(old==null || !i.Ready || (i with{Approved=old.Approved})!=old)i=i with{Approved=false};
     Store("items",i.Id,i);
+    Sql("INSERT INTO edits(item,data) VALUES($0,$1)",i.Id,JsonSerializer.Serialize(i)).ExecuteNonQuery();
     return null;
 }));
 
+app.MapPost("/api/move/{version:long}",(long version,Move move)=>Write(version,()=>{
+    var list=Read<Item>("items").OrderBy(i=>i.Position).ToList();
+    var item=list.Find(i=>i.Id==move.Id);
+    if(Sample() || item==null || move.Before==move.Id || !list.Any(i=>i.Id==move.Before))return "Choose two work items";
+    list.Remove(item);
+    list.Insert(list.FindIndex(i=>i.Id==move.Before),item);
+    for(int index=0;index<list.Count;index++)Store("items",list[index].Id,list[index] with{Position=index});
+    return null;
+}));
 app.MapPost("/api/override/{version:long}",(long version,OverrideRequest input)=>Write(version,()=>{
     var items=Read<Item>("items");
     var item=items.Find(i=>i.Id==input.Id);
@@ -193,7 +211,7 @@ app.MapPost("/api/override/{version:long}",(long version,OverrideRequest input)=
 app.MapPost("/api/commit/{version:long}",(long version,Command input)=>Write(version,()=>{
     var item=Read<Item>("items").Find(i=>i.Id==input.Id);
     if(Sample() || item==null || Read<Dispatch>("jobs").Any(j=>j.Id==input.Id))return "Select backlog work";
-    Store("items",item.Id,item with {Now=true});
+    Store("items",item.Id,item with {Now=true,Horizon="Now"});
     return null;
 }));
 if(fixture){

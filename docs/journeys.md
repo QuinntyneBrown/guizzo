@@ -12,9 +12,9 @@
 | J10 Override a recommendation | Pin, defer or decline work without bypassing hard limits. | 100% | 3 |
 | J11 Use expiring capacity | See resets, forecasts and unused allowance before it expires. | 0% | 5 |
 | J12 Review weekly outcomes | Compare outcomes, usage and estimates, then commit next work. | 0% | 5 |
-| J13 Check alignment and drift | See whether accepted work advances goals and where it strays. | 0% | 3 |
+| J13 Review alignment and drift | See whether accepted work advances goals and where it strays. | 0% | 3 |
 | J14 Capture an idea | Save a thought to the inbox and link it later. | 0% | 2 |
-| J15 Plan the roadmap | View, filter and reorder work by horizon, date or goal. | 0% | 4 |
+| J15 Organize the roadmap | View, filter and reorder work by horizon, date or goal. | 0% | 4 |
 | J16 Simulate the plan | Try changes, compare plans and see which work will slip. | 0% | 4 |
 | J17 Run a rolling queue | Let preapproved work send itself within explicit limits. | 0% | 5 |
 | J18 Draft with the on-device model | Review local proposals as diffs, then apply, reject or undo. | 0% | 5 |
