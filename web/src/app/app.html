@@ -1,12 +1,18 @@
 <main class="workspace">
   <header class="workspace__brand">
-    ✦ Guizzo
+    <span class="workspace__identity"
+      ><img src="/guizzo-mark.svg" width="40" height="40" alt="Guizzo" />Guizzo</span
+    >
     <select aria-label="Theme" [ngModel]="theme" (ngModelChange)="setTheme($event)">
       <option value="system">System</option>
       <option value="light">Light</option>
       <option value="dark">Dark</option>
     </select>
   </header>
+  <nav class="workspace__nav" aria-label="Workspace">
+    <a href="#next">Next action</a><a href="#goals">Goals</a><a href="#capacity">Capacity</a
+    ><a href="#assist">Assist</a>
+  </nav>
   <p role="alert">{{ error() }}</p>
   @if (failed(); as f) {
     <button (click)="retry()">{{ f.path ? 'Retry save' : 'Retry load' }}</button>
@@ -23,11 +29,17 @@
     }
     <span role="status">{{ notice() }}</span>
     @if (!data.plan.length) {
-      <h2>{{ next(data) }}</h2>
+      <section class="workspace__lead">
+        <h1 id="next">{{ next(data) }}</h1>
+        <p>
+          Start with the outcome you want to measure. Add work and an allowance to see what fits
+          before reset.
+        </p>
+      </section>
     }
     @if (data.plan.length) {
       <section class="workspace__card" aria-label="Plan">
-        <h2>{{ next(data) }}</h2>
+        <h1 id="next">{{ next(data) }}</h1>
         @if (data.plan[0].reason === 'Scheduled') {
           <p>{{ explanation(data.plan[0].item, data) }}</p>
         } @else {
@@ -136,7 +148,7 @@
         </section>
       }
     }
-    <details [open]="data.sample">
+    <details class="workspace__drawer" id="capacity" [open]="data.sample">
       <summary>Capacity · {{ data.windows.length }} windows</summary>
       <h3>What Tutti can report</h3>
       <ul>
@@ -201,7 +213,7 @@
       }
     </details>
     @if (!data.sample) {
-      <details [open]="!!item.id">
+      <details class="workspace__drawer" [open]="!!item.id">
         <summary>Work and inbox</summary>
         <div class="workspace__fields">
           <label
@@ -395,7 +407,7 @@
       }
     }
 
-    <h1>Goals</h1>
+    <h2 id="goals" tabindex="-1">Goals</h2>
     @for (g of data.goals; track g.id) {
       <article class="workspace__card">
         <h2>{{ g.title }}</h2>
@@ -423,27 +435,29 @@
     } @empty {
       <p>No goals yet</p>
     }
+    @if (!data.sample || draft.id) {
+      <section class="workspace__card">
+        <h2>{{ draft.id ? 'Edit goal' : 'New goal' }}</h2>
+        <div class="workspace__fields">
+          <label>Goal title<input [(ngModel)]="draft.title" /></label>
+          <label>Priority<input type="number" [(ngModel)]="draft.priority" /></label>
+          <label>Target date<input type="date" [(ngModel)]="draft.date" /></label>
+          <label>Metric<input [(ngModel)]="draft.metric" /></label>
+          <label>Unit<input [(ngModel)]="draft.unit" /></label>
+          <label
+            >Direction<select aria-label="Direction" [(ngModel)]="draft.direction">
+              <option>Increase</option>
+              <option>Decrease</option>
+            </select></label
+          >
+          <label>Baseline<input type="number" [(ngModel)]="draft.baseline" /></label>
+          <label>Target<input type="number" [(ngModel)]="draft.target" /></label>
+          <button (click)="save()">Save goal</button>
+        </div>
+      </section>
+    }
     <section class="workspace__card">
-      <h2>{{ draft.id ? 'Edit goal' : 'New goal' }}</h2>
-      <div class="workspace__fields">
-        <label>Goal title<input [(ngModel)]="draft.title" /></label>
-        <label>Priority<input type="number" [(ngModel)]="draft.priority" /></label>
-        <label>Target date<input type="date" [(ngModel)]="draft.date" /></label>
-        <label>Metric<input [(ngModel)]="draft.metric" /></label>
-        <label>Unit<input [(ngModel)]="draft.unit" /></label>
-        <label
-          >Direction<select aria-label="Direction" [(ngModel)]="draft.direction">
-            <option>Increase</option>
-            <option>Decrease</option>
-          </select></label
-        >
-        <label>Baseline<input type="number" [(ngModel)]="draft.baseline" /></label>
-        <label>Target<input type="number" [(ngModel)]="draft.target" /></label>
-        <button (click)="save()">Save goal</button>
-      </div>
-    </section>
-    <section class="workspace__card">
-      <h2>On-device assistance</h2>
+      <h2 id="assist">On-device assistance</h2>
       <p>No cloud fallback. Only the text you select below goes to the local model.</p>
       <div class="workspace__fields">
         <label

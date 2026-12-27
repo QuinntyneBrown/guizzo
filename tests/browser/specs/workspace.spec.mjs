@@ -103,3 +103,21 @@ test("L2-061#1 system theme and persistent owner choice", async ({
   expect(await color()).not.toBe(dark);
   await expect(app.input("Theme")).toHaveValue("light");
 });
+test("L2-061#3 next action stays in view and workspace links reach goals", async ({
+  page,
+  app,
+}) => {
+  await expect(page.locator('header img[alt="Guizzo"]')).toBeVisible();
+  await app.click("Load sample");
+  for (const [width, height] of [
+    [360, 640],
+    [1280, 720],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect(
+      page.getByRole("heading", { name: "Next action · Regression" }),
+    ).toBeInViewport({ ratio: 1 });
+  }
+  await page.getByRole("link", { name: "Goals", exact: true }).press("Enter");
+  await expect(page.locator("#goals")).toBeInViewport();
+});
