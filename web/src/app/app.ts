@@ -50,7 +50,7 @@ const newWindow = () => ({
   signedIn: false,
 });
 type State = {
-  jobs: { id: string; accepted: string | null }[];
+  now:string; jobs: { goal:string|null; effort:number|null; aligned:boolean|null; id: string; accepted: string | null }[];
   fixture: boolean;
   sample: boolean;
   history:ReturnType<typeof newWindow>[],
@@ -91,6 +91,30 @@ export class App {
   accepted(s: State) {
     return s.jobs.filter((j) => j.accepted && this.inWeek(j.accepted));
   }
+  alignment(s:State,id?:string){
+    const jobs=this.accepted(s).filter(j=>!id || j.goal===id)
+    if(!jobs.length)return 'no accepted work'
+    if(jobs.some(j=>j.effort==null||j.aligned==null))return 'unknown'
+    const total=jobs.reduce((sum,j)=>sum+j.effort!,0)
+    const points=jobs.reduce((sum,j)=>sum+(j.aligned?j.effort!:0),0)
+    return Math.round(100*points/total)+'% · '+points+' of '+total+' points · '+Math.round(100*(total-points)/total)+'% unaligned'
+  }
+  efficiency(s:State,index:number){
+    const w=s.windows[index],c=s.capacity[index]
+    if(w.allowance==null||w.allowance<=w.reserve||c.used==null||c.available==null)return 'unknown · excluded from averages'
+    const usable=w.allowance-w.reserve
+    return Math.round(100*c.used/usable)+'% · '+Math.max(0,usable-c.used)+' requests unused'+(c.status==='Estimated'?' · estimated':'')
+  }
+  drift(s:State){
+    const active=s.goals.filter(g=>g.status==='Active')
+    return [
+      ...active.filter(g=>!this.accepted(s).some(j=>j.goal===g.id)).map(g=>g.title+' · no accepted work'),
+      ...active.filter(g=>g.date<new Date(s.now).toLocaleDateString('sv-SE')).map(g=>g.title+' · past target date'),
+      ...s.plan.filter(d=>d.item.ready && !d.item.contribution).map(d=>d.item.title+' · no contribution'),
+      ...this.accepted(s).filter(j=>j.aligned===false).map(j=>this.title(j.id,s)+' · unaligned')
+    ]
+  }
+
   started(id: string, s: State) {
     return s.jobs.some((j) => j.id === id);
   }
@@ -229,7 +253,9 @@ export class App {
         this.error.set(await response.json().catch(() => 'Check the required fields.'));
         return false;
       }
-      this.state.set(await response.json());
+      const result:State=await response.json()
+      if(!this.state())this.week=new Date(result.now).toLocaleDateString('sv-SE')
+      this.state.set(result);
       return true;
     } catch {
       this.error.set('Cannot reach Guizzo. Reload to check the last save.');

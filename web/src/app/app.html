@@ -213,10 +213,19 @@
         } @empty {
           <p>No accepted work recorded.</p>
         }
+        <h3>Alignment · {{alignment(data)}}</h3>
+        @for(g of data.goals;track g.id){<p>{{g.title}} · {{alignment(data,g.id)}} · Goal progress today {{progress(g)}}</p>}
+        <h3>Drift</h3>
+        @for(line of drift(data);track $index){<p>{{line}}</p>}@empty{<p>No drift detected for this week.</p>}
+        <h3>Current windows</h3>
+        @for(w of data.windows;track w.id){<p>{{w.provider}} · {{w.account}} · {{w.label}} · Efficiency · {{efficiency(data,$index)}}</p>}@empty{<p>No allowance readings.</p>}
+        <details><summary>Measure definitions</summary>
+          <p>Alignment is the share of accepted effort linked to an active goal at acceptance. Goal progress measures the latest check-in against the baseline and target. Efficiency compares use with allowance after reserve.</p>
+        </details>
         <h3>Backlog today</h3>
         <p>{{ unlinked(data) }} unlinked · {{ blocked(data) }} blocked</p>
         <p>
-          Historical alignment, failed jobs, utilization and unused capacity are unknown. Estimate
+          Historical utilization and failed job counts are unknown. Estimate
           accuracy is not comparable without reported usage.
         </p>
         @for (d of data.plan; track d.item.id) {

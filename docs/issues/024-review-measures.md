@@ -35,3 +35,4 @@ See [the definition of done](../definition-of-done.md). Mark steps that don't ap
 ## Notes
 
 Uses existing design, mock and token catalogue (009–011). Remote delivery excluded by local-only instruction.
+Weekly review originally had neither alignment nor efficiency. The browser now verifies that no accepted work stays distinct from zero, and 30 used out of 40 usable requests yields 75% efficiency. Historical utilization and failed job reporting remain gaps.

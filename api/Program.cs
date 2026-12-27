@@ -86,7 +86,7 @@ object Snapshot(){
     var now=clock.GetUtcNow();
     var windows=Current(now);
     var jobs=Read<Dispatch>("jobs");
-    return new {revision=Revision(),goals=Read<Goal>("goals"),checks=Read<Check>("checks"),windows,plan,fixture,jobs,sample=Sample(),
+    return new {now,revision=Revision(),goals=Read<Goal>("goals"),checks=Read<Check>("checks"),windows,plan,fixture,jobs,sample=Sample(),
         settlements=Read<Settlement>("settlements"),history=Read<Window>("observations"),capacity=windows.Select(w=>w.Summary(now,windows,plan,jobs)).ToArray()};
 }
 app.MapGet("/api",()=>{lock(db) return Snapshot();});
@@ -265,7 +265,9 @@ if(fixture){
     app.MapPost("/api/accept/{version:long}",(long version,Command input)=>Write(version,()=>{
         var job=Read<Dispatch>("jobs").Find(j=>j.Id==input.Id);
         if(job?.Status!="Awaiting review")return "No evidence";
-        Store("jobs",job.Id,job with {Status="Closed",Accepted=clock.GetUtcNow()});
+        var item=Read<Item>("items").Single(i=>i.Id==job.Id);
+        var aligned=item.Contribution>0 && Read<Goal>("goals").Any(g=>g.Id==item.Goal && g.Status=="Active");
+        Store("jobs",job.Id,job with {Status="Closed",Accepted=clock.GetUtcNow(),Goal=item.Goal,Effort=item.Effort,Aligned=aligned});
         return null;
     }));
     app.Run();
