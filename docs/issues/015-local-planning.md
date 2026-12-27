@@ -13,6 +13,8 @@ Plan work across allowance windows on this machine only.
 - [L2-005](../specs/L2.md)
 - [L2-011](../specs/L2.md)
 - [L2-012](../specs/L2.md)
+- [L2-017](../specs/L2.md)
+- [L2-071](../specs/L2.md)
 - [L2-020](../specs/L2.md)
 - [L2-021](../specs/L2.md)
 - [L2-022](../specs/L2.md)
@@ -40,3 +42,4 @@ See [the definition of done](../definition-of-done.md). Mark steps that don't ap
 
 Uses existing design, mock and token catalogue (009–011). Remote delivery excluded by local-only instruction.
 Sample and goal-state tests initially failed at Load sample. All five product tests passed after the planner and sample were added. Current planning covers manual request windows and a single account per item.
+The all-profile test failed on missing capability labels. It now verifies four profiles, overlapping limits, blocked dependencies and unknown capacity. Live reporting is unverified.

@@ -46,11 +46,17 @@ test("L2-002#3 decreasing metric", async ({ app, page }) => {
   await app.click("Record");
   await expect(page.locator("article")).toContainText("50%");
 });
-test('L2-002#5 progress is never clipped to the target range',async({app,page})=>{
-  await app.goal()
-  for(const [value,percent] of [['5','-25%'],['40','150%']]){
-    await app.input('Check-in').fill(value)
-    await app.click('Record')
-    await expect(page.locator('article')).toContainText('Progress '+percent)
+test("L2-002#5 progress is never clipped to the target range", async ({
+  app,
+  page,
+}) => {
+  await app.goal();
+  for (const [value, percent] of [
+    ["5", "-25%"],
+    ["40", "150%"],
+  ]) {
+    await app.input("Check-in").fill(value);
+    await app.click("Record");
+    await expect(page.locator("article")).toContainText("Progress " + percent);
   }
-})
+});

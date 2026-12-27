@@ -163,90 +163,216 @@ test("L2-009#1 L2-009#2 L2-009#3 L2-009#4 L2-021#3 override respects shared limi
   );
 });
 // Traces to: L2-016, L2-071
-test('L2-016#3 L2-071#4 reset during execution and duplicate settlement',async({app})=>{
-  await app.stop()
-  app.time='2027-01-01T01:00:00Z'
-  await app.start()
-  await setup(app)
-  const s=await app.read()
-  const first={...s.windows[0],allowance:20,renewHours:5,reset:'2027-01-01T05:00:00Z'}
-  await app.write('windows',first)
-  const id=s.plan[0].item.id
-  await app.write('dispatch',{id})
-  await app.stop()
-  app.time='2027-01-01T06:00:00Z'
-  await app.start()
-  expect((await app.read()).capacity[0].available).toBe(8)
-  await app.write('result',{id})
-  const done=await app.write('result',{id})
-  expect(done.capacity[0].available).toBe(18)
-  expect(done.settlements.filter(s=>s.window===first.id)).toEqual([expect.objectContaining({amount:10,period:'2027-01-01T05:00:00+00:00'})])
-  expect(done.windows[1].remaining).toBe(30)
-  await app.write('override',{id:s.plan.find(d=>d.item.title==='Too large').item.id,mode:'pin'})
-  const second=(await app.read()).plan[0].item.id
-  await app.write('dispatch',{id:second})
-  expect((await app.write('result',{id:second})).windows[0].remaining).toBe(9)
-})
+test("L2-016#3 L2-071#4 reset during execution and duplicate settlement", async ({
+  app,
+}) => {
+  await app.stop();
+  app.time = "2027-01-01T01:00:00Z";
+  await app.start();
+  await setup(app);
+  const s = await app.read();
+  const first = {
+    ...s.windows[0],
+    allowance: 20,
+    renewHours: 5,
+    reset: "2027-01-01T05:00:00Z",
+  };
+  await app.write("windows", first);
+  const id = s.plan[0].item.id;
+  await app.write("dispatch", { id });
+  await app.stop();
+  app.time = "2027-01-01T06:00:00Z";
+  await app.start();
+  expect((await app.read()).capacity[0].available).toBe(8);
+  await app.write("result", { id });
+  const done = await app.write("result", { id });
+  expect(done.capacity[0].available).toBe(18);
+  expect(done.settlements.filter((s) => s.window === first.id)).toEqual([
+    expect.objectContaining({
+      amount: 10,
+      period: "2027-01-01T05:00:00+00:00",
+    }),
+  ]);
+  expect(done.windows[1].remaining).toBe(30);
+  await app.write("override", {
+    id: s.plan.find((d) => d.item.title === "Too large").item.id,
+    mode: "pin",
+  });
+  const second = (await app.read()).plan[0].item.id;
+  await app.write("dispatch", { id: second });
+  expect((await app.write("result", { id: second })).windows[0].remaining).toBe(
+    9,
+  );
+});
 // Traces to: L2-007, L2-008, L2-025
-test('L2-007#3 explain the next action from empty through approval',async({app,page})=>{
-  await expect(page.getByText('Next action · Create a goal')).toBeVisible()
-  await setup(app)
-  await expect(page.getByText(/Why now · priority 1/)).toBeVisible()
-  await expect(page.getByText(/Earliest reset/)).toBeVisible()
-  const state=await app.read()
-  await app.write('windows',{...state.windows[0],remaining:null})
-  await page.reload()
-  await expect(page.getByText(/Enter allowances/)).toBeVisible()
-})
+test("L2-007#3 explain the next action from empty through approval", async ({
+  app,
+  page,
+}) => {
+  await expect(page.getByText("Next action · Create a goal")).toBeVisible();
+  await setup(app);
+  await expect(page.getByText(/Why now · priority 1/)).toBeVisible();
+  await expect(page.getByText(/Earliest reset/)).toBeVisible();
+  const state = await app.read();
+  await app.write("windows", { ...state.windows[0], remaining: null });
+  await page.reload();
+  await expect(page.getByText(/Enter allowances/)).toBeVisible();
+});
 // Traces to: L2-021, L2-022, L2-023, L2-019
-test('L2-021#5 L2-023#1 L2-023#2 L2-023#3 L2-019#2 L2-022#1 exact fit with zero reserve and stable order', async({app})=>{
-  await setup(app)
-  const s=await app.read()
-  const original=s.plan[0].item
-  await app.write('windows',{...s.windows[0],reserve:0,remaining:10})
-  const make=async(title,estimate,value,id='')=>{
-    const initial=await app.write('items',{...original,title,estimate,value,id})
-    return app.write('items',{...initial.plan.find(d=>d.item.title===title).item,approved:true})
-  }
-  const seven=await make('Test',7,5,original.id)
-  expect(seven.capacity[0].unused).toBe(3)
-  expect(seven.plan).toHaveLength(3)
-  await make('Review',5,3)
-  const result=await make('Docs',3,2)
-  expect(result.plan.filter(d=>d.reason==='Scheduled').map(d=>d.item.title)).toEqual(['Test','Docs'])
-  expect(result.plan.find(d=>d.item.title==='Review').reason).toContain('8. short')
-  expect(result.capacity[0].unused).toBe(0)
-  await app.stop()
-  await app.start()
-  expect((await app.read()).plan).toEqual(result.plan)
-})
+test("L2-021#5 L2-023#1 L2-023#2 L2-023#3 L2-019#2 L2-022#1 exact fit with zero reserve and stable order", async ({
+  app,
+}) => {
+  await setup(app);
+  const s = await app.read();
+  const original = s.plan[0].item;
+  await app.write("windows", { ...s.windows[0], reserve: 0, remaining: 10 });
+  const make = async (title, estimate, value, id = "") => {
+    const initial = await app.write("items", {
+      ...original,
+      title,
+      estimate,
+      value,
+      id,
+    });
+    return app.write("items", {
+      ...initial.plan.find((d) => d.item.title === title).item,
+      approved: true,
+    });
+  };
+  const seven = await make("Test", 7, 5, original.id);
+  expect(seven.capacity[0].unused).toBe(3);
+  expect(seven.plan).toHaveLength(3);
+  await make("Review", 5, 3);
+  const result = await make("Docs", 3, 2);
+  expect(
+    result.plan
+      .filter((d) => d.reason === "Scheduled")
+      .map((d) => d.item.title),
+  ).toEqual(["Test", "Docs"]);
+  expect(result.plan.find((d) => d.item.title === "Review").reason).toContain(
+    "8. short",
+  );
+  expect(result.capacity[0].unused).toBe(0);
+  await app.stop();
+  await app.start();
+  expect((await app.read()).plan).toEqual(result.plan);
+});
 // Traces to: L2-030, L2-031
-test('L2-030#1 L2-030#4 L2-031#1 L2-031#2 L2-031#3 exact bytes and manual confirmation',async({app,page})=>{
-  await setup(app)
-  await app.click('Preview fixture request')
-  const preview=page.getByRole('region',{name:'Dispatch preview'})
-  await expect(preview).toContainText('127.0.0.1')
-  await expect(preview).toContainText('weekly · 10 requests')
-  await expect(preview).toContainText('short · 10 requests')
-  await app.click('Cancel preview')
-  expect(app.jobs.size).toBe(0)
-  expect((await app.read()).capacity[0].held).toBe(0)
-  await app.click('Preview fixture request')
-  const bytes=await preview.locator('pre').textContent()
-  expect(JSON.parse(bytes)).toMatchObject({localOnly:true,pushBranch:false,maxAttempts:1,timeLimitSeconds:1800})
-  await app.click('Confirm fixture dispatch')
-  await expect(page.getByText('Running · 10 held')).toBeVisible()
-  expect([...app.jobs.values()]).toEqual([bytes])
-})
+test("L2-030#1 L2-030#4 L2-031#1 L2-031#2 L2-031#3 exact bytes and manual confirmation", async ({
+  app,
+  page,
+}) => {
+  await setup(app);
+  await app.click("Preview fixture request");
+  const preview = page.getByRole("region", { name: "Dispatch preview" });
+  await expect(preview).toContainText("127.0.0.1");
+  await expect(preview).toContainText("weekly · 10 requests");
+  await expect(preview).toContainText("short · 10 requests");
+  await app.click("Cancel preview");
+  expect(app.jobs.size).toBe(0);
+  expect((await app.read()).capacity[0].held).toBe(0);
+  await app.click("Preview fixture request");
+  const bytes = await preview.locator("pre").textContent();
+  expect(JSON.parse(bytes)).toMatchObject({
+    localOnly: true,
+    pushBranch: false,
+    maxAttempts: 1,
+    timeLimitSeconds: 1800,
+  });
+  await app.click("Confirm fixture dispatch");
+  await expect(page.getByText("Running · 10 held")).toBeVisible();
+  expect([...app.jobs.values()]).toEqual([bytes]);
+});
 // Traces to: L2-024
-test('L2-024#1 compare reserve without saving',async({app,page})=>{
-  await setup(app)
-  const before=await app.read()
-  await app.click('What if')
-  await app.input('Proposed reserve').fill('4')
-  await app.click('Compare plans')
-  await expect(page.getByRole('region',{name:'Simulation'})).toContainText('Regression · Scheduled → 8. short')
-  expect((await app.read()).revision).toBe(before.revision)
-  expect((await app.read()).windows).toEqual(before.windows)
-  expect(app.jobs.size).toBe(0)
-})
+test("L2-024#1 compare reserve without saving", async ({ app, page }) => {
+  await setup(app);
+  const before = await app.read();
+  await app.click("What if");
+  await app.input("Proposed reserve").fill("4");
+  await app.click("Compare plans");
+  await expect(page.getByRole("region", { name: "Simulation" })).toContainText(
+    "Regression · Scheduled → 8. short",
+  );
+  expect((await app.read()).revision).toBe(before.revision);
+  expect((await app.read()).windows).toEqual(before.windows);
+  expect(app.jobs.size).toBe(0);
+});
+// Traces to: L2-005, L2-071
+test("L2-005#3 L2-071#5 block dependent work until evidence is accepted", async ({
+  app,
+  page,
+}) => {
+  await setup(app);
+  const base = (await app.read()).plan[0].item;
+  const saved = await app.write("items", {
+    ...base,
+    id: "",
+    title: "Review",
+    dependency: base.id,
+    estimate: 1,
+  });
+  await app.write("items", {
+    ...saved.plan.find((d) => d.item.title === "Review").item,
+    approved: true,
+  });
+  await page.reload();
+  await expect(page.locator("[aria-label=Plan]")).toContainText(
+    "Review · 2. Waiting for Regression",
+  );
+  await expect(page.locator("[aria-label=Plan]")).toContainText(
+    "Too large · 8. short",
+  );
+  await app.write("dispatch", { id: base.id });
+  const done = await app.write("result", { id: base.id });
+  expect(done.plan.find((d) => d.item.title === "Review").reason).toContain(
+    "Waiting for Regression",
+  );
+});
+test("L2-071#3 unknown blocks automatic and manual fixture dispatch", async ({
+  app,
+}) => {
+  await setup(app);
+  const s = await app.read();
+  await app.write("windows", { ...s.windows[0], remaining: null });
+  await expect(
+    app.write("dispatch", { id: s.plan[0].item.id }),
+  ).rejects.toThrow("eligibility");
+  expect(app.jobs.size).toBe(0);
+});
+test("L2-071#2 overlapping limits hold for all four profiles", async ({
+  app,
+  page,
+}) => {
+  await setup(app);
+  const s = await app.read();
+  for (const provider of ["claude", "agy", "copilot"]) {
+    const w = await app.write("windows", { ...s.windows[0], provider });
+    const window = w.windows.at(-1).id;
+    await app.write("windows", { ...s.windows[1], provider, remaining: 10 });
+    const items = await app.write("items", {
+      ...s.plan[0].item,
+      id: "",
+      title: provider,
+      window,
+    });
+    const result = await app.write("items", {
+      ...items.plan.find((d) => d.item.title === provider).item,
+      approved: true,
+    });
+    expect(result.plan.find((d) => d.item.title === provider).reason).toContain(
+      "8. weekly",
+    );
+  }
+  await page.reload();
+  await page.getByText(/Capacity ·/).click();
+  await expect(
+    page.getByText("claude · tokens, turns and estimated cost"),
+  ).toBeVisible();
+  await expect(page.getByText("codex · tokens and turns")).toBeVisible();
+  await expect(
+    page.getByText("agy and copilot · no reported usage"),
+  ).toBeVisible();
+  expect(
+    (await app.read()).plan.filter((d) => d.reason === "Scheduled"),
+  ).toHaveLength(1);
+});

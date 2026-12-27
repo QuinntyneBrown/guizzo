@@ -8,8 +8,12 @@
     </select>
   </header>
   <p role="alert">{{ error() }}</p>
-  @if(failed();as f){<button (click)="retry()">{{f.path?'Retry save':'Retry load'}}</button>}
-  @if(loading()){<p role="status">Waiting for the local workspace…</p>}
+  @if (failed(); as f) {
+    <button (click)="retry()">{{ f.path ? 'Retry save' : 'Retry load' }}</button>
+  }
+  @if (loading()) {
+    <p role="status">Waiting for the local workspace…</p>
+  }
   @if (state(); as data) {
     @if (data.sample) {
       <strong>Sample workspace · dispatch disabled</strong>
@@ -17,43 +21,59 @@
     } @else if (!data.goals.length && !data.windows.length && !data.plan.length) {
       <button (click)="request('sample', {})">Load sample</button>
     }
-    <span role="status">{{notice()}}</span>
-    @if (!data.plan.length){<h2>{{next(data)}}</h2>}
+    <span role="status">{{ notice() }}</span>
+    @if (!data.plan.length) {
+      <h2>{{ next(data) }}</h2>
+    }
     @if (data.plan.length) {
       <section class="workspace__card" aria-label="Plan">
-        <h2>{{next(data)}}</h2>
-        @if(data.plan[0].reason==='Scheduled'){
-          <p>{{explanation(data.plan[0].item,data)}}</p>
-        }@else{
-          @for(reason of reasons(data);track reason){<p>{{reason}}</p>}
+        <h2>{{ next(data) }}</h2>
+        @if (data.plan[0].reason === 'Scheduled') {
+          <p>{{ explanation(data.plan[0].item, data) }}</p>
+        } @else {
+          @for (reason of reasons(data); track reason) {
+            <p>{{ reason }}</p>
+          }
         }
         @for (d of data.plan; track d.item.id) {
           @let i = d.item;
           <p>
             <strong>{{ i.title }} · {{ d.reason }}</strong
             ><br />
-            {{ describe(i, data) }} · {{ i.estimate }} requests ·
+            {{ describe(i, data) }} · {{ i.estimate || 'unknown' }} requests ·
             {{ i.approved ? 'Approved' : 'Not approved' }}
           </p>
           @if (i.pin) {
             <strong>Owner choice</strong>
           }
           @if (!data.sample) {
-            @if(preview(i,data);as p){
-              <button (click)="previewId=i.id">{{data.fixture?'Preview fixture request':'Preview offline request'}}</button>
-              @if(previewId===i.id){
+            @if (preview(i, data); as p) {
+              <button (click)="previewId = i.id">
+                {{ data.fixture ? 'Preview fixture request' : 'Preview offline request' }}
+              </button>
+              @if (previewId === i.id) {
                 <section aria-label="Dispatch preview">
-                  <p>{{p.destination}} · {{p.provider}} · {{p.account}} · Account selection is not enforced by Tutti.</p>
-                  @for(label of p.labels;track label){<p>{{label}} · {{i.estimate}} requests</p>}
-                  <pre>{{p.body}}</pre>
-                  <button (click)="previewId=''">Cancel preview</button>
-                  @if(data.fixture){<button (click)="request('dispatch',{id:i.id})">Confirm fixture dispatch</button>}
+                  <p>
+                    {{ p.destination }} · {{ p.provider }} · {{ p.account }} · Account selection is
+                    not enforced by Tutti.
+                  </p>
+                  @for (label of p.labels; track label) {
+                    <p>{{ label }} · {{ i.estimate }} requests</p>
+                  }
+                  <pre>{{ p.body }}</pre>
+                  <button (click)="previewId = ''">Cancel preview</button>
+                  @if (data.fixture) {
+                    <button (click)="request('dispatch', { id: i.id })">
+                      Confirm fixture dispatch
+                    </button>
+                  }
                 </section>
               }
             }
             @if (data.fixture) {
-              @if(d.reason==='Pending'){<button (click)="request('dispatch',{id:i.id})">Retry fixture request</button>}
-              @else if (d.reason === 'Running') {
+              @if (d.reason === 'Pending') {
+                <button (click)="request('dispatch', { id: i.id })">Retry fixture request</button>
+              } @else if (d.reason === 'Running') {
                 <p>Running · {{ i.estimate }} held</p>
               } @else if (d.reason === 'Awaiting review') {
                 <p>Fixture passed · {{ i.acceptance }}</p>
@@ -82,37 +102,72 @@
         }
       </section>
     }
-    @if(data.windows.length){
-      <button (click)="whatIf=!whatIf">What if</button>
-      @if(whatIf){
+    @if (data.windows.length) {
+      <button (click)="whatIf = !whatIf">What if</button>
+      @if (whatIf) {
         <section aria-label="Simulation" class="workspace__card">
           <h2>Compare a different reserve</h2>
-          <label>Allowance window<select [ngModel]="windowId||data.windows[0].id" (ngModelChange)="windowId=$event;compared.set(null)">
-          @for(w of data.windows;track w.id){<option [value]="w.id">{{w.provider}} · {{w.account}} · {{w.label}}</option>}
-          </select></label>
-          <label>Proposed reserve<input type="number" [(ngModel)]="proposedReserve" (ngModelChange)="compared.set(null)"></label>
+          <label
+            >Allowance window<select
+              [ngModel]="windowId || data.windows[0].id"
+              (ngModelChange)="windowId = $event; compared.set(null)"
+            >
+              @for (w of data.windows; track w.id) {
+                <option [value]="w.id">{{ w.provider }} · {{ w.account }} · {{ w.label }}</option>
+              }
+            </select></label
+          >
+          <label
+            >Proposed reserve<input
+              type="number"
+              [(ngModel)]="proposedReserve"
+              (ngModelChange)="compared.set(null)"
+          /></label>
           <button (click)="simulate()">Compare plans</button>
-          @if(compared();as diff){
-            <p>Current → proposed · {{diff.reserve}} requests reserved</p>
-            @for(line of diff.lines;track $index){<p>{{line}}</p>}
-            @if(!data.sample){<button (click)="simulate(true)">Apply reserve</button>}
+          @if (compared(); as diff) {
+            <p>Current → proposed · {{ diff.reserve }} requests reserved</p>
+            @for (line of diff.lines; track $index) {
+              <p>{{ line }}</p>
+            }
+            @if (!data.sample) {
+              <button (click)="simulate(true)">Apply reserve</button>
+            }
           }
         </section>
       }
     }
     <details [open]="data.sample">
       <summary>Capacity · {{ data.windows.length }} windows</summary>
+      <h3>What Tutti can report</h3>
+      <ul>
+        <li>claude · tokens, turns and estimated cost</li>
+        <li>codex · tokens and turns</li>
+        <li>agy and copilot · no reported usage</li>
+      </ul>
+      <p>Balances, accounts and reset times are manual. Model and live usage are unknown.</p>
       @for (w of data.windows; track w.id) {
         <p>
           {{ w.provider }} · {{ w.account }} · {{ w.label }} ·
           {{ w.remaining ?? 'unknown' }} requests left · {{ w.reserve }} reserved · resets
-          {{ w.reset }} ({{w.zone}}, local {{local(w.reset)}}) · {{ w.signedIn ? 'Confirmed' : 'Sign-in unknown' }}
+          {{ w.reset }} ({{ w.zone }}, local {{ local(w.reset) }}) ·
+          {{ w.signedIn ? 'Confirmed' : 'Sign-in unknown' }}
         </p>
-        @let c=data.capacity[$index];
-        <p>{{c.status}} · {{w.source}} · {{c.ageHours??'unknown'}} hours old · {{c.held}} held · {{c.used??'unknown'}} used</p>
-        <p>Available {{c.available??'unknown'}} requests · Forecast unused {{c.unused??'unknown'}}</p>
-        <details><summary>Reading history</summary>
-          @for(o of data.history;track $index){@if(o.id===w.id){<p>{{o.observed}} · {{o.remaining??'unknown'}} remaining · {{o.source}}</p>}}
+        @let c = data.capacity[$index];
+        <p>
+          {{ c.status }} · {{ w.source }} · {{ c.ageHours ?? 'unknown' }} hours old ·
+          {{ c.held }} held · {{ c.used ?? 'unknown' }} used
+        </p>
+        <p>
+          Available {{ c.available ?? 'unknown' }} requests · Forecast unused
+          {{ c.unused ?? 'unknown' }}
+        </p>
+        <details>
+          <summary>Reading history</summary>
+          @for (o of data.history; track $index) {
+            @if (o.id === w.id) {
+              <p>{{ o.observed }} · {{ o.remaining ?? 'unknown' }} remaining · {{ o.source }}</p>
+            }
+          }
         </details>
       }
       @if (!data.sample) {
@@ -132,9 +187,11 @@
               [(ngModel)]="win.remaining"
               placeholder="Unknown"
           /></label>
-          <label>Included allowance<input type="number" [(ngModel)]="win.allowance"></label>
-          <label>Renew every (hours, 0 for none)<input type="number" [(ngModel)]="win.renewHours"></label>
-          <label>Fresh for (hours)<input type="number" [(ngModel)]="win.freshHours"></label>
+          <label>Included allowance<input type="number" [(ngModel)]="win.allowance" /></label>
+          <label
+            >Renew every (hours, 0 for none)<input type="number" [(ngModel)]="win.renewHours"
+          /></label>
+          <label>Fresh for (hours)<input type="number" [(ngModel)]="win.freshHours" /></label>
           <label>Reserve<input type="number" [(ngModel)]="win.reserve" /></label>
           <label>Reset (local)<input type="datetime-local" [(ngModel)]="win.reset" /></label>
           <label>Signed in<input type="checkbox" [(ngModel)]="win.signedIn" /></label>
@@ -147,12 +204,18 @@
       <details [open]="!!item.id">
         <summary>Work and inbox</summary>
         <div class="workspace__fields">
-          <label>Horizon<select [(ngModel)]="item.horizon"><option>Now</option><option>Next</option><option>Later</option></select></label>
-          <label>Milestone<input [(ngModel)]="item.milestone"></label>
-          <label>Feature<input [(ngModel)]="item.feature"></label>
-          <label>Project<input [(ngModel)]="item.project"></label>
-          <label>Repository URL<input [(ngModel)]="item.repository"></label>
-          <label>Allowed ref<input [(ngModel)]="item.ref"></label>
+          <label
+            >Horizon<select [(ngModel)]="item.horizon">
+              <option>Now</option>
+              <option>Next</option>
+              <option>Later</option>
+            </select></label
+          >
+          <label>Milestone<input [(ngModel)]="item.milestone" /></label>
+          <label>Feature<input [(ngModel)]="item.feature" /></label>
+          <label>Project<input [(ngModel)]="item.project" /></label>
+          <label>Repository URL<input [(ngModel)]="item.repository" /></label>
+          <label>Allowed ref<input [(ngModel)]="item.ref" /></label>
           <label>Work title<input [(ngModel)]="item.title" /></label>
           <label
             >Goal<select [(ngModel)]="item.goal">
@@ -191,33 +254,75 @@
       </details>
     }
 
-    <button (click)="roadmap=!roadmap">{{roadmap?'Hide roadmap':'Roadmap'}}</button>
-    @if(roadmap){
+    <button (click)="roadmap = !roadmap">{{ roadmap ? 'Hide roadmap' : 'Roadmap' }}</button>
+    @if (roadmap) {
       <section class="workspace__card" aria-label="Roadmap">
         <h2>Roadmap</h2>
         <div class="workspace__fields">
-          <label>Group by<select [(ngModel)]="groupBy"><option>Horizon</option><option>Date</option><option>Goal</option></select></label>
-          <label>Filter goal<select [(ngModel)]="goalFilter"><option value="">All goals</option>@for(g of data.goals;track g.id){<option [value]="g.id">{{g.title}}</option>}</select></label>
-          <label>Filter provider<select [(ngModel)]="providerFilter"><option value="">All providers</option>@for(p of profiles;track p){<option>{{p}}</option>}</select></label>
-          <label>Readiness<select [(ngModel)]="readyFilter"><option value="">Any</option><option>Ready</option><option>Draft</option></select></label>
-          <label>Approval<select [(ngModel)]="approvalFilter"><option value="">Any</option><option>Approved</option><option>Not approved</option></select></label>
+          <label
+            >Group by<select [(ngModel)]="groupBy">
+              <option>Horizon</option>
+              <option>Date</option>
+              <option>Goal</option>
+            </select></label
+          >
+          <label
+            >Filter goal<select [(ngModel)]="goalFilter">
+              <option value="">All goals</option>
+              @for (g of data.goals; track g.id) {
+                <option [value]="g.id">{{ g.title }}</option>
+              }
+            </select></label
+          >
+          <label
+            >Filter provider<select [(ngModel)]="providerFilter">
+              <option value="">All providers</option>
+              @for (p of profiles; track p) {
+                <option>{{ p }}</option>
+              }
+            </select></label
+          >
+          <label
+            >Readiness<select [(ngModel)]="readyFilter">
+              <option value="">Any</option>
+              <option>Ready</option>
+              <option>Draft</option>
+            </select></label
+          >
+          <label
+            >Approval<select [(ngModel)]="approvalFilter">
+              <option value="">Any</option>
+              <option>Approved</option>
+              <option>Not approved</option>
+            </select></label
+          >
           <button (click)="clearFilters()">Clear filters</button>
         </div>
-        @for(group of groups(data);track group[0]){
-          <h3>{{group[0]}}</h3>
+        @for (group of groups(data); track group[0]) {
+          <h3>{{ group[0] }}</h3>
           <ul>
-          @for(d of group[1];track d.item.id){
-            @let i=d.item;
-            <li>
-              <strong>{{i.title}}</strong> · {{describe(i,data)}} · {{i.ready?'Ready':'Draft'}} · {{d.reason}}
-              <p>{{i.milestone||'No milestone'}} / {{i.feature||'No feature'}} · {{i.project}} {{i.repository}} {{i.ref}}</p>
-              @if(!data.sample && !$first){
-                <button (click)="request('move',{id:i.id,before:group[1][$index-1].item.id})">Move up {{i.title}}</button>
-              }
-            </li>
-          }
+            @for (d of group[1]; track d.item.id) {
+              @let i = d.item;
+              <li>
+                <strong>{{ i.title }}</strong> · {{ describe(i, data) }} ·
+                {{ i.ready ? 'Ready' : 'Draft' }} · {{ d.reason }}
+                <p>
+                  {{ i.milestone || 'No milestone' }} / {{ i.feature || 'No feature' }} ·
+                  {{ i.project }} {{ i.repository }} {{ i.ref }}
+                </p>
+                @if (!data.sample && !$first) {
+                  <button
+                    (click)="request('move', { id: i.id, before: group[1][$index - 1].item.id })"
+                  >
+                    Move up {{ i.title }}
+                  </button>
+                }
+              </li>
+            }
           </ul>
-        }@empty{<p>No matching work.</p>}
+        } @empty {
+          <p>No matching work.</p>
+        }
       </section>
     }
 
@@ -241,20 +346,38 @@
         } @empty {
           <p>No accepted work recorded.</p>
         }
-        <h3>Alignment · {{alignment(data)}}</h3>
-        @for(g of data.goals;track g.id){<p>{{g.title}} · {{alignment(data,g.id)}} · Goal progress today {{progress(g)}}</p>}
+        <h3>Alignment · {{ alignment(data) }}</h3>
+        @for (g of data.goals; track g.id) {
+          <p>{{ g.title }} · {{ alignment(data, g.id) }} · Goal progress today {{ progress(g) }}</p>
+        }
         <h3>Drift</h3>
-        @for(line of drift(data);track $index){<p>{{line}}</p>}@empty{<p>No drift detected for this week.</p>}
+        @for (line of drift(data); track $index) {
+          <p>{{ line }}</p>
+        } @empty {
+          <p>No drift detected for this week.</p>
+        }
         <h3>Current windows</h3>
-        @for(w of data.windows;track w.id){<p>{{w.provider}} · {{w.account}} · {{w.label}} · Efficiency · {{efficiency(data,$index)}}</p>}@empty{<p>No allowance readings.</p>}
-        <details><summary>Measure definitions</summary>
-          <p>Alignment is the share of accepted effort linked to an active goal at acceptance. Goal progress measures the latest check-in against the baseline and target. Efficiency compares use with allowance after reserve.</p>
+        @for (w of data.windows; track w.id) {
+          <p>
+            {{ w.provider }} · {{ w.account }} · {{ w.label }} · Efficiency ·
+            {{ efficiency(data, $index) }}
+          </p>
+        } @empty {
+          <p>No allowance readings.</p>
+        }
+        <details>
+          <summary>Measure definitions</summary>
+          <p>
+            Alignment is the share of accepted effort linked to an active goal at acceptance. Goal
+            progress measures the latest check-in against the baseline and target. Efficiency
+            compares use with allowance after reserve.
+          </p>
         </details>
         <h3>Backlog today</h3>
         <p>{{ unlinked(data) }} unlinked · {{ blocked(data) }} blocked</p>
         <p>
-          Historical utilization and failed job counts are unknown. Estimate
-          accuracy is not comparable without reported usage.
+          Historical utilization and failed job counts are unknown. Estimate accuracy is not
+          comparable without reported usage.
         </p>
         @for (d of data.plan; track d.item.id) {
           @if (!data.sample && !started(d.item.id, data) && !d.item.now) {

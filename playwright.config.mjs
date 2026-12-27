@@ -1,10 +1,10 @@
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
-  testDir: 'tests/browser/specs',
-  fullyParallel: true, workers: 2,
+  testDir: "tests/browser/specs",
+  fullyParallel: true,
+  workers: 2,
   forbidOnly: true,
-  reporter: [['list'], ['json', {outputFile:'test-results/results.json'}]],
-  use: { ...devices['Desktop Chrome'] },
+  reporter: [["list"], ["json", { outputFile: "test-results/results.json" }]],
+  use: { ...devices["Desktop Chrome"] },
 });
-
