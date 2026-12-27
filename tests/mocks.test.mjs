@@ -71,7 +71,7 @@ describe('HTML mocks', () => {
         metas: html.includes(`name="mock:screen" content="${screen.id}"`)
           && html.includes(`name="mock:state" content="${state}"`)
           && html.includes(`name="mock:kind" content="${screen.kind}"`),
-        tokens: html.includes('assets/tokens.css'),
+        tokens: html.includes('design-system/tokens/tokens.css'),
         'mock bar': html.includes('class="mock-bar"'),
       };
       return Object.entries(checks).filter(([, ok]) => !ok)
@@ -98,7 +98,7 @@ describe('HTML mocks', () => {
       assert.ok(css, `${name} exists`);
       assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i, name);
     }
-    const tokens = read('docs/mocks/assets/tokens.css').toUpperCase();
+    const tokens = read('docs/design-system/tokens/tokens.css').toUpperCase();
     const brand = JSON.parse(read('docs/assets/tokens.json')).color;
     for (const value of [...Object.values(brand.light), ...Object.values(brand.dark)]) {
       assert.ok(tokens.includes(value), `tokens.css has ${value}`);

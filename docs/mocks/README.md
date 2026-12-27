@@ -37,10 +37,13 @@ OpenAI Codex, Claude Code, GitHub Copilot, Google Antigravity. It is Sunday
 | --- | --- |
 | `pages/<id>/<state>.html` | One page state |
 | `dialogs/<id>/<state>.html` | One dialog state over its page |
-| `assets/tokens.css` | Colours, type, radius and motion, from [tokens.json](../assets/tokens.json) |
-| `assets/ui.css`, `assets/mock.js` | Components and the little behaviour static HTML can't express |
-| `assets/fonts/` | The two brand fonts, SIL Open Font License, licences beside them |
+| `assets/ui.css`, `assets/mock.css` | The mocks' app frame and state bar |
+| `assets/mock.js` | The little behaviour static HTML can't express |
 | `manifest.json` | Screens, states, design states and requirement IDs |
+
+Tokens, component styles and fonts come from the design system:
+[tokens.css](../design-system/tokens/tokens.css) and
+[components.css](../design-system/assets/components.css).
 
 The HTML is the source; edit it directly. The design has no toast or other
 notification: messages are part of page states.
@@ -109,7 +112,7 @@ theme; by default it covers every mock in light at 360 px and dark at 1280 px.
 The coverage matrix below and the index are regenerated with:
 
 ```sh
-python .claude/skills/writing-html-mocks/scripts/check_mocks.py docs/mocks --write
+node scripts/write-mocks-index.mjs
 ```
 
 Not checked: a screen reader, a touch device, 200% text, a 320 px width and

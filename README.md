@@ -43,6 +43,8 @@ in the [product epic](docs/issues/001-guizzo.md).
 
 - Git, with access to the private repository.
 - [Node.js](https://nodejs.org/) 22 or later, which includes npm.
+- Python 3.9 or later on the path as `python3` or `python`; `npm test` uses it to
+  check the design system. It needs no packages.
 - Chromium for Playwright, installed during setup. The browser tests use it.
 
 The .NET SDK, Angular CLI, a database, Tutti and AI subscriptions are not needed

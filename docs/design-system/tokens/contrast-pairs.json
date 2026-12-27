@@ -1,0 +1,328 @@
+{
+  "pairs": [
+    {
+      "fg": "--color-fg-default",
+      "bg": "--color-bg-canvas",
+      "min": 4.5,
+      "note": "body text"
+    },
+    {
+      "fg": "--color-fg-muted",
+      "bg": "--color-bg-canvas",
+      "min": 4.5,
+      "note": "secondary text"
+    },
+    {
+      "fg": "--color-fg-link",
+      "bg": "--color-bg-canvas",
+      "min": 4.5,
+      "note": "links and quiet buttons"
+    },
+    {
+      "fg": "--color-success-fg",
+      "bg": "--color-bg-canvas",
+      "min": 4.5,
+      "note": "success text"
+    },
+    {
+      "fg": "--color-warning-fg",
+      "bg": "--color-bg-canvas",
+      "min": 4.5,
+      "note": "estimated and stale text"
+    },
+    {
+      "fg": "--color-danger-fg",
+      "bg": "--color-bg-canvas",
+      "min": 4.5,
+      "note": "error text and destructive label"
+    },
+    {
+      "fg": "--color-border-strong",
+      "bg": "--color-bg-canvas",
+      "min": 3,
+      "note": "control edges"
+    },
+    {
+      "fg": "--color-focus-ring",
+      "bg": "--color-bg-canvas",
+      "min": 3,
+      "note": "focus ring"
+    },
+    {
+      "fg": "--color-accent",
+      "bg": "--color-bg-canvas",
+      "min": 3,
+      "note": "current-page marker, meter fill"
+    },
+    {
+      "fg": "--color-fg-default",
+      "bg": "--color-bg-surface",
+      "min": 4.5,
+      "note": "body text"
+    },
+    {
+      "fg": "--color-fg-muted",
+      "bg": "--color-bg-surface",
+      "min": 4.5,
+      "note": "secondary text"
+    },
+    {
+      "fg": "--color-fg-link",
+      "bg": "--color-bg-surface",
+      "min": 4.5,
+      "note": "links and quiet buttons"
+    },
+    {
+      "fg": "--color-success-fg",
+      "bg": "--color-bg-surface",
+      "min": 4.5,
+      "note": "success text"
+    },
+    {
+      "fg": "--color-warning-fg",
+      "bg": "--color-bg-surface",
+      "min": 4.5,
+      "note": "estimated and stale text"
+    },
+    {
+      "fg": "--color-danger-fg",
+      "bg": "--color-bg-surface",
+      "min": 4.5,
+      "note": "error text and destructive label"
+    },
+    {
+      "fg": "--color-border-strong",
+      "bg": "--color-bg-surface",
+      "min": 3,
+      "note": "control edges"
+    },
+    {
+      "fg": "--color-focus-ring",
+      "bg": "--color-bg-surface",
+      "min": 3,
+      "note": "focus ring"
+    },
+    {
+      "fg": "--color-accent",
+      "bg": "--color-bg-surface",
+      "min": 3,
+      "note": "current-page marker, meter fill"
+    },
+    {
+      "fg": "--color-fg-default",
+      "bg": "--color-bg-surface-sunken",
+      "min": 4.5,
+      "note": "body text"
+    },
+    {
+      "fg": "--color-fg-muted",
+      "bg": "--color-bg-surface-sunken",
+      "min": 4.5,
+      "note": "secondary text"
+    },
+    {
+      "fg": "--color-fg-link",
+      "bg": "--color-bg-surface-sunken",
+      "min": 4.5,
+      "note": "links and quiet buttons"
+    },
+    {
+      "fg": "--color-success-fg",
+      "bg": "--color-bg-surface-sunken",
+      "min": 4.5,
+      "note": "success text"
+    },
+    {
+      "fg": "--color-warning-fg",
+      "bg": "--color-bg-surface-sunken",
+      "min": 4.5,
+      "note": "estimated and stale text"
+    },
+    {
+      "fg": "--color-danger-fg",
+      "bg": "--color-bg-surface-sunken",
+      "min": 4.5,
+      "note": "error text and destructive label"
+    },
+    {
+      "fg": "--color-border-strong",
+      "bg": "--color-bg-surface-sunken",
+      "min": 3,
+      "note": "control edges"
+    },
+    {
+      "fg": "--color-focus-ring",
+      "bg": "--color-bg-surface-sunken",
+      "min": 3,
+      "note": "focus ring"
+    },
+    {
+      "fg": "--color-accent",
+      "bg": "--color-bg-surface-sunken",
+      "min": 3,
+      "note": "current-page marker, meter fill"
+    },
+    {
+      "fg": "--color-fg-on-accent",
+      "bg": "--color-accent",
+      "min": 4.5,
+      "note": "primary button label"
+    },
+    {
+      "fg": "--color-fg-on-accent",
+      "bg": "--color-accent-hover",
+      "min": 4.5,
+      "note": "primary button label, hover"
+    },
+    {
+      "fg": "--color-fg-on-accent",
+      "bg": "--color-accent-active",
+      "min": 4.5,
+      "note": "primary button label, pressed"
+    },
+    {
+      "fg": "--color-fg-default",
+      "bg": "--color-bg-subtle",
+      "min": 4.5,
+      "note": "quiet hover background text"
+    },
+    {
+      "fg": "--color-fg-default",
+      "bg": "--color-bg-subtle-hover",
+      "min": 4.5,
+      "note": "button hover text"
+    },
+    {
+      "fg": "--color-danger-fg",
+      "bg": "--color-bg-subtle",
+      "min": 4.5,
+      "note": "destructive button hover"
+    },
+    {
+      "fg": "--color-fg-link",
+      "bg": "--color-accent-subtle",
+      "min": 4.5,
+      "note": "quiet button hover"
+    },
+    {
+      "fg": "--color-fg-on-highlight",
+      "bg": "--color-highlight",
+      "min": 4.5,
+      "note": "deciding rule"
+    },
+    {
+      "fg": "--color-fg-inverse",
+      "bg": "--color-bg-inverse",
+      "min": 4.5,
+      "note": "tooltip"
+    },
+    {
+      "fg": "--color-fg-on-danger",
+      "bg": "--color-danger-solid",
+      "min": 4.5,
+      "note": "solid destructive fill"
+    },
+    {
+      "fg": "--color-fg-on-danger",
+      "bg": "--color-danger-solid-hover",
+      "min": 4.5,
+      "note": "solid destructive fill, hover"
+    },
+    {
+      "fg": "--color-info-fg",
+      "bg": "--color-info-bg",
+      "min": 4.5,
+      "note": "info message text"
+    },
+    {
+      "fg": "--color-fg-muted",
+      "bg": "--color-info-bg",
+      "min": 4.5,
+      "note": "info message detail"
+    },
+    {
+      "fg": "--color-info-border",
+      "bg": "--color-info-bg",
+      "min": 3,
+      "note": "info message edge"
+    },
+    {
+      "fg": "--color-success-fg",
+      "bg": "--color-success-bg",
+      "min": 4.5,
+      "note": "success message text"
+    },
+    {
+      "fg": "--color-fg-muted",
+      "bg": "--color-success-bg",
+      "min": 4.5,
+      "note": "success message detail"
+    },
+    {
+      "fg": "--color-success-border",
+      "bg": "--color-success-bg",
+      "min": 3,
+      "note": "success message edge"
+    },
+    {
+      "fg": "--color-warning-fg",
+      "bg": "--color-warning-bg",
+      "min": 4.5,
+      "note": "warning message text"
+    },
+    {
+      "fg": "--color-fg-muted",
+      "bg": "--color-warning-bg",
+      "min": 4.5,
+      "note": "warning message detail"
+    },
+    {
+      "fg": "--color-warning-border",
+      "bg": "--color-warning-bg",
+      "min": 3,
+      "note": "warning message edge"
+    },
+    {
+      "fg": "--color-danger-fg",
+      "bg": "--color-danger-bg",
+      "min": 4.5,
+      "note": "danger message text"
+    },
+    {
+      "fg": "--color-fg-muted",
+      "bg": "--color-danger-bg",
+      "min": 4.5,
+      "note": "danger message detail"
+    },
+    {
+      "fg": "--color-danger-border",
+      "bg": "--color-danger-bg",
+      "min": 3,
+      "note": "danger message edge"
+    },
+    {
+      "fg": "--color-brand-mist",
+      "bg": "--color-brand-navy",
+      "min": 4.5,
+      "note": "brand sheet, dark sample"
+    },
+    {
+      "fg": "--color-brand-navy",
+      "bg": "--color-brand-foam",
+      "min": 4.5,
+      "note": "brand sheet, light sample"
+    },
+    {
+      "fg": "--color-meter-free",
+      "bg": "--color-meter-track",
+      "min": 3,
+      "note": "available segment on the meter"
+    },
+    {
+      "fg": "--color-meter-used",
+      "bg": "--color-meter-track",
+      "min": 3,
+      "note": "used segment on the meter"
+    }
+  ]
+}
