@@ -1,10 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="290" height="88" viewBox="0 0 290 88" role="img" aria-labelledby="title">
-  <title id="title">Bozza</title>
-  <g transform="translate(9 8) rotate(-7 34 36)">
-    <rect x="2" y="4" width="57" height="67" rx="7" fill="#eb593c"/>
-    <path d="M16 0H51L68 17V57Q68 64 61 64H16Q9 64 9 57V7Q9 0 16 0Z" fill="#ffcd70"/>
-    <path d="M51 0V12Q51 17 56 17H68Z" fill="#eb593c"/>
-    <path d="M26 17H38C52 17 52 32 38 32H26M38 32C55 32 55 49 38 49H26V17" fill="none" stroke="#192940" stroke-width="6" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 278 72" width="278" height="72" role="img" aria-labelledby="title">
+  <title id="title">Guizzo</title>
+  <g transform="translate(0 4)"><rect width="64" height="64" rx="18" fill="#1C43BF"/>
+  <path d="M9 31C13 20 22 13 33 11" fill="none" stroke="#FFD84A" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M22 40L8 37Q15 46 13 58L29 48Z" fill="#FF6A55"/>
+  <path d="M17 43C21 27 35 17 55 16C55 36 42 50 22 49Z" fill="#FF6A55"/>
+  <circle cx="44" cy="27" r="3.6" fill="#12234A"/></g>
+  <g transform="translate(78 0)"><g fill="none" stroke="#12234A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="17" cy="36" r="12"/>
+    <path d="M29 24V52C29 66 14 69 7 62"/>
+    <path d="M45 24V39C45 51 65 51 67 39V24M67 40V48"/>
+    <path d="M82 24V48"/>
+    <path d="M97 24H116L97 48H116"/>
+    <path d="M131 24H150L131 48H150"/>
+    <circle cx="178" cy="36" r="12"/>
   </g>
-  <text x="93" y="67" font-family="Georgia, 'Times New Roman', serif" font-size="71" font-weight="bold" letter-spacing="-2" fill="#192940">Bozza</text>
+  <path d="M75 12L70 6Q73 12 70 18ZM74 12C77 5 86 4 91 9C87 17 78 18 74 12Z" fill="#FF6A55"/></g>
 </svg>

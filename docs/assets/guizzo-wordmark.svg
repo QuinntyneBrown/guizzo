@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 196 72" width="196" height="72" role="img" aria-labelledby="title">
+  <title id="title">Guizzo</title>
+  <g fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="17" cy="36" r="12"/>
+    <path d="M29 24V52C29 66 14 69 7 62"/>
+    <path d="M45 24V39C45 51 65 51 67 39V24M67 40V48"/>
+    <path d="M82 24V48"/>
+    <path d="M97 24H116L97 48H116"/>
+    <path d="M131 24H150L131 48H150"/>
+    <circle cx="178" cy="36" r="12"/>
+  </g>
+  <path d="M75 12L70 6Q73 12 70 18ZM74 12C77 5 86 4 91 9C87 17 78 18 74 12Z" fill="#FF6A55"/>
+</svg>

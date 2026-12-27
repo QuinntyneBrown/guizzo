@@ -113,6 +113,7 @@ or an AI provider.
 - [Product epic and milestones](docs/issues/001-guizzo.md)
 - [Integration contracts](docs/integration-contracts.md): what Tutti and the
   on-device model expose, and the known gaps
+- [Brand guide](docs/brand.md): logo, colour, type and voice
 - [Designs and the Magic Patterns project](docs/designs.md): no screens yet
 - [Issues](docs/issues/README.md): index, conventions and viewer
 - [Definition of done](docs/definition-of-done.md)

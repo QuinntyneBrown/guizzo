@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="title">
+  <title id="title">Guizzo</title>
+  <rect width="64" height="64" rx="18" fill="#1C43BF"/>
+  <path d="M9 31C13 20 22 13 33 11" fill="none" stroke="#FFD84A" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M22 40L8 37Q15 46 13 58L29 48Z" fill="#FF6A55"/>
+  <path d="M17 43C21 27 35 17 55 16C55 36 42 50 22 49Z" fill="#FF6A55"/>
+  <circle cx="44" cy="27" r="3.6" fill="#12234A"/>
+</svg>
