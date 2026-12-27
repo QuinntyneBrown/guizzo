@@ -6,9 +6,11 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test \"tests/**/*.test.mjs\" && playwright test",
+    "test": "npm run build && node --test \"tests/**/*.test.mjs\" && playwright test",
     "issues": "node tools/issues-viewer/server.mjs",
-    "atdd": "npm test && node scripts/completion.mjs"
+    "atdd": "npm test && node scripts/completion.mjs",
+    "build": "npm --prefix web run build && dotnet build api",
+    "start": "npm run build && dotnet api/bin/Debug/net10.0/Guizzo.dll"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

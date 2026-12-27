@@ -1,0 +1,42 @@
+<main class="workspace">
+  <header class="workspace__brand">✦ Guizzo</header>
+  <p role="alert">{{error()}}</p>
+  @if(state();as data){
+    <h1>Goals</h1>
+    @for(g of data.goals;track g.id){
+      <article class="workspace__card">
+        <h2>{{g.title}}</h2>
+        <p>{{g.status}} · Priority {{g.priority}} · {{g.date}}</p>
+        <p>{{g.direction}} {{g.metric}} from {{g.baseline}} to {{g.target}} {{g.unit}}</p>
+        <strong role="status">Progress {{progress(g)}}</strong>
+        @for(c of history(g);track $index){<p>{{c.time.slice(0,10)}} · {{c.value}} {{g.unit}} {{c.note}}</p>}
+        @if(g.status!=='Archived'){
+          <div class="workspace__fields">
+            <label>Check-in<input type="number" [(ngModel)]="values[g.id]"></label>
+            <label>Note<input [(ngModel)]="notes[g.id]"></label>
+            <button [disabled]="values[g.id]==null" (click)="record(g)">Record</button>
+            <button (click)="edit(g)">Edit</button>
+            @if(g.status==='Active'){<button (click)="update(g,'Paused')">Pause</button>}
+            @else{<button (click)="update(g,'Active')">Resume</button>}
+            <button (click)="update(g,'Archived')">Archive</button>
+          </div>
+        }
+      </article>
+    }@empty{<p>No goals yet</p>}
+    <section class="workspace__card">
+      <h2>{{draft.id?'Edit goal':'New goal'}}</h2>
+      <div class="workspace__fields">
+        <label>Goal title<input [(ngModel)]="draft.title"></label>
+        <label>Priority<input type="number" [(ngModel)]="draft.priority"></label>
+        <label>Target date<input type="date" [(ngModel)]="draft.date"></label>
+        <label>Metric<input [(ngModel)]="draft.metric"></label>
+        <label>Unit<input [(ngModel)]="draft.unit"></label>
+        <label>Direction<select aria-label="Direction" [(ngModel)]="draft.direction"><option>Increase</option><option>Decrease</option></select></label>
+        <label>Baseline<input type="number" [(ngModel)]="draft.baseline"></label>
+        <label>Target<input type="number" [(ngModel)]="draft.target"></label>
+        <button (click)="save()">Save goal</button>
+      </div>
+    </section>
+  }@else if(!error()){<p role="status">Loading goals…</p>}
+</main>
+

@@ -35,3 +35,4 @@ See [the definition of done](../definition-of-done.md). Mark steps that don't ap
 ## Notes
 
 Uses existing design, mock and token catalogue (009–011). Remote delivery excluded by local-only instruction.
+The first journey failed without the API. All three goal browser tests then passed including restart, invalid fields and both metric directions. Full regression pending.
