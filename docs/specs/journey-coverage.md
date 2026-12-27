@@ -49,4 +49,4 @@ Cross-cutting: L2-053, L2-054, L2-055, L2-057, L2-058, L2-059, L2-060, L2-062, L
 
 ## Local implementation evidence
 
-The journey table counts completed L2 requirements divided by the number mapped to each journey, rounded to whole percentages. Partial requirements stay open. J02 covers dependency validation, J04 covers overlapping limits and gap filling, and J07 covers check-ins. J01 and J10 have one verified requirement each. The acceptance report lists individual scenarios, including partial coverage.
+The journey table counts completed L2 requirements divided by the number mapped to each journey, rounded to whole percentages. Partial requirements stay open. J02 covers dependency validation, J04 covers overlapping limits and gap filling, J05 covers request construction, and J07 covers check-ins. J01 and J10 have one verified requirement each. The acceptance report lists individual scenarios, including partial coverage.

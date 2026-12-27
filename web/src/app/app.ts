@@ -61,6 +61,9 @@ const newWindow = () => ({
 type State = {
   now: string;
   jobs: {
+    agent: string | null;
+    summary: string | null;
+    waiting: string | null;
     goal: string | null;
     effort: number | null;
     aligned: boolean | null;
@@ -75,7 +78,8 @@ type State = {
     provider: string;
     labels: string[];
   }[];
-  configured:boolean;
+  manual: boolean;
+  configured: boolean;
   fixture: boolean;
   sample: boolean;
   history: ReturnType<typeof newWindow>[];
@@ -172,6 +176,9 @@ export class App {
     ];
   }
 
+  job(id: string, s: State) {
+    return s.jobs.find((j) => j.id === id);
+  }
   started(id: string, s: State) {
     return s.jobs.some((j) => j.id === id);
   }
@@ -235,14 +242,20 @@ export class App {
       this.error.set('Check reserve or reload to review changes.');
     }
   }
-  identity=signal('')
-  async identify(){
-    this.identity.set('Checking local Tutti…')
-    try{
-      const response=await fetch('/api/identity',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
-      const value=await response.json()
-      this.identity.set(response.ok?'Connected · '+value.name:value)
-    }catch{this.identity.set('Check the local Tutti service.')}
+  identity = signal('');
+  async identify() {
+    this.identity.set('Checking local Tutti…');
+    try {
+      const response = await fetch('/api/identity', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}',
+      });
+      const value = await response.json();
+      this.identity.set(response.ok ? 'Connected · ' + value.name : value);
+    } catch {
+      this.identity.set('Check the local Tutti service.');
+    }
   }
   profiles = ['claude', 'codex', 'agy', 'copilot'];
   item = newItem();
@@ -316,9 +329,9 @@ export class App {
       w?.provider +
       ' ' +
       w?.account +
-      ' is the approved account and fits all ' +
-      account.length +
-      ' windows. Earliest reset ' +
+      ' is approved and fits ' +
+      (account.length === 1 ? 'the account window' : 'all ' + account.length + ' windows') +
+      '. Earliest reset ' +
       this.local(reset) +
       ' · ' +
       i.estimate +

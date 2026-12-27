@@ -26,6 +26,8 @@ db.Open();
 var port = 0;
 var fixture = path != null && int.TryParse(Environment.GetEnvironmentVariable("GUIZZO_FIXTURE"), out port) && port is > 0 and < 65536;
 using var client = Tutti.Open(fixture, port, path != null);
+var manual = client != null && (fixture || Environment.GetEnvironmentVariable("GUIZZO_ENABLE_LOCAL_DISPATCH") == "1");
+var destination = manual ? new Uri(client!.BaseAddress!, "api/jobs").AbsoluteUri : "Offline · no destination";
 TimeProvider clock = fixture && DateTimeOffset.TryParse(Environment.GetEnvironmentVariable("GUIZZO_TIME"), out var instant) ? new FixtureClock(instant) : TimeProvider.System;
 SqliteCommand Sql(string text, params object[] values)
 {
@@ -132,8 +134,9 @@ object Snapshot()
         checks = Read<Check>("checks"),
         windows,
         plan,
-        previews = plan.Where(d => d.Reason == "Scheduled" && !Sample()).Select(d => Preview.Create(d.Item, windows, fixture ? port : 0)).ToList(),
+        previews = plan.Where(d => d.Reason == "Scheduled" && !Sample()).Select(d => Preview.Create(d.Item, windows, destination)).ToList(),
         configured = client != null,
+        manual,
         fixture,
         jobs,
         sample = Sample(),
@@ -307,24 +310,41 @@ app.MapPost("/api/commit/{version:long}", (long version, Command input) => Write
     return null;
 }));
 app.MapPost("/api/identity", () => Tutti.Identify(client));
-if (fixture && client != null)
+if (manual && client != null)
 {
-    app.MapPost("/api/dispatch/{version:long}", async (long version, Command input) =>
+    app.MapPost("/api/dispatch/{version:long}", async (long version, SendRequest input) =>
     {
         Dispatch? attempt = null;
         var response = Write(version, () =>
         {
             if (Sample()) return "Sample dispatch disabled";
             attempt = Read<Dispatch>("jobs").Find(j => j.Id == input.Id);
-            if (attempt != null) return null;
+            if (attempt != null)
+            {
+                if (!fixture && attempt.Status == "Pending")
+                {
+                    attempt = null;
+                    return "Check the original job in Tutti before retrying.";
+                }
+                return null;
+            }
             Replan();
             var item = plan.Find(d => d.Item.Id == input.Id && d.Reason == "Scheduled")?.Item;
             if (item == null) return "Review eligibility";
             var windows = Current(clock.GetUtcNow());
             var target = windows.Single(w => w.Id == item.Window);
             var ids = windows.Where(w => w.Provider == target.Provider && w.Account == target.Account).Select(w => w.Id).ToArray();
-            var body = Preview.Create(item, windows, port).Body;
-            attempt = new(input.Id, Guid.NewGuid().ToString(), body, "Pending", ids, clock.GetUtcNow(), Periods: windows.Where(w => ids.Contains(w.Id)).ToArray());
+            var body = Preview.Create(item, windows, destination).Body;
+            if (!fixture)
+            {
+                if (input.Body != body || input.Destination != destination) return "Review the exact request again";
+                if (Read<Dispatch>("jobs").Any(j => j.Status is "Running" or "Pending" or "Queued" or "Blocked")) return "Finish the open job first.";
+                if (target.Provider != Environment.GetEnvironmentVariable("GUIZZO_ALLOWED_PROVIDER") ||
+                    target.Account != Environment.GetEnvironmentVariable("GUIZZO_ALLOWED_ACCOUNT") ||
+                    string.IsNullOrEmpty(item.Repository) || item.Repository != Environment.GetEnvironmentVariable("GUIZZO_ALLOWED_REPOSITORY") ||
+                    string.IsNullOrEmpty(item.Ref) || item.Ref != Environment.GetEnvironmentVariable("GUIZZO_ALLOWED_REF")) return "Check the allowed provider, account, repository and ref.";
+            }
+            attempt = new(input.Id, Guid.NewGuid().ToString(), body, "Pending", ids, clock.GetUtcNow(), Destination: destination, Periods: windows.Where(w => ids.Contains(w.Id)).ToArray());
             Store("jobs", input.Id, attempt);
             return null;
         });
@@ -347,18 +367,44 @@ if (fixture && client != null)
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException) { return response; }
     });
-    app.MapPost("/api/result/{version:long}", (long version, Command input) => Write(version, () =>
+    app.MapPost("/api/result/{version:long}", async Task<IResult> (long version, Command input) =>
     {
-        var job = Read<Dispatch>("jobs").Find(j => j.Id == input.Id);
-        if (job == null || job.Status == "Pending") return "No running fixture job";
-        if (job.Status is not ("Running" or "Queued" or "Blocked")) return null;
-        var item = Read<Item>("items").Single(i => i.Id == job.Id);
-        if (job.Periods == null) return "Original periods unavailable";
-        foreach (var w in job.Periods)
-            Store("settlements", job.Key + ":" + w.Id, new Settlement(job.Key, w.Id, w.Reset, w.Reading, item.Estimate));
-        Store("jobs", job.Id, job with { Status = "Awaiting review" });
-        return null;
-    }));
+        Dispatch? job;
+        lock (db)
+        {
+            if (version != Revision()) return Results.Conflict("Review newer changes");
+            job = Read<Dispatch>("jobs").Find(j => j.Id == input.Id);
+            if (job?.JobId == null || job.Destination != destination || !Guid.TryParse(job.JobId, out _)) return Results.BadRequest("Check the original job connection.");
+            if (job.Status is not ("Running" or "Queued" or "Blocked")) return Results.Ok(Snapshot());
+        }
+        JobRead? result;
+        try
+        {
+            using var response = await client.GetAsync("api/jobs/" + job.JobId);
+            if (!response.IsSuccessStatusCode) return Results.BadRequest("Job status unknown. Reservation retained. Check Tutti.");
+            result = await response.Content.ReadFromJsonAsync<JobRead>();
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException)
+        {
+            return Results.BadRequest("Check Tutti and refresh. Reservation retained.");
+        }
+        if (result == null || result.JobId != job.JobId || result.Status is not ("Running" or "Queued" or "Blocked" or "Succeeded" or "Failed" or "Cancelled"))
+            return Results.BadRequest("Unrecognized job response. Reservation retained.");
+        return Write(version, () =>
+        {
+            var item = Read<Item>("items").Single(i => i.Id == job.Id);
+            if (job.Periods == null) return "Original periods unavailable";
+            var status = result.Status;
+            if (status is "Succeeded" or "Failed" or "Cancelled")
+            {
+                foreach (var w in job.Periods)
+                    Store("settlements", job.Key + ":" + w.Id, new Settlement(job.Key, w.Id, w.Reset, w.Reading, item.Estimate));
+                if (status == "Succeeded") status = "Awaiting review";
+            }
+            Store("jobs", job.Id, job with { Status = status, Agent = result.Run?.Agent, Summary = result.Result?.Summary, Waiting = result.Waiting?.Reason });
+            return null;
+        });
+    });
     app.MapPost("/api/accept/{version:long}", (long version, Command input) => Write(version, () =>
     {
         var job = Read<Dispatch>("jobs").Find(j => j.Id == input.Id);
@@ -377,15 +423,21 @@ record Check(string Goal, decimal Value, string? Note, DateTimeOffset Time = def
 record Simulation(string Id, int Reserve, bool Apply);
 record Preview(string Id, string Body, string Destination, string Provider, string Account, string[] Labels)
 {
-    public static Preview Create(Item i, List<Window> windows, int port)
+    static string Title(Item i) => $"[gz-{i.Id}] {i.Title}";
+    static string Prompt(Item i) => $"Dispatch gz-{i.Id}. {i.Acceptance}";
+    public static bool Fits(Item i, List<Window> windows) =>
+        Title(i).Length <= 200 && Prompt(i).Length <= 65536 &&
+        System.Text.Encoding.UTF8.GetByteCount(Create(i, windows, "").Body) <= 128 * 1024;
+
+    public static Preview Create(Item i, List<Window> windows, string destination)
     {
         var account = windows.Single(w => w.Id == i.Window);
         var labels = windows.Where(w => w.Provider == account.Provider && w.Account == account.Account).Select(w => w.Label).ToArray();
         var body = JsonSerializer.Serialize(new
         {
             kind = "test",
-            title = $"[gz-{i.Id}] {i.Title}",
-            prompt = $"Dispatch gz-{i.Id}. {i.Acceptance}",
+            title = Title(i),
+            prompt = Prompt(i),
             repository = string.IsNullOrEmpty(i.Repository) ? null : new { url = i.Repository, @ref = i.Ref },
             requiredCapabilities = new[] { "agent:" + account.Provider },
             localOnly = true,
@@ -393,6 +445,6 @@ record Preview(string Id, string Body, string Destination, string Provider, stri
             timeLimitSeconds = 1800,
             pushBranch = false
         }, new JsonSerializerOptions { DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull });
-        return new(i.Id, body, port > 0 ? $"http://127.0.0.1:{port}/api/jobs" : "Offline · no destination", account.Provider, account.Account, labels);
+        return new(i.Id, body, destination, account.Provider, account.Account, labels);
     }
 }

@@ -33,3 +33,5 @@ See [the definition of done](../definition-of-done.md). Mark steps that don't ap
 
 Uses existing design, mock and token catalogue (009–011). Remote delivery excluded by local-only instruction.
 The original double returned id instead of jobId. The corrected fixture first failed the job identity assertion. The API now retains jobId and queued status, checks a test-only bearer and reports the client identity on demand. A real TLS connection remains unverified.
+
+The oversized-preview test also failed first. Bounds now apply to the final title, prompt and UTF-8 bytes. A synthetic HTTPS server verified the trusted local CA path. Real Tutti and invalid certificate permutations remain unverified.

@@ -64,3 +64,4 @@ and choose the `docs/` folder.
 | [027 — Preview exact fixture requests](027-local-preview.md) | Slice | Open |
 | [028 — Compare a proposed reserve change](028-what-if.md) | Slice | Open |
 | [029 — Match the Tutti submission contract](029-submit-contract.md) | Slice | Open |
+| [030 — Follow a manually confirmed local job](030-follow-job.md) | Slice | Open |

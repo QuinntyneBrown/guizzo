@@ -61,7 +61,13 @@
           @if (!data.sample) {
             @if (preview(i, data); as p) {
               <button (click)="previewId = i.id">
-                {{ data.fixture ? 'Preview fixture request' : 'Preview offline request' }}
+                {{
+                  data.fixture
+                    ? 'Preview fixture request'
+                    : data.manual
+                      ? 'Preview local request'
+                      : 'Preview offline request'
+                }}
               </button>
               @if (previewId === i.id) {
                 <section aria-label="Dispatch preview">
@@ -74,21 +80,49 @@
                   }
                   <pre>{{ p.body }}</pre>
                   <button (click)="previewId = ''">Cancel preview</button>
-                  @if (data.fixture) {
-                    <button (click)="request('dispatch', { id: i.id })">
-                      Confirm fixture dispatch
+                  @if (data.manual) {
+                    <p>
+                      Confirm the active sign-in and included allowance in Tutti first. The local
+                      agent can modify files.
+                    </p>
+                    <button
+                      (click)="
+                        request('dispatch', { id: i.id, body: p.body, destination: p.destination })
+                      "
+                    >
+                      {{
+                        data.fixture
+                          ? 'Confirm fixture dispatch'
+                          : 'Confirm and send to local Tutti'
+                      }}
                     </button>
                   }
                 </section>
               }
             }
-            @if (data.fixture) {
+            @if (job(i.id, data); as j) {
+              <p>Actual agent · {{ j.agent || 'unknown' }}</p>
+              @if (j.summary) {
+                <p>{{ j.summary }}</p>
+              }
+              @if (j.waiting) {
+                <p>Waiting · {{ j.waiting }}</p>
+              }
+              @if (['Running', 'Queued', 'Blocked'].includes(d.reason)) {
+                <button (click)="request('result', { id: i.id })">Refresh job</button>
+              }
+            }
+            @if (data.manual) {
               @if (d.reason === 'Pending') {
-                <button (click)="request('dispatch', { id: i.id })">Retry fixture request</button>
-              } @else if (['Running','Queued','Blocked'].includes(d.reason)) {
-                <p>{{d.reason}} · {{ i.estimate }} held</p>
+                @if (data.fixture) {
+                  <button (click)="request('dispatch', { id: i.id })">Retry fixture request</button>
+                } @else {
+                  <p>Submission uncertain. Check Tutti before any retry. Reservation retained.</p>
+                }
+              } @else if (['Running', 'Queued', 'Blocked'].includes(d.reason)) {
+                <p>{{ d.reason }} · {{ i.estimate }} held</p>
               } @else if (d.reason === 'Awaiting review') {
-                <p>Fixture passed · {{ i.acceptance }}</p>
+                <p>Review against · {{ i.acceptance }}</p>
                 <button (click)="request('accept', { id: i.id })">Accept evidence</button>
               }
             }
@@ -519,10 +553,12 @@
     </section>
     <section class="workspace__card">
       <h2>Local Tutti</h2>
-      @if(data.configured){
+      @if (data.configured) {
         <button (click)="identify()">Test local connection</button>
-        <p role="status">{{identity()}}</p>
-      }@else{<p>Dispatch not configured. Manual planning is available.</p>}
+        <p role="status">{{ identity() }}</p>
+      } @else {
+        <p>Dispatch not configured. Manual planning is available.</p>
+      }
     </section>
   } @else if (!error()) {
     <p role="status">Loading goals…</p>

@@ -8,8 +8,7 @@ subscription can do it before reset?”
 
 Guizzo runs locally as an Angular and ASP.NET Core application with SQLite.
 It supports goals, check-ins, request-based planning, manual capacity, local drafts
-and weekly commitments. Dispatch is available only in isolated tests with fake
-Tutti. Reserve simulations, weekly metrics and the roadmap run locally. The complete product remains in development.
+and weekly commitments. Manual dispatch is disabled by default. Reserve simulations, weekly metrics and the roadmap run locally. The complete product remains in development.
 
 ### Quick start
 
@@ -29,6 +28,31 @@ For a manual plan, save a goal and enter a signed-in account with a future reset
 under Capacity. Open Work and inbox, link the goal and account, enter a positive
 contribution and estimate, add acceptance checks, mark Ready and save. Approve
 the item to see whether it fits. No Tutti token or model is required.
+
+### Optional local Tutti connection
+
+The server accepts only an HTTPS origin at the literal loopback address
+`127.0.0.1` for Tutti. Configure `GUIZZO_TUTTI_URL` with that origin,
+`GUIZZO_TUTTI_CA` with the local path to Tutti's public CA certificate and
+`TUTTI_TOKEN` with a dedicated client token in the server environment.
+Keep credentials out of files in this repository. Restart Guizzo and use
+**Test local connection** to check the client name. No job is submitted by this check.
+
+Leave `GUIZZO_ENABLE_LOCAL_DISPATCH` unset for planning. The optional manual
+path requires that switch set to `1` and exact matches for
+`GUIZZO_ALLOWED_PROVIDER`, `GUIZZO_ALLOWED_ACCOUNT`,
+`GUIZZO_ALLOWED_REPOSITORY` and `GUIZZO_ALLOWED_REF`. Confirm the
+profile's actual sign-in and included allowance before sending. Tutti can
+pin the profile but cannot enforce the account or the request estimate.
+The local agent may modify files and consume allowance. Review the exact
+request before confirming. Only one open job is allowed. The current path
+uses a test job with a 30-minute limit and publication off.
+
+Use **Refresh job** to read the status. Check the reported agent and result
+before accepting evidence. Request settlements use unconfirmed estimates.
+An uncertain submission retains its reservation. Check the original job
+in Tutti. Automatic recovery, cancellation, rolling queues, saved workflows
+and live account attribution remain incomplete.
 
 ### Works today
 

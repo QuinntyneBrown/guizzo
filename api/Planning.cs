@@ -38,6 +38,7 @@ static class Planning
             else if (item.Estimate <= 0) reason = "7. Missing estimate";
             else if (limits.FirstOrDefault(w => w.Reset <= now || room[w.Id] == null || room[w.Id] < item.Estimate) is Window blocked)
                 reason = "8. " + blocked.Label + " · " + (blocked.Reset <= now ? "refresh after reset" : room[blocked.Id]?.ToString() ?? "unknown") + " available";
+            else if (!Preview.Fits(item, windows)) reason = "10. Request exceeds Tutti limits";
             else
             {
                 reason = "Scheduled";
