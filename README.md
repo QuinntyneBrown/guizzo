@@ -16,7 +16,7 @@ app is implemented.
 | --- | --- |
 | Issues Viewer, a local developer tool for this repository's issues | `npm run issues` |
 | Root checks: documentation integrity, contract document and Issues Viewer tests | `npm test` |
-| Project documents: brief, definition of done, integration contracts, design record | [Documentation](#documentation) |
+| Project documents: brief, requirements, definition of done, integration contracts, design record | [Documentation](#documentation) |
 
 ### Planned
 
@@ -81,7 +81,7 @@ choose the `docs/` folder.
 
 | Path | Contents |
 | --- | --- |
-| `docs/` | Brief, definition of done, contracts and issues |
+| `docs/` | Brief, requirements, definition of done, contracts and issues |
 | `scripts/` | Documentation integrity checks |
 | `tools/issues-viewer/` | The Issues Viewer |
 | `tests/` | Node tests, plus Playwright specs and page objects in `tests/browser/` |
@@ -106,6 +106,8 @@ or an AI provider.
 ## Documentation
 
 - [Project brief](docs/project-brief.md): what Guizzo must do
+- Requirements: [L1](docs/specs/L1.md), [L2](docs/specs/L2.md) and
+  [brief coverage](docs/specs/coverage.md); nothing in them is implemented yet
 - [Product epic and milestones](docs/issues/001-guizzo.md)
 - [Integration contracts](docs/integration-contracts.md): what Tutti and the
   on-device model expose, and the known gaps

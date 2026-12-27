@@ -41,3 +41,4 @@ and choose the `docs/` folder.
 | [004 — Issues Viewer](004-issues-viewer.md) | Slice | Completed |
 | [005 — Integration contracts](005-integration-contracts.md) | Slice | Completed |
 | [006 — Root README](006-root-readme.md) | Slice | Completed |
+| [007 — Product requirements](007-product-requirements.md) | Slice | Completed |
