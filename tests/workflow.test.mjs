@@ -38,3 +38,12 @@ test("only explicit matched failures start a red phase, and skipped scenarios ne
   assert.equal(qualifies([], "green"), false);
   assert.equal(qualifies([spec("passed", "")], "green"), true);
 });
+
+test("013 changing an assertion under an unchanged title invalidates red evidence", async () => {
+  const { fingerprint } = await import("../scripts/phase.mjs");
+  const files = ["spec.mjs", "pages/item.mjs"];
+  const snapshot = (assertion) =>
+    fingerprint(files, (name) => name === "spec.mjs" ? assertion : "page");
+  assert.equal(snapshot("expect(saved).toBe(true)"), snapshot("expect(saved).toBe(true)"));
+  assert.notEqual(snapshot("expect(saved).toBe(true)"), snapshot("expect(true).toBe(true)"));
+});

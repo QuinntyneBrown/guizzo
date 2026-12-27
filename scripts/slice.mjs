@@ -1,12 +1,12 @@
 import { spawnSync } from "node:child_process";
 import {
-  mkdirSync,
+  readdirSync, mkdirSync,
   readFileSync,
   writeFileSync,
   existsSync,
   unlinkSync,
 } from "node:fs";
-import { qualifies } from "./phase.mjs";
+import { fingerprint, qualifies } from "./phase.mjs";
 const [phase, id, ...words] = process.argv.slice(2);
 const expected = words.join(" ");
 if (
@@ -32,6 +32,15 @@ if (phase === "red" && existsSync(red)) unlinkSync(red);
 if (existsSync(green)) unlinkSync(green);
 if (phase === "green" && !existsSync(red))
   throw Error("Run and verify the failing test first");
+const source = () => fingerprint([
+  "playwright.config.mjs",
+  ...readdirSync("tests/browser", {recursive: true, withFileTypes: true})
+    .filter(entry => entry.isFile())
+    .map(entry => entry.parentPath + "/" + entry.name),
+]);
+const digest = source();
+if (phase === "green" && JSON.parse(readFileSync(red)).digest !== digest)
+  throw Error("Browser tests changed. Verify the red phase again.");
 const run = spawnSync(
   process.execPath,
   [
@@ -45,6 +54,7 @@ const run = spawnSync(
   ],
   { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 },
 );
+if (source() !== digest) throw Error("Tests changed during execution.");
 if (run.error) throw run.error;
 const report = JSON.parse(run.stdout);
 const collect = (s) => [
@@ -84,7 +94,7 @@ if (
 writeFileSync(
   phase === "red" ? red : green,
   JSON.stringify(
-    { criterion, titles, expected, phase, at: new Date(), specs },
+    { digest, criterion, titles, expected, phase, at: new Date(), specs },
     null,
     2,
   ),

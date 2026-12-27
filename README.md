@@ -146,7 +146,8 @@ choose the `docs/` folder.
    for a missing retry action, use `npm run slice -- red "L2-057#1" Retry save`.
    Use the expected message for your own scenario. Inspect the failure.
 3. Implement the smallest change, then run `npm run slice -- green "L2-057#1"`.
-   The runner checks the same scenario names and criterion, and saves local
+   Keep all browser tests, page objects and Playwright configuration unchanged
+   between phases. The runner verifies their contents, test titles and criterion and saves local
    results in `.atdd/`. Refactor and rerun the green phase.
    Record the evidence and update requirement and journey status.
 4. Run `npm run atdd` for both root regressions and the completion check.

@@ -36,3 +36,4 @@ See [the definition of done](../definition-of-done.md). Mark steps that don't ap
 3–5 N/A — local test infrastructure. Remote delivery excluded by local-only instruction.
 
 The initial guard failed without an evidence collector. The workflow now rejects skipped proof and unexpected failures. It recorded red and green phases for offline save, conflicts, provider limits and viewport navigation. The root regression run passed before later slices. The completion gate correctly reported outstanding criteria.
+A regression failed because changing an assertion under the same title went undetected. Both phases now fingerprint the browser suite and configuration. Pre-existing phase records without a fingerprint require a fresh red phase for a new green run.
