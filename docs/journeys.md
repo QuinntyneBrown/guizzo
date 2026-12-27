@@ -1,0 +1,27 @@
+| Name | Description | Completion % | Effort (days) |
+| --- | --- | --- | --- |
+| J01 Set a goal | Record priority, target date, metric, baseline and target. | 0% | 7 |
+| J02 Prepare goal work | Turn a goal into linked, ready, owner-checkable work. | 0% | 6 |
+| J03 Record subscription capacity | Enter allowances and resets; see unknown or stale figures. | 0% | 6 |
+| J04 Get the next action | See the best eligible work and why it ranks first. | 0% | 8 |
+| J05 Approve and dispatch | Preview exactly what leaves, approve it and send once. | 0% | 6 |
+| J06 Follow a job | Watch progress, waiting reasons, results and usage until settled. | 0% | 6 |
+| J07 Confirm the outcome | Accept evidence, close work and check in the goal metric. | 0% | 4 |
+| J08 Recover a dispatch | Resolve outages, restarts and lost answers without repeating work. | 0% | 5 |
+| J09 Stop, cancel or retry | Halt new sends, cancel a job or approve a retry. | 0% | 3 |
+| J10 Overrule a suggestion | Pin, defer or decline work without bypassing hard limits. | 0% | 3 |
+| J11 Use expiring capacity | See resets, forecasts and unused allowance before it expires. | 0% | 5 |
+| J12 Review the week | Compare outcomes, usage and estimates, then commit next work. | 0% | 5 |
+| J13 Check alignment and drift | See whether accepted work advances goals and where it strays. | 0% | 3 |
+| J14 Capture an idea | Save a thought to the inbox and link it later. | 0% | 2 |
+| J15 Plan the roadmap | View, filter and reorder work by horizon, date or goal. | 0% | 4 |
+| J16 Simulate the plan | Try changes, compare plans and see which work will slip. | 0% | 4 |
+| J17 Run a rolling queue | Let preapproved work send itself within explicit limits. | 0% | 5 |
+| J18 Draft with on-device model | Review local proposals as diffs, then apply, reject or undo. | 0% | 5 |
+| J19 Start a saved workflow | Approve and start a Tutti workflow, accepting unknown usage. | 0% | 3 |
+| J20 Start Guizzo | Follow the quick start, empty or with removable sample data. | 0% | 3 |
+| J21 Connect Tutti | Configure the address and token, then test the secure connection. | 0% | 3 |
+| J22 Sign in from another device | Enable passphrase-protected HTTPS access for phones and tablets. | 0% | 4 |
+| J23 Set limits and preferences | Choose safety limits, freshness period, time zone and theme. | 0% | 2 |
+| J24 Set up on-device model | Check support, download the model, cancel or retry. | 0% | 2 |
+| J25 Inspect dispatch history | Trace each dispatch from approval to settlement. | 0% | 2 |

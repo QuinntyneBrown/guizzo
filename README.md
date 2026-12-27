@@ -108,6 +108,8 @@ or an AI provider.
 - [Project brief](docs/project-brief.md): what Guizzo must do
 - Requirements: [L1](docs/specs/L1.md), [L2](docs/specs/L2.md) and
   [brief coverage](docs/specs/coverage.md); nothing in them is implemented yet
+- [User journeys](docs/journeys.md), ranked by value, with
+  [requirement coverage](docs/specs/journey-coverage.md)
 - [Product epic and milestones](docs/issues/001-guizzo.md)
 - [Integration contracts](docs/integration-contracts.md): what Tutti and the
   on-device model expose, and the known gaps

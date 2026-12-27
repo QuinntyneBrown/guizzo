@@ -32,7 +32,7 @@ The extension adds the product milestones below on `main`.
   ([002](002-project-foundation.md))
 - [x] M2. [L1](../specs/L1.md)/[L2](../specs/L2.md) requirements
   ([007](007-product-requirements.md))
-- [ ] M3. User journeys
+- [x] M3. [User journeys](../journeys.md) ([008](008-user-journeys.md))
 - [ ] M4. Magic Patterns design (project created in
   [003](003-magic-patterns-project.md); no screens yet)
 - [ ] M5. HTML mocks

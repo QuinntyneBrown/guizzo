@@ -42,3 +42,4 @@ and choose the `docs/` folder.
 | [005 — Integration contracts](005-integration-contracts.md) | Slice | Completed |
 | [006 — Root README](006-root-readme.md) | Slice | Completed |
 | [007 — Product requirements](007-product-requirements.md) | Slice | Completed |
+| [008 — Rank user journeys by value](008-user-journeys.md) | Slice | Completed |
