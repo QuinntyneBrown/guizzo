@@ -1,0 +1,1252 @@
+{
+  "project": "Guizzo",
+  "required_states": {
+    "page": [
+      "default",
+      "loading",
+      "empty",
+      "error"
+    ],
+    "dialog": [
+      "default",
+      "busy",
+      "invalid"
+    ]
+  },
+  "screens": [
+    {
+      "id": "next-action",
+      "kind": "page",
+      "title": "Next action",
+      "route": "/",
+      "requirements": [
+        "L2-007",
+        "L2-008",
+        "L2-009",
+        "L2-010",
+        "L2-015",
+        "L2-020",
+        "L2-021",
+        "L2-022",
+        "L2-023",
+        "L2-025",
+        "L2-056",
+        "L2-062",
+        "L2-065",
+        "L2-070"
+      ],
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "empty",
+        "sample",
+        "approval",
+        "pinned",
+        "pin-blocked",
+        "deferred",
+        "declined",
+        "updated",
+        "planner-failed",
+        "stale",
+        "no-fit",
+        "outage"
+      ],
+      "design": {
+        "default": "Next action: ready",
+        "loading": "Next action: loading",
+        "error": "Next action: offline",
+        "empty": "Next action: nogoals",
+        "sample": "Next action: sample",
+        "approval": "Next action: approval",
+        "pinned": "Next action: pinned",
+        "pin-blocked": "Next action: pinblocked",
+        "deferred": "Next action: deferred",
+        "declined": "Next action: declined",
+        "updated": "Next action: updated",
+        "planner-failed": "Next action: plannerFailed",
+        "stale": "Next action: stale",
+        "no-fit": "Next action: nofit",
+        "outage": "Next action: outage"
+      }
+    },
+    {
+      "id": "pin-work",
+      "kind": "dialog",
+      "title": "Choose what comes next",
+      "opens_from": "next-action",
+      "requirements": [
+        "L2-009"
+      ],
+      "states": [
+        "default"
+      ],
+      "design": {
+        "default": "Next action: pin"
+      },
+      "not_applicable": {
+        "busy": "Choosing an item closes the dialog at once; the page shows the result.",
+        "invalid": "No input: each row is one button."
+      }
+    },
+    {
+      "id": "defer-work",
+      "kind": "dialog",
+      "title": "Defer work",
+      "opens_from": "next-action",
+      "requirements": [],
+      "states": [
+        "default",
+        "busy",
+        "invalid"
+      ],
+      "design": {
+        "default": "Next action: defer"
+      }
+    },
+    {
+      "id": "decline-suggestion",
+      "kind": "dialog",
+      "title": "Decline suggestion",
+      "opens_from": "next-action",
+      "requirements": [],
+      "states": [
+        "default",
+        "busy"
+      ],
+      "design": {
+        "default": "Next action: decline"
+      },
+      "not_applicable": {
+        "invalid": "Confirmation only, no input."
+      }
+    },
+    {
+      "id": "send-preview",
+      "kind": "page",
+      "title": "Review before sending",
+      "route": "/send",
+      "requirements": [
+        "L2-020",
+        "L2-021",
+        "L2-030",
+        "L2-031",
+        "L2-037",
+        "L2-038",
+        "L2-057",
+        "L2-068",
+        "L2-070"
+      ],
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "sending",
+        "sent",
+        "duplicate",
+        "refused",
+        "too-large",
+        "no-tutti",
+        "sample"
+      ],
+      "design": {
+        "default": "Send preview: preview",
+        "loading": "Send preview: loading",
+        "error": "Send preview: offline",
+        "sending": "Send preview: sending",
+        "sent": "Send preview: sent",
+        "duplicate": "Send preview: duplicate",
+        "refused": "Send preview: refused",
+        "too-large": "Send preview: tooLarge",
+        "no-tutti": "Send preview: noTutti",
+        "sample": "Send preview: sample"
+      },
+      "not_applicable": {
+        "empty": "A preview is only opened for one chosen work item."
+      }
+    },
+    {
+      "id": "jobs",
+      "kind": "page",
+      "title": "Jobs",
+      "route": "/jobs",
+      "requirements": [
+        "L2-016",
+        "L2-018",
+        "L2-034",
+        "L2-038",
+        "L2-039",
+        "L2-040",
+        "L2-041",
+        "L2-042",
+        "L2-053",
+        "L2-057",
+        "L2-063"
+      ],
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "empty",
+        "queued",
+        "waiting-limit",
+        "waiting-sign-in",
+        "waiting-agent",
+        "waiting-busy",
+        "waiting-computer",
+        "approval-lapsed",
+        "running",
+        "cancelling",
+        "cancelled",
+        "succeeded",
+        "substituted",
+        "no-usage",
+        "failed",
+        "ambiguous",
+        "unknown-job",
+        "outage",
+        "auth-stopped",
+        "defect",
+        "rate-limited",
+        "rejected",
+        "already-finished",
+        "stream-reset",
+        "substitute-offer",
+        "across-reset",
+        "server-error",
+        "stopped"
+      ],
+      "design": {
+        "default": "Jobs: list",
+        "loading": "Jobs: loading",
+        "error": "Jobs: offline",
+        "empty": "Jobs: empty",
+        "queued": "Jobs: queued",
+        "waiting-limit": "Jobs: waitingLimit",
+        "waiting-sign-in": "Jobs: waitingSignIn",
+        "waiting-agent": "Jobs: waitingAgent",
+        "waiting-busy": "Jobs: waitingBusy",
+        "waiting-computer": "Jobs: waitingComputer",
+        "approval-lapsed": "Jobs: approvalLapsed",
+        "running": "Jobs: running",
+        "cancelling": "Jobs: cancelling",
+        "cancelled": "Jobs: cancelled",
+        "succeeded": "Jobs: succeeded",
+        "substituted": "Jobs: substituted",
+        "no-usage": "Jobs: noUsage",
+        "failed": "Jobs: failed",
+        "ambiguous": "Jobs: ambiguous",
+        "unknown-job": "Jobs: unknownJob",
+        "outage": "Jobs: outage",
+        "auth-stopped": "Jobs: authStopped",
+        "defect": "Jobs: defect",
+        "rate-limited": "Jobs: rateLimited",
+        "rejected": "Jobs: rejected",
+        "already-finished": "Jobs: alreadyFinished",
+        "stream-reset": "Jobs: streamReset",
+        "substitute-offer": "Jobs: substituteOffer",
+        "across-reset": "Jobs: acrossReset",
+        "server-error": "Jobs: serverError",
+        "stopped": "Jobs: stopped"
+      }
+    },
+    {
+      "id": "cancel-job",
+      "kind": "dialog",
+      "title": "Cancel job",
+      "opens_from": "jobs",
+      "requirements": [
+        "L2-033"
+      ],
+      "states": [
+        "default",
+        "busy"
+      ],
+      "design": {
+        "default": "Jobs: confirmCancel"
+      },
+      "not_applicable": {
+        "invalid": "Confirmation only, no input."
+      }
+    },
+    {
+      "id": "stop-dispatch",
+      "kind": "dialog",
+      "title": "Stop dispatch",
+      "opens_from": "jobs",
+      "requirements": [
+        "L2-033"
+      ],
+      "states": [
+        "default",
+        "busy"
+      ],
+      "design": {
+        "default": "Jobs: confirmStop"
+      },
+      "not_applicable": {
+        "invalid": "Confirmation only, no input."
+      }
+    },
+    {
+      "id": "retry-dispatch",
+      "kind": "dialog",
+      "title": "Retry dispatch",
+      "opens_from": "jobs",
+      "requirements": [
+        "L2-033"
+      ],
+      "states": [
+        "default",
+        "refused",
+        "busy"
+      ],
+      "design": {
+        "default": "Jobs: retry",
+        "refused": "Jobs: retryRefused"
+      },
+      "not_applicable": {
+        "invalid": "No input. The refused retry is the `refused` state."
+      }
+    },
+    {
+      "id": "resolve-dispatch",
+      "kind": "dialog",
+      "title": "Decide what happened",
+      "opens_from": "jobs",
+      "requirements": [],
+      "states": [
+        "default",
+        "busy",
+        "invalid"
+      ],
+      "design": {
+        "default": "Jobs: resolve"
+      }
+    },
+    {
+      "id": "dispatch-history",
+      "kind": "dialog",
+      "title": "Dispatch history",
+      "opens_from": "jobs",
+      "requirements": [
+        "L2-018",
+        "L2-044"
+      ],
+      "states": [
+        "default"
+      ],
+      "design": {
+        "default": "Jobs: history"
+      },
+      "not_applicable": {
+        "busy": "Read only.",
+        "invalid": "Read only."
+      }
+    },
+    {
+      "id": "goals",
+      "kind": "page",
+      "title": "Goals",
+      "route": "/goals",
+      "requirements": [
+        "L2-001",
+        "L2-002",
+        "L2-026",
+        "L2-057"
+      ],
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "empty",
+        "detail",
+        "saved",
+        "checkin-saved",
+        "archived",
+        "paused"
+      ],
+      "design": {
+        "default": "Goals: list",
+        "loading": "Goals: loading",
+        "error": "Goals: offline",
+        "empty": "Goals: empty",
+        "detail": "Goals: detail",
+        "saved": "Goals: saved",
+        "checkin-saved": "Goals: checkinSaved",
+        "archived": "Goals: archived",
+        "paused": "Goals: paused"
+      }
+    },
+    {
+      "id": "goal-form",
+      "kind": "dialog",
+      "title": "New or edit goal",
+      "opens_from": "goals",
+      "requirements": [
+        "L2-001",
+        "L2-064",
+        "L2-065"
+      ],
+      "states": [
+        "default",
+        "invalid",
+        "edit",
+        "busy"
+      ],
+      "design": {
+        "default": "Goals: new",
+        "invalid": "Goals: invalid",
+        "edit": "Goals: edit"
+      }
+    },
+    {
+      "id": "check-in",
+      "kind": "dialog",
+      "title": "Record a check-in",
+      "opens_from": "goals",
+      "requirements": [
+        "L2-002"
+      ],
+      "states": [
+        "default",
+        "busy",
+        "invalid"
+      ],
+      "design": {
+        "default": "Goals: checkin"
+      }
+    },
+    {
+      "id": "archive-goal",
+      "kind": "dialog",
+      "title": "Archive goal",
+      "opens_from": "goals",
+      "requirements": [
+        "L2-001"
+      ],
+      "states": [
+        "default",
+        "busy"
+      ],
+      "design": {
+        "default": "Goals: archive"
+      },
+      "not_applicable": {
+        "invalid": "Confirmation only, no input."
+      }
+    },
+    {
+      "id": "goal-conflict",
+      "kind": "dialog",
+      "title": "Conflicting edit",
+      "opens_from": "goals",
+      "requirements": [
+        "L2-058"
+      ],
+      "states": [
+        "default",
+        "busy"
+      ],
+      "design": {
+        "default": "Goals: conflict"
+      },
+      "not_applicable": {
+        "invalid": "A choice between two saved values, no input."
+      }
+    },
+    {
+      "id": "plan",
+      "kind": "page",
+      "title": "Plan",
+      "route": "/plan",
+      "requirements": [
+        "L2-006",
+        "L2-060",
+        "L2-062",
+        "L2-065"
+      ],
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "empty",
+        "list",
+        "by-date",
+        "by-goal",
+        "paged",
+        "reordered",
+        "saved",
+        "filtered",
+        "no-matches",
+        "milestone-removed"
+      ],
+      "design": {
+        "default": "Plan: board",
+        "loading": "Plan: loading",
+        "error": "Plan: offline",
+        "empty": "Plan: empty",
+        "list": "Plan: list",
+        "by-date": "Plan: byDate",
+        "by-goal": "Plan: byGoal",
+        "paged": "Plan: paged",
+        "reordered": "Plan: reordered",
+        "saved": "Plan: saved",
+        "filtered": "Plan: filtered",
+        "no-matches": "Plan: noMatches",
+        "milestone-removed": "Plan: milestoneRemoved"
+      }
+    },
+    {
+      "id": "milestones",
+      "kind": "dialog",
+      "title": "Milestones and features",
+      "opens_from": "plan",
+      "requirements": [
+        "L2-003"
+      ],
+      "states": [
+        "default"
+      ],
+      "design": {
+        "default": "Plan: milestones"
+      },
+      "not_applicable": {
+        "busy": "A list; its forms have their own busy states.",
+        "invalid": "A list with no input."
+      }
+    },
+    {
+      "id": "milestone-form",
+      "kind": "dialog",
+      "title": "Milestone",
+      "opens_from": "plan",
+      "requirements": [
+        "L2-003"
+      ],
+      "states": [
+        "default",
+        "busy",
+        "invalid"
+      ],
+      "design": {
+        "default": "Plan: milestoneForm"
+      }
+    },
+    {
+      "id": "feature-form",
+      "kind": "dialog",
+      "title": "Feature",
+      "opens_from": "plan",
+      "requirements": [
+        "L2-003"
+      ],
+      "states": [
+        "default",
+        "busy",
+        "invalid"
+      ],
+      "design": {
+        "default": "Plan: featureForm"
+      }
+    },
+    {
+      "id": "work-filters",
+      "kind": "dialog",
+      "title": "Filter work",
+      "opens_from": "plan",
+      "requirements": [],
+      "states": [
+        "default"
+      ],
+      "design": {
+        "default": "Plan: filters"
+      },
+      "not_applicable": {
+        "busy": "Filtering shows on the plan, which has its own loading state.",
+        "invalid": "Every choice is valid."
+      }
+    },
+    {
+      "id": "new-work",
+      "kind": "dialog",
+      "title": "Add work",
+      "opens_from": "plan",
+      "requirements": [],
+      "states": [
+        "default",
+        "busy",
+        "invalid"
+      ],
+      "design": {
+        "default": "Plan: newItem"
+      }
+    },
+    {
+      "id": "remove-milestone",
+      "kind": "dialog",
+      "title": "Remove milestone",
+      "opens_from": "plan",
+      "requirements": [
+        "L2-003"
+      ],
+      "states": [
+        "default",
+        "busy"
+      ],
+      "design": {
+        "default": "Plan: removeMilestone"
+      },
+      "not_applicable": {
+        "invalid": "Confirmation only, no input."
+      }
+    },
+    {
+      "id": "work-item",
+      "kind": "page",
+      "title": "Work item",
+      "route": "/work/:id",
+      "requirements": [
+        "L2-004",
+        "L2-030",
+        "L2-035",
+        "L2-070"
+      ],
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "draft",
+        "missing",
+        "unapproved",
+        "approval-removed",
+        "review",
+        "close-refused",
+        "closed"
+      ],
+      "design": {
+        "default": "Work item: ready",
+        "loading": "Work item: loading",
+        "error": "Work item: offline",
+        "draft": "Work item: draft",
+        "missing": "Work item: missing",
+        "unapproved": "Work item: unapproved",
+        "approval-removed": "Work item: approvalRemoved",
+        "review": "Work item: review",
+        "close-refused": "Work item: closeRefused",
+        "closed": "Work item: closed"
+      },
+      "not_applicable": {
+        "empty": "A work item page only exists for an item."
+      }
+    },
+    {
+      "id": "edit-work",
+      "kind": "dialog",
+      "title": "Edit work item",
+      "opens_from": "work-item",
+      "requirements": [
+        "L2-005",
+        "L2-053"
+      ],
+      "states": [
+        "default",
+        "invalid",
+        "cycle",
+        "busy"
+      ],
+      "design": {
+        "default": "Work item: edit",
+        "invalid": "Work item: invalidRepo",
+        "cycle": "Work item: cycle"
+      }
+    },
+    {
+      "id": "approve-work",
+      "kind": "dialog",
+      "title": "Approve work",
+      "opens_from": "work-item",
+      "requirements": [
+        "L2-030"
+      ],
+      "states": [
+        "default",
+        "busy"
+      ],
+      "design": {
+        "default": "Work item: approve"
+      },
+      "not_applicable": {
+        "invalid": "Confirmation of shown values, no input."
+      }
+    },
+    {
+      "id": "capacity",
+      "kind": "page",
+      "title": "Capacity",
+      "route": "/capacity",
+      "requirements": [
+        "L2-011",
+        "L2-012",
+        "L2-013",
+        "L2-014",
+        "L2-015",
+        "L2-016",
+        "L2-017",
+        "L2-019",
+        "L2-025",
+        "L2-059"
+      ],
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "empty",
+        "saved",
+        "reset",
+        "blocked"
+      ],
+      "design": {
+        "default": "Capacity: all",
+        "loading": "Capacity: loading",
+        "error": "Capacity: offline",
+        "empty": "Capacity: empty",
+        "saved": "Capacity: saved",
+        "reset": "Capacity: reset",
+        "blocked": "Capacity: blocked"
+      }
+    },
+    {
+      "id": "add-window",
+      "kind": "dialog",
+      "title": "Add an allowance window",
+      "opens_from": "capacity",
+      "requirements": [
+        "L2-012"
+      ],
+      "states": [
+        "default",
+        "invalid",
+        "busy"
+      ],
+      "design": {
+        "default": "Capacity: window",
+        "invalid": "Capacity: invalid"
+      }
+    },
+    {
+      "id": "update-remaining",
+      "kind": "dialog",
+      "title": "Update remaining",
+      "opens_from": "capacity",
+      "requirements": [
+        "L2-014"
+      ],
+      "states": [
+        "default",
+        "busy",
+        "invalid"
+      ],
+      "design": {
+        "default": "Capacity: update"
+      }
+    },
+    {
+      "id": "confirm-account",
+      "kind": "dialog",
+      "title": "Signed-in account",
+      "opens_from": "capacity",
+      "requirements": [
+        "L2-011"
+      ],
+      "states": [
+        "default",
+        "busy"
+      ],
+      "design": {
+        "default": "Capacity: account"
+      },
+      "not_applicable": {
+        "invalid": "A choice from a fixed list."
+      }
+    },
+    {
+      "id": "calibration",
+      "kind": "dialog",
+      "title": "Add a calibration",
+      "opens_from": "capacity",
+      "requirements": [
+        "L2-014"
+      ],
+      "states": [
+        "default",
+        "busy",
+        "invalid"
+      ],
+      "design": {
+        "default": "Capacity: calibrate"
+      }
+    },
+    {
+      "id": "window-history",
+      "kind": "dialog",
+      "title": "Window history",
+      "opens_from": "capacity",
+      "requirements": [
+        "L2-019",
+        "L2-028"
+      ],
+      "states": [
+        "default"
+      ],
+      "design": {
+        "default": "Capacity: history"
+      },
+      "not_applicable": {
+        "busy": "Read only.",
+        "invalid": "Read only."
+      }
+    },
+    {
+      "id": "inbox",
+      "kind": "page",
+      "title": "Inbox",
+      "route": "/inbox",
+      "requirements": [
+        "L2-003"
+      ],
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "empty",
+        "captured",
+        "linked",
+        "not-saved"
+      ],
+      "design": {
+        "default": "Inbox: list",
+        "loading": "Inbox: loading",
+        "error": "Inbox: offline",
+        "empty": "Inbox: empty",
+        "captured": "Inbox: captured",
+        "linked": "Inbox: linked",
+        "not-saved": "Inbox: error"
+      }
+    },
+    {
+      "id": "link-idea",
+      "kind": "dialog",
+      "title": "Turn idea into work",
+      "opens_from": "inbox",
+      "requirements": [
+        "L2-003"
+      ],
+      "states": [
+        "default",
+        "busy",
+        "invalid"
+      ],
+      "design": {
+        "default": "Inbox: link"
+      }
+    },
+    {
+      "id": "what-if",
+      "kind": "page",
+      "title": "What if",
+      "route": "/what-if",
+      "requirements": [
+        "L2-024"
+      ],
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "empty",
+        "start",
+        "applied",
+        "broken"
+      ],
+      "design": {
+        "default": "What if: compare",
+        "loading": "What if: loading",
+        "error": "What if: offline",
+        "empty": "What if: empty",
+        "start": "What if: start",
+        "applied": "What if: applied",
+        "broken": "What if: broken"
+      }
+    },
+    {
+      "id": "queue",
+      "kind": "page",
+      "title": "Queue and workflows",
+      "route": "/queue",
+      "requirements": [
+        "L2-032",
+        "L2-043"
+      ],
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "empty",
+        "on",
+        "limit",
+        "expired",
+        "stopped",
+        "workflows",
+        "run-paused"
+      ],
+      "design": {
+        "default": "Queue and workflows: off",
+        "loading": "Queue and workflows: loading",
+        "error": "Queue and workflows: offline",
+        "empty": "Queue and workflows: workflowsEmpty",
+        "on": "Queue and workflows: on",
+        "limit": "Queue and workflows: limit",
+        "expired": "Queue and workflows: expired",
+        "stopped": "Queue and workflows: stopped",
+        "workflows": "Queue and workflows: workflows",
+        "run-paused": "Queue and workflows: runPaused"
+      }
+    },
+    {
+      "id": "enable-queue",
+      "kind": "dialog",
+      "title": "Turn on the rolling queue",
+      "opens_from": "queue",
+      "requirements": [
+        "L2-032"
+      ],
+      "states": [
+        "default",
+        "invalid",
+        "busy"
+      ],
+      "design": {
+        "default": "Queue and workflows: enable",
+        "invalid": "Queue and workflows: missingLimit"
+      }
+    },
+    {
+      "id": "start-workflow",
+      "kind": "dialog",
+      "title": "Start workflow",
+      "opens_from": "queue",
+      "requirements": [
+        "L2-043"
+      ],
+      "states": [
+        "default",
+        "busy",
+        "invalid"
+      ],
+      "design": {
+        "default": "Queue and workflows: workflowConfirm"
+      }
+    },
+    {
+      "id": "assist",
+      "kind": "page",
+      "title": "Assist on this device",
+      "route": "/assist",
+      "requirements": [
+        "L2-045",
+        "L2-046",
+        "L2-047",
+        "L2-048",
+        "L2-066"
+      ],
+      "states": [
+        "default",
+        "error",
+        "unsupported",
+        "downloadable",
+        "downloading",
+        "download-failed",
+        "download-cancelled",
+        "generating",
+        "aborted",
+        "diff",
+        "critique",
+        "prompt-diff",
+        "applied",
+        "rejected",
+        "undone",
+        "invalid-answer",
+        "too-long"
+      ],
+      "design": {
+        "default": "Assist: ready",
+        "error": "Assist: checkFailed",
+        "unsupported": "Assist: unsupported",
+        "downloadable": "Assist: downloadable",
+        "downloading": "Assist: downloading",
+        "download-failed": "Assist: downloadFailed",
+        "download-cancelled": "Assist: downloadCancelled",
+        "generating": "Assist: generating",
+        "aborted": "Assist: aborted",
+        "diff": "Assist: diff",
+        "critique": "Assist: critique",
+        "prompt-diff": "Assist: promptDiff",
+        "applied": "Assist: applied",
+        "rejected": "Assist: rejected",
+        "undone": "Assist: undone",
+        "invalid-answer": "Assist: invalid",
+        "too-long": "Assist: tooLong"
+      },
+      "not_applicable": {
+        "loading": "Waiting is shown by the `downloading` and `generating` states.",
+        "empty": "The `default` state already is the empty proposal."
+      }
+    },
+    {
+      "id": "weekly-review",
+      "kind": "page",
+      "title": "Weekly review",
+      "route": "/review",
+      "requirements": [
+        "L2-026",
+        "L2-027",
+        "L2-028",
+        "L2-029",
+        "L2-049",
+        "L2-050",
+        "L2-063"
+      ],
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "empty",
+        "no-outcome",
+        "no-drift",
+        "revised",
+        "committed"
+      ],
+      "design": {
+        "default": "Weekly review: week",
+        "loading": "Weekly review: loading",
+        "error": "Weekly review: offline",
+        "empty": "Weekly review: empty",
+        "no-outcome": "Weekly review: noOutcome",
+        "no-drift": "Weekly review: noDrift",
+        "revised": "Weekly review: revised",
+        "committed": "Weekly review: committed"
+      }
+    },
+    {
+      "id": "commit-week",
+      "kind": "dialog",
+      "title": "Commit next week",
+      "opens_from": "weekly-review",
+      "requirements": [
+        "L2-050"
+      ],
+      "states": [
+        "default",
+        "busy"
+      ],
+      "design": {
+        "default": "Weekly review: commit"
+      },
+      "not_applicable": {
+        "invalid": "Any set of checkboxes is valid."
+      }
+    },
+    {
+      "id": "measures",
+      "kind": "dialog",
+      "title": "Three separate measures",
+      "opens_from": "weekly-review",
+      "requirements": [
+        "L2-026",
+        "L2-029"
+      ],
+      "states": [
+        "default"
+      ],
+      "design": {
+        "default": "Weekly review: definitions"
+      },
+      "not_applicable": {
+        "busy": "Read only.",
+        "invalid": "Read only."
+      }
+    },
+    {
+      "id": "settings",
+      "kind": "page",
+      "title": "Settings",
+      "route": "/settings",
+      "requirements": [
+        "L2-036",
+        "L2-039",
+        "L2-051",
+        "L2-059",
+        "L2-061"
+      ],
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "testing",
+        "connected",
+        "token-failed",
+        "cert-failed",
+        "host-failed",
+        "no-tutti",
+        "network-invalid",
+        "network-on",
+        "invalid",
+        "saved"
+      ],
+      "design": {
+        "default": "Settings: main",
+        "loading": "Settings: loading",
+        "error": "Settings: offline",
+        "testing": "Settings: testing",
+        "connected": "Settings: connected",
+        "token-failed": "Settings: tokenFailed",
+        "cert-failed": "Settings: certFailed",
+        "host-failed": "Settings: hostFailed",
+        "no-tutti": "Settings: noTutti",
+        "network-invalid": "Settings: networkInvalid",
+        "network-on": "Settings: networkOn",
+        "invalid": "Settings: invalid",
+        "saved": "Settings: saved"
+      },
+      "not_applicable": {
+        "empty": "Settings always has values."
+      }
+    },
+    {
+      "id": "replace-token",
+      "kind": "dialog",
+      "title": "Replace the Tutti token",
+      "opens_from": "settings",
+      "requirements": [
+        "L2-052"
+      ],
+      "states": [
+        "default",
+        "busy",
+        "invalid"
+      ],
+      "design": {
+        "default": "Settings: replaceToken"
+      }
+    },
+    {
+      "id": "remove-token",
+      "kind": "dialog",
+      "title": "Remove the token",
+      "opens_from": "settings",
+      "requirements": [
+        "L2-052"
+      ],
+      "states": [
+        "default",
+        "busy"
+      ],
+      "design": {
+        "default": "Settings: removeToken"
+      },
+      "not_applicable": {
+        "invalid": "Confirmation only, no input."
+      }
+    },
+    {
+      "id": "remove-sample",
+      "kind": "dialog",
+      "title": "Remove sample data",
+      "opens_from": "settings",
+      "requirements": [
+        "L2-068"
+      ],
+      "states": [
+        "default",
+        "busy"
+      ],
+      "design": {
+        "default": "Settings: removeSample"
+      },
+      "not_applicable": {
+        "invalid": "Confirmation only, no input."
+      }
+    },
+    {
+      "id": "welcome",
+      "kind": "page",
+      "title": "Welcome",
+      "route": "/welcome",
+      "requirements": [
+        "L2-068"
+      ],
+      "states": [
+        "default",
+        "loading",
+        "error"
+      ],
+      "design": {
+        "default": "Welcome and sign in: firstRun",
+        "loading": "Welcome and sign in: sampleLoading",
+        "error": "Welcome and sign in: sampleFailed"
+      },
+      "not_applicable": {
+        "empty": "This is the first-run page itself."
+      }
+    },
+    {
+      "id": "sign-in",
+      "kind": "page",
+      "title": "Sign in",
+      "route": "/sign-in",
+      "requirements": [
+        "L2-051"
+      ],
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "delayed",
+        "expired"
+      ],
+      "design": {
+        "default": "Welcome and sign in: signIn",
+        "loading": "Welcome and sign in: signingIn",
+        "error": "Welcome and sign in: wrong",
+        "delayed": "Welcome and sign in: delayed",
+        "expired": "Welcome and sign in: expired"
+      },
+      "not_applicable": {
+        "empty": "A sign-in form has no collection to be empty."
+      }
+    },
+    {
+      "id": "brand",
+      "kind": "page",
+      "title": "Brand and system",
+      "route": "/brand",
+      "requirements": [
+        "L2-061",
+        "L2-064"
+      ],
+      "states": [
+        "default",
+        "system"
+      ],
+      "design": {
+        "default": "Brand and system: brand",
+        "system": "Brand and system: system"
+      },
+      "not_applicable": {
+        "loading": "A static reference sheet.",
+        "empty": "A static reference sheet.",
+        "error": "A static reference sheet."
+      }
+    }
+  ]
+}

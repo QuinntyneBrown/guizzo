@@ -14,6 +14,12 @@ This is the only Magic Patterns project for Guizzo. Reuse it by its ID, includin
 on a retry. Do not create another. Start with `read_project_guide` and
 `list_files` on the ID above.
 
+## HTML mocks
+
+[docs/mocks](mocks/README.md) holds these screens and states as static HTML,
+with the [journey matrix](mocks/README.md#journey-coverage) and the few places
+where the mocks go beyond the design.
+
 ## Brand and design system
 
 - [Brand guide](brand.md): marks, colour, type, layout, components and voice

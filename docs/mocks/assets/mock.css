@@ -1,0 +1,16 @@
+/* Mock chrome: the skip link and the state bar. Not product UI.
+   ?chrome=0 hides the bar and leaves the product alone. */
+.skip-link { position: absolute; left: 8px; top: -64px; z-index: 50; padding: 8px 12px; border-radius: var(--radius-control); background: var(--surface); color: var(--primary); border: 2px solid var(--focus); font: var(--text-label); }
+.skip-link:focus { top: 8px; }
+.mock-bar { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; padding: 4px 12px; border-top: 2px dashed var(--control); background: var(--sunken); color: var(--ink); font: var(--text-label); }
+.mock-bar a, .mock-bar summary, .mock-bar button { display: inline-flex; align-items: center; min-height: 28px; color: var(--primary); }
+.mock-bar button { border: 1px solid var(--control); border-radius: var(--radius-control); background: var(--surface); color: var(--ink); padding: 0 10px; font: inherit; cursor: pointer; }
+.mock-bar__name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); }
+.mock-bar details { position: relative; }
+.mock-bar summary { cursor: pointer; }
+.mock-bar ul { position: absolute; bottom: 100%; left: 0; z-index: 40; width: max-content; max-width: 80vw; max-height: 60vh; overflow: auto; margin: 0; padding: 8px 12px; list-style: none; background: var(--surface); border: 1px solid var(--control); border-radius: var(--radius-control); }
+.mock-bar [aria-current='page'] { font-weight: 700; color: var(--ink); }
+.mock-bar :focus-visible, .skip-link:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.mock-toast { position: absolute; left: 16px; right: 16px; bottom: 80px; z-index: 30; margin: 0 auto; max-width: 420px; }
+.mock-toast:empty { display: none; }
+html[data-chrome='0'] .mock-bar { display: none; }

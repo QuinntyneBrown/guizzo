@@ -36,7 +36,7 @@ The extension adds the product milestones below on `main`.
 - [x] M4. [Magic Patterns design](../designs.md) (project from
   [003](003-magic-patterns-project.md), screens from
   [009](009-brand-and-interface-design.md))
-- [ ] M5. HTML mocks
+- [x] M5. [HTML mocks](../mocks/README.md) ([010](010-html-mocks.md))
 - [ ] M6. Design system
 - [ ] M7. Detailed designs
 - [ ] M8. Goals and roadmap, built by ATDD
