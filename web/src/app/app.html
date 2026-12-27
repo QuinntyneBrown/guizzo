@@ -1,135 +1,221 @@
 <main class="workspace">
-  <header class="workspace__brand">✦ Guizzo</header>
-  <p role="alert">{{error()}}</p>
-  @if(state();as data){
-    @if(data.sample){
+  <header class="workspace__brand">
+    ✦ Guizzo
+    <select aria-label="Theme" [ngModel]="theme" (ngModelChange)="setTheme($event)">
+      <option value="system">System</option>
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+    </select>
+  </header>
+  <p role="alert">{{ error() }}</p>
+  @if (state(); as data) {
+    @if (data.sample) {
       <strong>Sample workspace · dispatch disabled</strong>
-      <button (click)="request('remove',{})">Remove sample</button>
-    }@else if(!data.goals.length && !data.windows.length && !data.plan.length){
-      <button (click)="request('sample',{})">Load sample</button>
+      <button (click)="request('remove', {})">Remove sample</button>
+    } @else if (!data.goals.length && !data.windows.length && !data.plan.length) {
+      <button (click)="request('sample', {})">Load sample</button>
     }
-    @if(data.plan.length){
+    @if (data.plan.length) {
       <section class="workspace__card" aria-label="Plan">
-        <h2>{{data.plan[0].reason==='Scheduled'?'Next action · '+data.plan[0].item.title:'No eligible work'}}</h2>
-        @for(d of data.plan;track d.item.id){
-          @let i=d.item;
-          <p><strong>{{i.title}} · {{d.reason}}</strong><br>
-          {{describe(i,data)}} · {{i.estimate}} requests · {{i.approved?'Approved':'Not approved'}}</p>
-          @if(!data.sample){
-            @if(data.fixture){
-              @if(d.reason==='Scheduled'||d.reason==='Pending'){
-                <p>Local fixture · test · {{i.title}} · {{i.acceptance}}</p>
-                <button (click)="request('dispatch',{id:i.id})">Confirm fixture dispatch</button>
-              }@else if(d.reason==='Running'){<p>Running · {{i.estimate}} held</p>}
-              @else if(d.reason==='Awaiting review'){
-                <p>Fixture passed · {{i.acceptance}}</p><button (click)="request('accept',{id:i.id})">Accept evidence</button>
+        <h2>
+          {{
+            data.plan[0].reason === 'Scheduled'
+              ? 'Next action · ' + data.plan[0].item.title
+              : 'No eligible work'
+          }}
+        </h2>
+        @for (d of data.plan; track d.item.id) {
+          @let i = d.item;
+          <p>
+            <strong>{{ i.title }} · {{ d.reason }}</strong
+            ><br />
+            {{ describe(i, data) }} · {{ i.estimate }} requests ·
+            {{ i.approved ? 'Approved' : 'Not approved' }}
+          </p>
+          @if (!data.sample) {
+            @if (data.fixture) {
+              @if (d.reason === 'Scheduled' || d.reason === 'Pending') {
+                <p>Local fixture · test · {{ i.title }} · {{ i.acceptance }}</p>
+                <button (click)="request('dispatch', { id: i.id })">
+                  Confirm fixture dispatch
+                </button>
+              } @else if (d.reason === 'Running') {
+                <p>Running · {{ i.estimate }} held</p>
+              } @else if (d.reason === 'Awaiting review') {
+                <p>Fixture passed · {{ i.acceptance }}</p>
+                <button (click)="request('accept', { id: i.id })">Accept evidence</button>
               }
             }
             <button (click)="editItem(i)">Edit work</button>
-            @if(i.ready){<button (click)="approve(i)">{{i.approved?'Revoke':'Approve'}}</button>}
+            @if (i.ready) {
+              <button (click)="approve(i)">{{ i.approved ? 'Revoke' : 'Approve' }}</button>
+            }
           }
         }
       </section>
     }
     <details [open]="data.sample">
-      <summary>Capacity · {{data.windows.length}} windows</summary>
-      @for(w of data.windows;track w.id){
-        <p>{{w.provider}} · {{w.account}} · {{w.label}} · {{w.remaining??'unknown'}} requests left · {{w.reserve}} reserved · resets {{w.reset}} · {{w.signedIn?'Confirmed':'Sign-in unknown'}}</p>
+      <summary>Capacity · {{ data.windows.length }} windows</summary>
+      @for (w of data.windows; track w.id) {
+        <p>
+          {{ w.provider }} · {{ w.account }} · {{ w.label }} ·
+          {{ w.remaining ?? 'unknown' }} requests left · {{ w.reserve }} reserved · resets
+          {{ w.reset }} · {{ w.signedIn ? 'Confirmed' : 'Sign-in unknown' }}
+        </p>
       }
-      @if(!data.sample){
+      @if (!data.sample) {
         <div class="workspace__fields">
-          <label>Provider<select [(ngModel)]="win.provider">@for(p of profiles;track p){<option>{{p}}</option>}</select></label>
-          <label>Account<input [(ngModel)]="win.account"></label>
-          <label>Window<input [(ngModel)]="win.label"></label>
-          <label>Remaining requests<input type="number" [(ngModel)]="win.remaining" placeholder="Unknown"></label>
-          <label>Reserve<input type="number" [(ngModel)]="win.reserve"></label>
-          <label>Reset (local)<input type="datetime-local" [(ngModel)]="win.reset"></label>
-          <label>Signed in<input type="checkbox" [(ngModel)]="win.signedIn"></label>
+          <label
+            >Provider<select [(ngModel)]="win.provider">
+              @for (p of profiles; track p) {
+                <option>{{ p }}</option>
+              }
+            </select></label
+          >
+          <label>Account<input [(ngModel)]="win.account" /></label>
+          <label>Window<input [(ngModel)]="win.label" /></label>
+          <label
+            >Remaining requests<input
+              type="number"
+              [(ngModel)]="win.remaining"
+              placeholder="Unknown"
+          /></label>
+          <label>Reserve<input type="number" [(ngModel)]="win.reserve" /></label>
+          <label>Reset (local)<input type="datetime-local" [(ngModel)]="win.reset" /></label>
+          <label>Signed in<input type="checkbox" [(ngModel)]="win.signedIn" /></label>
           <button (click)="saveWindow()">Save window</button>
         </div>
         <p>Use the same provider, account and window name to replace a manual reading.</p>
       }
     </details>
-    @if(!data.sample){
+    @if (!data.sample) {
       <details [open]="!!item.id">
         <summary>Work and inbox</summary>
         <div class="workspace__fields">
-          <label>Work title<input [(ngModel)]="item.title"></label>
-          <label>Goal<select [(ngModel)]="item.goal"><option value="">Inbox</option>@for(g of data.goals;track g.id){<option [value]="g.id">{{g.title}}</option>}</select></label>
-          <label>Approved account<select [(ngModel)]="item.window"><option value="">None</option>@for(w of data.windows;track w.id){<option [value]="w.id">{{w.provider}} · {{w.account}} ({{w.label}})</option>}</select></label>
-          <label>Contribution (0–3)<input type="number" [(ngModel)]="item.contribution"></label>
-          <label>Value (1–5)<input type="number" [(ngModel)]="item.value"></label>
-          <label>Effort (1, 2, 3, 5 or 8)<input type="number" [(ngModel)]="item.effort"></label>
-          <label>Request estimate<input type="number" [(ngModel)]="item.estimate"></label>
-          <label>Depends on<select [(ngModel)]="item.dependency"><option value="">None</option>@for(d of data.plan;track d.item.id){<option [value]="d.item.id">{{d.item.title}}</option>}</select></label>
-          <label>Acceptance checks<input [(ngModel)]="item.acceptance"></label>
-          <label>Deadline<input type="date" [(ngModel)]="item.deadline"></label>
-          <label>Pin<input type="checkbox" [(ngModel)]="item.pin"></label>
-          <label>Ready<input type="checkbox" [(ngModel)]="item.ready"></label>
+          <label>Work title<input [(ngModel)]="item.title" /></label>
+          <label
+            >Goal<select [(ngModel)]="item.goal">
+              <option value="">Inbox</option>
+              @for (g of data.goals; track g.id) {
+                <option [value]="g.id">{{ g.title }}</option>
+              }
+            </select></label
+          >
+          <label
+            >Approved account<select [(ngModel)]="item.window">
+              <option value="">None</option>
+              @for (w of data.windows; track w.id) {
+                <option [value]="w.id">{{ w.provider }} · {{ w.account }} ({{ w.label }})</option>
+              }
+            </select></label
+          >
+          <label>Contribution (0–3)<input type="number" [(ngModel)]="item.contribution" /></label>
+          <label>Value (1–5)<input type="number" [(ngModel)]="item.value" /></label>
+          <label>Effort (1, 2, 3, 5 or 8)<input type="number" [(ngModel)]="item.effort" /></label>
+          <label>Request estimate<input type="number" [(ngModel)]="item.estimate" /></label>
+          <label
+            >Depends on<select [(ngModel)]="item.dependency">
+              <option value="">None</option>
+              @for (d of data.plan; track d.item.id) {
+                <option [value]="d.item.id">{{ d.item.title }}</option>
+              }
+            </select></label
+          >
+          <label>Acceptance checks<input [(ngModel)]="item.acceptance" /></label>
+          <label>Deadline<input type="date" [(ngModel)]="item.deadline" /></label>
+          <label>Pin<input type="checkbox" [(ngModel)]="item.pin" /></label>
+          <label>Ready<input type="checkbox" [(ngModel)]="item.ready" /></label>
           <button (click)="saveItem()">Save work</button>
         </div>
       </details>
     }
 
-    <button (click)="review=!review">{{review?'Hide review':'Review week'}}</button>
-    @if(review){
+    <button (click)="review = !review">{{ review ? 'Hide review' : 'Review week' }}</button>
+    @if (review) {
       <section class="workspace__card">
         <h2>Weekly review</h2>
-        <label>Week containing<input type="date" [(ngModel)]="week"></label>
+        <label>Week containing<input type="date" [(ngModel)]="week" /></label>
         <h3>Observed outcomes</h3>
-        @for(c of data.checks;track $index){
-          @if(inWeek(c.time)){<p>{{metric(c,data)}} · {{c.value}} · {{c.time.slice(0,10)}} {{c.note}}</p>}
+        @for (c of data.checks; track $index) {
+          @if (inWeek(c.time)) {
+            <p>{{ metric(c, data) }} · {{ c.value }} · {{ c.time.slice(0, 10) }} {{ c.note }}</p>
+          }
         }
-        @if(!observed(data)){<p>No outcome change observed.</p>}
+        @if (!observed(data)) {
+          <p>No outcome change observed.</p>
+        }
         <h3>Accepted work</h3>
-        @for(j of accepted(data);track j.id){<p>{{title(j.id,data)}} · {{j.accepted}}</p>}
-        @empty{<p>No accepted work recorded.</p>}
+        @for (j of accepted(data); track j.id) {
+          <p>{{ title(j.id, data) }} · {{ j.accepted }}</p>
+        } @empty {
+          <p>No accepted work recorded.</p>
+        }
         <h3>Backlog today</h3>
-        <p>{{unlinked(data)}} unlinked · {{blocked(data)}} blocked</p>
-        <p>Historical alignment, failed jobs, utilization and unused capacity are unknown. Estimate accuracy is not comparable without reported usage.</p>
-        @for(d of data.plan;track d.item.id){
-          @if(!data.sample && !started(d.item.id,data) && !d.item.now){
-            <p>{{d.item.title}} <button (click)="request('commit',{id:d.item.id})">Commit to Now</button></p>
+        <p>{{ unlinked(data) }} unlinked · {{ blocked(data) }} blocked</p>
+        <p>
+          Historical alignment, failed jobs, utilization and unused capacity are unknown. Estimate
+          accuracy is not comparable without reported usage.
+        </p>
+        @for (d of data.plan; track d.item.id) {
+          @if (!data.sample && !started(d.item.id, data) && !d.item.now) {
+            <p>
+              {{ d.item.title }}
+              <button (click)="request('commit', { id: d.item.id })">Commit to Now</button>
+            </p>
           }
         }
       </section>
     }
-    @for(d of data.plan;track d.item.id){
-      @if(d.item.now){<p>Now · {{d.item.title}} · {{d.item.approved?'Approved':'Not approved'}}</p>}
+    @for (d of data.plan; track d.item.id) {
+      @if (d.item.now) {
+        <p>Now · {{ d.item.title }} · {{ d.item.approved ? 'Approved' : 'Not approved' }}</p>
+      }
     }
 
     <h1>Goals</h1>
-    @for(g of data.goals;track g.id){
+    @for (g of data.goals; track g.id) {
       <article class="workspace__card">
-        <h2>{{g.title}}</h2>
-        <p>{{g.status}} · Priority {{g.priority}} · {{g.date}}</p>
-        <p>{{g.direction}} {{g.metric}} from {{g.baseline}} to {{g.target}} {{g.unit}}</p>
-        <strong role="status">Progress {{progress(g)}}</strong>
-        @for(c of history(g);track $index){<p>{{c.time.slice(0,10)}} · {{c.value}} {{g.unit}} {{c.note}}</p>}
-        @if(g.status!=='Archived'){
+        <h2>{{ g.title }}</h2>
+        <p>{{ g.status }} · Priority {{ g.priority }} · {{ g.date }}</p>
+        <p>{{ g.direction }} {{ g.metric }} from {{ g.baseline }} to {{ g.target }} {{ g.unit }}</p>
+        <strong role="status">Progress {{ progress(g) }}</strong>
+        @for (c of history(g); track $index) {
+          <p>{{ c.time.slice(0, 10) }} · {{ c.value }} {{ g.unit }} {{ c.note }}</p>
+        }
+        @if (g.status !== 'Archived') {
           <div class="workspace__fields">
-            <label>Check-in<input type="number" [(ngModel)]="values[g.id]"></label>
-            <label>Note<input [(ngModel)]="notes[g.id]"></label>
-            <button [disabled]="values[g.id]==null" (click)="record(g)">Record</button>
+            <label>Check-in<input type="number" [(ngModel)]="values[g.id]" /></label>
+            <label>Note<input [(ngModel)]="notes[g.id]" /></label>
+            <button [disabled]="values[g.id] == null" (click)="record(g)">Record</button>
             <button (click)="edit(g)">Edit</button>
-            @if(g.status==='Active'){<button (click)="update(g,'Paused')">Pause</button>}
-            @else{<button (click)="update(g,'Active')">Resume</button>}
-            <button (click)="update(g,'Archived')">Archive</button>
+            @if (g.status === 'Active') {
+              <button (click)="update(g, 'Paused')">Pause</button>
+            } @else {
+              <button (click)="update(g, 'Active')">Resume</button>
+            }
+            <button (click)="update(g, 'Archived')">Archive</button>
           </div>
         }
       </article>
-    }@empty{<p>No goals yet</p>}
+    } @empty {
+      <p>No goals yet</p>
+    }
     <section class="workspace__card">
-      <h2>{{draft.id?'Edit goal':'New goal'}}</h2>
+      <h2>{{ draft.id ? 'Edit goal' : 'New goal' }}</h2>
       <div class="workspace__fields">
-        <label>Goal title<input [(ngModel)]="draft.title"></label>
-        <label>Priority<input type="number" [(ngModel)]="draft.priority"></label>
-        <label>Target date<input type="date" [(ngModel)]="draft.date"></label>
-        <label>Metric<input [(ngModel)]="draft.metric"></label>
-        <label>Unit<input [(ngModel)]="draft.unit"></label>
-        <label>Direction<select aria-label="Direction" [(ngModel)]="draft.direction"><option>Increase</option><option>Decrease</option></select></label>
-        <label>Baseline<input type="number" [(ngModel)]="draft.baseline"></label>
-        <label>Target<input type="number" [(ngModel)]="draft.target"></label>
+        <label>Goal title<input [(ngModel)]="draft.title" /></label>
+        <label>Priority<input type="number" [(ngModel)]="draft.priority" /></label>
+        <label>Target date<input type="date" [(ngModel)]="draft.date" /></label>
+        <label>Metric<input [(ngModel)]="draft.metric" /></label>
+        <label>Unit<input [(ngModel)]="draft.unit" /></label>
+        <label
+          >Direction<select aria-label="Direction" [(ngModel)]="draft.direction">
+            <option>Increase</option>
+            <option>Decrease</option>
+          </select></label
+        >
+        <label>Baseline<input type="number" [(ngModel)]="draft.baseline" /></label>
+        <label>Target<input type="number" [(ngModel)]="draft.target" /></label>
         <button (click)="save()">Save goal</button>
       </div>
     </section>
@@ -137,31 +223,64 @@
       <h2>On-device assistance</h2>
       <p>No cloud fallback. Only the text you select below goes to the local model.</p>
       <div class="workspace__fields">
-        <label>Draft task<select [(ngModel)]="assist.task">
-          <option>Refine prompt</option><option>Propose milestones</option><option>Split into bounded tasks</option><option>Critique alignment</option>
-        </select></label>
-        <label>Selected context<textarea [(ngModel)]="assist.text" (ngModelChange)="assist.proposal.set('')"></textarea></label>
+        <label
+          >Draft task<select [(ngModel)]="assist.task">
+            <option>Refine prompt</option>
+            <option>Propose milestones</option>
+            <option>Split into bounded tasks</option>
+            <option>Critique alignment</option>
+          </select></label
+        >
+        <label
+          >Selected context<textarea
+            [(ngModel)]="assist.text"
+            (ngModelChange)="assist.proposal.set('')"
+          ></textarea>
+        </label>
         <button (click)="assist.check()">Check model</button>
-        @switch(assist.status()){
-          @case('available'){<button (click)="assist.run()">Propose</button>}
-          @case('downloadable'){<button (click)="assist.run(true)">Download model</button>}
-          @case('downloading'){<button (click)="assist.run(true)">Follow download</button>}
-          @case('Downloading'){<label>Download progress<progress max="100" [value]="assist.progress()"></progress></label>}
+        @switch (assist.status()) {
+          @case ('available') {
+            <button (click)="assist.run()">Propose</button>
+          }
+          @case ('downloadable') {
+            <button (click)="assist.run(true)">Download model</button>
+          }
+          @case ('downloading') {
+            <button (click)="assist.run(true)">Follow download</button>
+          }
+          @case ('Downloading') {
+            <label
+              >Download progress<progress max="100" [value]="assist.progress()"></progress
+            ></label>
+          }
         }
-        @if(['Downloading','Working'].includes(assist.status())){<button (click)="assist.cancel()">Cancel</button>}
-        @if(assist.status().toLowerCase().includes('retry')){<button (click)="assist.check()">Retry</button>}
+        @if (['Downloading', 'Working'].includes(assist.status())) {
+          <button (click)="assist.cancel()">Cancel</button>
+        }
+        @if (assist.status().toLowerCase().includes('retry')) {
+          <button (click)="assist.check()">Retry</button>
+        }
       </div>
-      <p role="status">{{assist.status()}}</p>
-      @if(assist.proposal()){
-        <p>Before · {{assist.text}}</p>
-        <label>Proposed replacement<textarea [ngModel]="assist.proposal()" (ngModelChange)="assist.proposal.set($event)"></textarea></label>
+      <p role="status">{{ assist.status() }}</p>
+      @if (assist.proposal()) {
+        <p>Before · {{ assist.text }}</p>
+        <label
+          >Proposed replacement<textarea
+            [ngModel]="assist.proposal()"
+            (ngModelChange)="assist.proposal.set($event)"
+          ></textarea>
+        </label>
         <button (click)="assist.apply()">Apply proposal</button>
         <button (click)="assist.proposal.set('')">Reject</button>
       }
-      @if(assist.previous!==null){<button (click)="assist.undo()">Undo</button>}
-      <button [disabled]="!assist.text" (click)="item.title=assist.text;item.approved=false">Copy to work draft</button>
+      @if (assist.previous !== null) {
+        <button (click)="assist.undo()">Undo</button>
+      }
+      <button [disabled]="!assist.text" (click)="item.title = assist.text; item.approved = false">
+        Copy to work draft
+      </button>
     </section>
-
-  }@else if(!error()){<p role="status">Loading goals…</p>}
+  } @else if (!error()) {
+    <p role="status">Loading goals…</p>
+  }
 </main>
-

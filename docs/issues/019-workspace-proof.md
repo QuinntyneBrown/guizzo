@@ -35,3 +35,4 @@ See [the definition of done](../definition-of-done.md). Mark steps that don't ap
 ## Notes
 
 Uses the existing design, mock and token catalogue. Remote delivery excluded by local-only instruction.
+The sample passed keyboard, touch, overflow and automated axe checks across 360, 768 and 1280 px in both themes with reduced motion. This does not verify all screens, assistive technology or full WCAG conformance.

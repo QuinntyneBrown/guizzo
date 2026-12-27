@@ -1,78 +1,186 @@
-import {Assistant} from './assistant'
-import { Component,signal } from '@angular/core'
-import { FormsModule } from '@angular/forms'
-const empty=()=>({id:'',title:'',priority:1,date:'',metric:'',unit:'',direction:'Increase',baseline:0,target:0,status:'Active'})
-type Goal=ReturnType<typeof empty>
-type Check={goal:string,value:number,note:string,time:string}
-const newItem=()=>({id:'',title:'',goal:'',window:'',contribution:0,value:1,effort:1,estimate:0,dependency:'',acceptance:'',approved:false,ready:false,now:false,deadline:'',pin:false})
-type Item=ReturnType<typeof newItem>
-const newWindow=()=>({id:'',provider:'codex',account:'',label:'short',remaining:null as number|null,reserve:0,reset:'',signedIn:false})
-type State={jobs:{id:string,accepted:string|null}[],fixture:boolean,sample:boolean,windows:ReturnType<typeof newWindow>[],plan:{item:Item,reason:string}[],goals:Goal[],checks:Check[],revision:number}
-@Component({selector:'app-root',imports:[FormsModule],templateUrl:'./app.html',styleUrl:'./app.scss'})
+import { Assistant } from './assistant';
+import { Component, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+const empty = () => ({
+  id: '',
+  title: '',
+  priority: 1,
+  date: '',
+  metric: '',
+  unit: '',
+  direction: 'Increase',
+  baseline: 0,
+  target: 0,
+  status: 'Active',
+});
+type Goal = ReturnType<typeof empty>;
+type Check = { goal: string; value: number; note: string; time: string };
+const newItem = () => ({
+  id: '',
+  title: '',
+  goal: '',
+  window: '',
+  contribution: 0,
+  value: 1,
+  effort: 1,
+  estimate: 0,
+  dependency: '',
+  acceptance: '',
+  approved: false,
+  ready: false,
+  now: false,
+  deadline: '',
+  pin: false,
+});
+type Item = ReturnType<typeof newItem>;
+const newWindow = () => ({
+  id: '',
+  provider: 'codex',
+  account: '',
+  label: 'short',
+  remaining: null as number | null,
+  reserve: 0,
+  reset: '',
+  signedIn: false,
+});
+type State = {
+  jobs: { id: string; accepted: string | null }[];
+  fixture: boolean;
+  sample: boolean;
+  windows: ReturnType<typeof newWindow>[];
+  plan: { item: Item; reason: string }[];
+  goals: Goal[];
+  checks: Check[];
+  revision: number;
+};
+@Component({
+  selector: 'app-root',
+  imports: [FormsModule],
+  templateUrl: './app.html',
+  styleUrl: './app.scss',
+})
 export class App {
-  assist=new Assistant()
-  state=signal<State|null>(null)
-  error=signal('')
-  draft=empty()
-  review=false
-  week=new Date().toLocaleDateString('sv-SE')
-  inWeek(instant:string){
-    const start=new Date(this.week+'T00:00:00')
-    start.setDate(start.getDate()-(start.getDay()+6)%7)
-    const end=new Date(start)
-    end.setDate(end.getDate()+7)
-    const date=new Date(instant)
-    return date>=start && date<end
+  assist = new Assistant();
+  state = signal<State | null>(null);
+  error = signal('');
+  draft = empty();
+  review = false;
+  week = new Date().toLocaleDateString('sv-SE');
+  inWeek(instant: string) {
+    const start = new Date(this.week + 'T00:00:00');
+    start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+    const end = new Date(start);
+    end.setDate(end.getDate() + 7);
+    const date = new Date(instant);
+    return date >= start && date < end;
   }
-  title(id:string,s:State){return s.plan.find(d=>d.item.id===id)?.item.title}
-  metric(c:Check,s:State){return s.goals.find(g=>g.id===c.goal)?.metric}
-  accepted(s:State){return s.jobs.filter(j=>j.accepted && this.inWeek(j.accepted))}
-  started(id:string,s:State){return s.jobs.some(j=>j.id===id)}
-  observed(s:State){return s.checks.some(c=>this.inWeek(c.time))}
-  unlinked(s:State){return s.plan.filter(d=>!d.item.goal).length}
-  blocked(s:State){return s.plan.filter(d=>/^\d+\./.test(d.reason)).length}
-  profiles=['claude','codex','agy','copilot']
-  item=newItem()
-  win=newWindow()
-  describe(i:Item,s:State){
-    const w=s.windows.find(w=>w.id===i.window)
-    const goal=s.goals.find(g=>g.id===i.goal)
-    return (goal?goal.title+' · priority '+goal.priority:'Inbox')+' · '+(w?w.provider+' '+w.account:'No account')
+  title(id: string, s: State) {
+    return s.plan.find((d) => d.item.id === id)?.item.title;
   }
-  async saveWindow(){
-    if(!this.win.reset)return this.error.set('Enter a reset time.')
-    await this.request('windows',{...this.win,reset:new Date(this.win.reset).toISOString()})
+  metric(c: Check, s: State) {
+    return s.goals.find((g) => g.id === c.goal)?.metric;
   }
-  async saveItem(){if(await this.request('items',this.item))this.item=newItem()}
-  editItem(i:Item){this.item={...i}}
-  approve(i:Item){this.request('items',{...i,approved:!i.approved})}
-  values:Record<string,number>={}
-  notes:Record<string,string>={}
-  constructor(){void this.request()}
-  async request(path='',body?:unknown){
-    this.error.set('')
-    try{
-      const response=await fetch('/api'+(path?'/'+path+'/'+this.state()?.revision:''),path?
-        {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
-      if(!response.ok){
-        this.error.set(await response.json().catch(()=>'Check the required fields.'))
-        return false
+  accepted(s: State) {
+    return s.jobs.filter((j) => j.accepted && this.inWeek(j.accepted));
+  }
+  started(id: string, s: State) {
+    return s.jobs.some((j) => j.id === id);
+  }
+  observed(s: State) {
+    return s.checks.some((c) => this.inWeek(c.time));
+  }
+  unlinked(s: State) {
+    return s.plan.filter((d) => !d.item.goal).length;
+  }
+  blocked(s: State) {
+    return s.plan.filter((d) => /^\d+\./.test(d.reason)).length;
+  }
+  profiles = ['claude', 'codex', 'agy', 'copilot'];
+  item = newItem();
+  win = newWindow();
+  describe(i: Item, s: State) {
+    const w = s.windows.find((w) => w.id === i.window);
+    const goal = s.goals.find((g) => g.id === i.goal);
+    return (
+      (goal ? goal.title + ' · priority ' + goal.priority : 'Inbox') +
+      ' · ' +
+      (w ? w.provider + ' ' + w.account : 'No account')
+    );
+  }
+  async saveWindow() {
+    if (!this.win.reset) return this.error.set('Enter a reset time.');
+    await this.request('windows', { ...this.win, reset: new Date(this.win.reset).toISOString() });
+  }
+  async saveItem() {
+    if (await this.request('items', this.item)) this.item = newItem();
+  }
+  editItem(i: Item) {
+    this.item = { ...i };
+  }
+  approve(i: Item) {
+    this.request('items', { ...i, approved: !i.approved });
+  }
+  values: Record<string, number> = {};
+  notes: Record<string, string> = {};
+  theme = localStorage.getItem('theme') ?? 'system';
+  setTheme(theme: string) {
+    this.theme = theme;
+    localStorage.setItem('theme', theme);
+    if (theme === 'system') delete document.documentElement.dataset['theme'];
+    else document.documentElement.dataset['theme'] = theme;
+  }
+  constructor() {
+    this.setTheme(this.theme);
+    void this.request();
+  }
+  async request(path = '', body?: unknown) {
+    this.error.set('');
+    try {
+      const response = await fetch(
+        '/api' + (path ? '/' + path + '/' + this.state()?.revision : ''),
+        path
+          ? {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(body),
+            }
+          : {},
+      );
+      if (!response.ok) {
+        this.error.set(await response.json().catch(() => 'Check the required fields.'));
+        return false;
       }
-      this.state.set(await response.json())
-      return true
-    }catch{this.error.set('Cannot reach Guizzo. Reload to check the last save.');return false}
+      this.state.set(await response.json());
+      return true;
+    } catch {
+      this.error.set('Cannot reach Guizzo. Reload to check the last save.');
+      return false;
+    }
   }
-  edit(g:Goal){this.draft={...g}}
-  async save(){if(await this.request('goals',this.draft))this.draft=empty()}
-  update(g:Goal,status:string){this.request('goals',{...g,status})}
-  history(g:Goal){return this.state()?.checks.filter(c=>c.goal===g.id)??[]}
-  progress(g:Goal){
-    const c=this.history(g).at(-1)
-    return c?Math.round(100*(c.value-g.baseline)/(g.target-g.baseline))+'%':'unknown'
+  edit(g: Goal) {
+    this.draft = { ...g };
   }
-  async record(g:Goal){
-    if(await this.request('checks',{goal:g.id,value:this.values[g.id],note:this.notes[g.id]})){
-      delete this.values[g.id];delete this.notes[g.id]
+  async save() {
+    if (await this.request('goals', this.draft)) this.draft = empty();
+  }
+  update(g: Goal, status: string) {
+    this.request('goals', { ...g, status });
+  }
+  history(g: Goal) {
+    return this.state()?.checks.filter((c) => c.goal === g.id) ?? [];
+  }
+  progress(g: Goal) {
+    const c = this.history(g).at(-1);
+    return c
+      ? Math.round((100 * (c.value - g.baseline)) / (g.target - g.baseline)) + '%'
+      : 'unknown';
+  }
+  async record(g: Goal) {
+    if (
+      await this.request('checks', { goal: g.id, value: this.values[g.id], note: this.notes[g.id] })
+    ) {
+      delete this.values[g.id];
+      delete this.notes[g.id];
     }
   }
 }

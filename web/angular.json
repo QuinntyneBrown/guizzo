@@ -52,7 +52,8 @@
               }
             ],
             "styles": [
-              "../docs/design-system/tokens/tokens.css","src/styles.scss"
+              "../docs/design-system/tokens/tokens.css",
+              "src/styles.scss"
             ]
           },
           "configurations": {
@@ -69,7 +70,12 @@
                   "maximumError": "8kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "optimization": {
+                "styles": {
+                  "inlineCritical": false
+                }
+              }
             },
             "development": {
               "optimization": false,
@@ -95,4 +101,3 @@
     }
   }
 }
-
