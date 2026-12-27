@@ -3,12 +3,30 @@ import { FormsModule } from '@angular/forms'
 const empty=()=>({id:'',title:'',priority:1,date:'',metric:'',unit:'',direction:'Increase',baseline:0,target:0,status:'Active'})
 type Goal=ReturnType<typeof empty>
 type Check={goal:string,value:number,note:string,time:string}
-type State={goals:Goal[],checks:Check[],revision:number}
+const newItem=()=>({id:'',title:'',goal:'',window:'',contribution:0,value:1,effort:1,estimate:0,dependency:'',acceptance:'',approved:false,ready:false,deadline:'',pin:false})
+type Item=ReturnType<typeof newItem>
+const newWindow=()=>({id:'',provider:'codex',account:'',label:'short',remaining:null as number|null,reserve:0,reset:'',signedIn:false})
+type State={sample:boolean,windows:ReturnType<typeof newWindow>[],plan:{item:Item,reason:string}[],goals:Goal[],checks:Check[],revision:number}
 @Component({selector:'app-root',imports:[FormsModule],templateUrl:'./app.html',styleUrl:'./app.scss'})
 export class App {
   state=signal<State|null>(null)
   error=signal('')
   draft=empty()
+  profiles=['claude','codex','agy','copilot']
+  item=newItem()
+  win=newWindow()
+  describe(i:Item,s:State){
+    const w=s.windows.find(w=>w.id===i.window)
+    const goal=s.goals.find(g=>g.id===i.goal)
+    return (goal?goal.title+' · priority '+goal.priority:'Inbox')+' · '+(w?w.provider+' '+w.account:'No account')
+  }
+  async saveWindow(){
+    if(!this.win.reset)return this.error.set('Enter a reset time.')
+    await this.request('windows',{...this.win,reset:new Date(this.win.reset).toISOString()})
+  }
+  async saveItem(){if(await this.request('items',this.item))this.item=newItem()}
+  editItem(i:Item){this.item={...i}}
+  approve(i:Item){this.request('items',{...i,approved:!i.approved})}
   values:Record<string,number>={}
   notes:Record<string,string>={}
   constructor(){void this.request()}

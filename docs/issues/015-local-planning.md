@@ -39,3 +39,4 @@ See [the definition of done](../definition-of-done.md). Mark steps that don't ap
 ## Notes
 
 Uses existing design, mock and token catalogue (009–011). Remote delivery excluded by local-only instruction.
+Sample and goal-state tests initially failed at Load sample. All five product tests passed after the planner and sample were added. Current planning covers manual request windows and a single account per item.

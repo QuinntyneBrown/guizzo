@@ -10,3 +10,4 @@ input,select,button{min-height:44px;min-width:0;font:inherit;padding:.5rem;borde
 button{cursor:pointer;background:var(--color-accent);color:var(--color-fg-inverse);font-weight:bold}
 button:disabled{background:var(--color-bg-subtle);color:var(--color-fg-muted)}
 :focus-visible{outline:3px solid var(--color-fg-link);outline-offset:3px}
+summary{cursor:pointer;padding:1rem 0;font:var(--text-h2)}details{overflow-wrap:anywhere;margin-bottom:1rem}

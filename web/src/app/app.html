@@ -2,6 +2,66 @@
   <header class="workspace__brand">✦ Guizzo</header>
   <p role="alert">{{error()}}</p>
   @if(state();as data){
+    @if(data.sample){
+      <strong>Sample workspace · dispatch disabled</strong>
+      <button (click)="request('remove',{})">Remove sample</button>
+    }@else if(!data.goals.length && !data.windows.length && !data.plan.length){
+      <button (click)="request('sample',{})">Load sample</button>
+    }
+    @if(data.plan.length){
+      <section class="workspace__card" aria-label="Plan">
+        <h2>{{data.plan[0].reason==='Scheduled'?'Next action · '+data.plan[0].item.title:'No eligible work'}}</h2>
+        @for(d of data.plan;track d.item.id){
+          @let i=d.item;
+          <p><strong>{{i.title}} · {{d.reason}}</strong><br>
+          {{describe(i,data)}} · {{i.estimate}} requests · {{i.approved?'Approved':'Not approved'}}</p>
+          @if(!data.sample){
+            <button (click)="editItem(i)">Edit work</button>
+            @if(i.ready){<button (click)="approve(i)">{{i.approved?'Revoke':'Approve'}}</button>}
+          }
+        }
+      </section>
+    }
+    <details [open]="data.sample">
+      <summary>Capacity · {{data.windows.length}} windows</summary>
+      @for(w of data.windows;track w.id){
+        <p>{{w.provider}} · {{w.account}} · {{w.label}} · {{w.remaining??'unknown'}} requests left · {{w.reserve}} reserved · resets {{w.reset}} · {{w.signedIn?'Confirmed':'Sign-in unknown'}}</p>
+      }
+      @if(!data.sample){
+        <div class="workspace__fields">
+          <label>Provider<select [(ngModel)]="win.provider">@for(p of profiles;track p){<option>{{p}}</option>}</select></label>
+          <label>Account<input [(ngModel)]="win.account"></label>
+          <label>Window<input [(ngModel)]="win.label"></label>
+          <label>Remaining requests<input type="number" [(ngModel)]="win.remaining" placeholder="Unknown"></label>
+          <label>Reserve<input type="number" [(ngModel)]="win.reserve"></label>
+          <label>Reset (local)<input type="datetime-local" [(ngModel)]="win.reset"></label>
+          <label>Signed in<input type="checkbox" [(ngModel)]="win.signedIn"></label>
+          <button (click)="saveWindow()">Save window</button>
+        </div>
+        <p>Use the same provider, account and window name to replace a manual reading.</p>
+      }
+    </details>
+    @if(!data.sample){
+      <details [open]="!!item.id">
+        <summary>Work and inbox</summary>
+        <div class="workspace__fields">
+          <label>Work title<input [(ngModel)]="item.title"></label>
+          <label>Goal<select [(ngModel)]="item.goal"><option value="">Inbox</option>@for(g of data.goals;track g.id){<option [value]="g.id">{{g.title}}</option>}</select></label>
+          <label>Approved account<select [(ngModel)]="item.window"><option value="">None</option>@for(w of data.windows;track w.id){<option [value]="w.id">{{w.provider}} · {{w.account}} ({{w.label}})</option>}</select></label>
+          <label>Contribution (0–3)<input type="number" [(ngModel)]="item.contribution"></label>
+          <label>Value (1–5)<input type="number" [(ngModel)]="item.value"></label>
+          <label>Effort (1, 2, 3, 5 or 8)<input type="number" [(ngModel)]="item.effort"></label>
+          <label>Request estimate<input type="number" [(ngModel)]="item.estimate"></label>
+          <label>Depends on<select [(ngModel)]="item.dependency"><option value="">None</option>@for(d of data.plan;track d.item.id){<option [value]="d.item.id">{{d.item.title}}</option>}</select></label>
+          <label>Acceptance checks<input [(ngModel)]="item.acceptance"></label>
+          <label>Deadline<input type="date" [(ngModel)]="item.deadline"></label>
+          <label>Pin<input type="checkbox" [(ngModel)]="item.pin"></label>
+          <label>Ready<input type="checkbox" [(ngModel)]="item.ready"></label>
+          <button (click)="saveItem()">Save work</button>
+        </div>
+      </details>
+    }
+
     <h1>Goals</h1>
     @for(g of data.goals;track g.id){
       <article class="workspace__card">
