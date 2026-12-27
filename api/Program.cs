@@ -131,6 +131,7 @@ object Snapshot()
         checks = Read<Check>("checks"),
         windows,
         plan,
+        previews = plan.Where(d => d.Reason == "Scheduled" && !Sample()).Select(d => Preview.Create(d.Item, windows, fixture ? port : 0)).ToList(),
         fixture,
         jobs,
         sample = Sample(),
@@ -139,6 +140,26 @@ object Snapshot()
         capacity = windows.Select(w => w.Summary(now, windows, plan, jobs)).ToArray()
     };
 }
+app.MapPost("/api/simulate/{version:long}", IResult (long version, Simulation input) =>
+{
+    lock (db)
+    {
+        if (version != Revision()) return Results.Conflict("Workspace changed");
+        var now = clock.GetUtcNow();
+        var windows = Current(now);
+        var index = windows.FindIndex(w => w.Id == input.Id);
+        if (index < 0 || input.Reserve < 0 || input.Reserve > windows[index].Allowance) return Results.BadRequest("Check window and reserve");
+        windows[index] = windows[index] with { Reserve = input.Reserve };
+        if (!input.Apply) return Results.Ok(Planning.Build(Read<Goal>("goals"), Read<Item>("items"), windows, now, Read<Dispatch>("jobs")));
+        return Write(version, () =>
+        {
+            if (Sample()) return "Sample settings are read only";
+            var old = Read<Window>("windows").Single(w => w.Id == input.Id);
+            Store("windows", old.Id, old with { Reserve = input.Reserve });
+            return null;
+        });
+    }
+});
 app.MapGet("/api", () => { lock (db) return Snapshot(); });
 IResult Write(long version, Func<string?> change)
 {
@@ -304,7 +325,7 @@ if (fixture)
             var windows = Current(clock.GetUtcNow());
             var target = windows.Single(w => w.Id == item.Window);
             var ids = windows.Where(w => w.Provider == target.Provider && w.Account == target.Account).Select(w => w.Id).ToArray();
-            var body = JsonSerializer.Serialize(new { kind = "test", title = item.Title, prompt = item.Acceptance, requiredCapabilities = new[] { "agent:" + target.Provider } });
+            var body = Preview.Create(item, windows, port).Body;
             attempt = new(input.Id, Guid.NewGuid().ToString(), body, "Pending", ids, clock.GetUtcNow(), Periods: windows.Where(w => ids.Contains(w.Id)).ToArray());
             Store("jobs", input.Id, attempt);
             return null;
@@ -355,3 +376,25 @@ else app.Run();
 
 record Goal(string Id, string Title, int Priority, string Date, string Metric, string Unit, string Direction, decimal Baseline, decimal Target, string Status);
 record Check(string Goal, decimal Value, string? Note, DateTimeOffset Time = default);
+record Simulation(string Id, int Reserve, bool Apply);
+record Preview(string Id, string Body, string Destination, string Provider, string Account, string[] Labels)
+{
+    public static Preview Create(Item i, List<Window> windows, int port)
+    {
+        var account = windows.Single(w => w.Id == i.Window);
+        var labels = windows.Where(w => w.Provider == account.Provider && w.Account == account.Account).Select(w => w.Label).ToArray();
+        var body = JsonSerializer.Serialize(new
+        {
+            kind = "test",
+            title = $"[gz-{i.Id}] {i.Title}",
+            prompt = $"Dispatch gz-{i.Id}. {i.Acceptance}",
+            repository = string.IsNullOrEmpty(i.Repository) ? null : new { url = i.Repository, @ref = i.Ref },
+            requiredCapabilities = new[] { "agent:" + account.Provider },
+            localOnly = true,
+            maxAttempts = 1,
+            timeLimitSeconds = 1800,
+            pushBranch = false
+        }, new JsonSerializerOptions { DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull });
+        return new(i.Id, body, port > 0 ? $"http://127.0.0.1:{port}/api/jobs" : "Offline · no destination", account.Provider, account.Account, labels);
+    }
+}

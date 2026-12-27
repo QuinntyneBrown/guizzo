@@ -69,6 +69,7 @@ test("L2-070#2 L2-070#3 L2-070#4 L2-002#4 L2-071#6 L2-071#8 one fixture job afte
     state.plan.filter((d) => d.reason === "Scheduled").map((d) => d.item.title),
   ).toEqual(["Regression"]);
   const id = state.plan[0].item.id;
+  await app.click("Preview fixture request");
   await app.click("Confirm fixture dispatch");
   await expect(page.getByText("Running · 10 held")).toBeVisible();
   await app.stop();
@@ -218,4 +219,34 @@ test('L2-021#5 L2-023#1 L2-023#2 L2-023#3 L2-019#2 L2-022#1 exact fit with zero 
   await app.stop()
   await app.start()
   expect((await app.read()).plan).toEqual(result.plan)
+})
+// Traces to: L2-030, L2-031
+test('L2-030#1 L2-030#4 L2-031#1 L2-031#2 L2-031#3 exact bytes and manual confirmation',async({app,page})=>{
+  await setup(app)
+  await app.click('Preview fixture request')
+  const preview=page.getByRole('region',{name:'Dispatch preview'})
+  await expect(preview).toContainText('127.0.0.1')
+  await expect(preview).toContainText('weekly · 10 requests')
+  await expect(preview).toContainText('short · 10 requests')
+  await app.click('Cancel preview')
+  expect(app.jobs.size).toBe(0)
+  expect((await app.read()).capacity[0].held).toBe(0)
+  await app.click('Preview fixture request')
+  const bytes=await preview.locator('pre').textContent()
+  expect(JSON.parse(bytes)).toMatchObject({localOnly:true,pushBranch:false,maxAttempts:1,timeLimitSeconds:1800})
+  await app.click('Confirm fixture dispatch')
+  await expect(page.getByText('Running · 10 held')).toBeVisible()
+  expect([...app.jobs.values()]).toEqual([bytes])
+})
+// Traces to: L2-024
+test('L2-024#1 compare reserve without saving',async({app,page})=>{
+  await setup(app)
+  const before=await app.read()
+  await app.click('What if')
+  await app.input('Proposed reserve').fill('4')
+  await app.click('Compare plans')
+  await expect(page.getByRole('region',{name:'Simulation'})).toContainText('Regression · Scheduled → 8. short')
+  expect((await app.read()).revision).toBe(before.revision)
+  expect((await app.read()).windows).toEqual(before.windows)
+  expect(app.jobs.size).toBe(0)
 })

@@ -51,7 +51,8 @@ const newWindow = () => ({
 });
 type State = {
   now:string; jobs: { goal:string|null; effort:number|null; aligned:boolean|null; id: string; accepted: string | null }[];
-  fixture: boolean;
+  previews:{id:string,body:string,destination:string,account:string,provider:string,labels:string[]}[]
+  fixture:boolean;
   sample: boolean;
   history:ReturnType<typeof newWindow>[],
   capacity:{available:number|null,unused:number|null,status:string,ageHours:number|null,held:number,used:number|null}[],
@@ -131,6 +132,30 @@ export class App {
   override(id: string, mode: string) {
     const until = mode === 'defer' ? new Date(this.deferTimes[id]).toISOString() : null;
     return this.request('override', { id, mode, until });
+  }
+  previewId=''
+  preview(i:Item,s:State){return s.previews.find(p=>p.id===i.id)}
+  whatIf=false
+  proposedReserve=0
+  windowId=''
+  compared=signal<{id:string,reserve:number,revision:number,lines:string[]}|null>(null)
+  async simulate(apply=false){
+    const s=this.state()!
+    const id=this.windowId || s.windows[0].id
+    const reserve=this.proposedReserve
+    const previous=this.compared()
+    if(apply){
+      if(previous?.revision===s.revision&&previous.id===id&&previous.reserve===reserve)
+        await this.request('simulate',{id,reserve,apply:true})
+      this.compared.set(null)
+      return
+    }
+    try{
+      const reply=await fetch('/api/simulate/'+s.revision,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,reserve,apply:false})})
+      if(!reply.ok)throw Error()
+      const next:State['plan']=await reply.json()
+      this.compared.set({id,reserve,revision:s.revision,lines:s.plan.map(d=>d.item.title+' · '+d.reason+' → '+next.find(n=>n.item.id===d.item.id)?.reason)})
+    }catch{this.error.set('Check reserve or reload to review changes.')}
   }
   profiles = ['claude', 'codex', 'agy', 'copilot'];
   item = newItem();
@@ -277,7 +302,7 @@ export class App {
       }
       const result:State=await response.json()
       if(!this.state())this.week=new Date(result.now).toLocaleDateString('sv-SE')
-      this.state.set(result);
+      this.previewId="";this.compared.set(null);this.state.set(result);
       return true;
     } catch {
       this.failed.set({path,body})

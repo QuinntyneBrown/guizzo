@@ -39,13 +39,21 @@
             <strong>Owner choice</strong>
           }
           @if (!data.sample) {
+            @if(preview(i,data);as p){
+              <button (click)="previewId=i.id">{{data.fixture?'Preview fixture request':'Preview offline request'}}</button>
+              @if(previewId===i.id){
+                <section aria-label="Dispatch preview">
+                  <p>{{p.destination}} · {{p.provider}} · {{p.account}} · Account selection is not enforced by Tutti.</p>
+                  @for(label of p.labels;track label){<p>{{label}} · {{i.estimate}} requests</p>}
+                  <pre>{{p.body}}</pre>
+                  <button (click)="previewId=''">Cancel preview</button>
+                  @if(data.fixture){<button (click)="request('dispatch',{id:i.id})">Confirm fixture dispatch</button>}
+                </section>
+              }
+            }
             @if (data.fixture) {
-              @if (d.reason === 'Scheduled' || d.reason === 'Pending') {
-                <p>Local fixture · test · {{ i.title }} · {{ i.acceptance }}</p>
-                <button (click)="request('dispatch', { id: i.id })">
-                  Confirm fixture dispatch
-                </button>
-              } @else if (d.reason === 'Running') {
+              @if(d.reason==='Pending'){<button (click)="request('dispatch',{id:i.id})">Retry fixture request</button>}
+              @else if (d.reason === 'Running') {
                 <p>Running · {{ i.estimate }} held</p>
               } @else if (d.reason === 'Awaiting review') {
                 <p>Fixture passed · {{ i.acceptance }}</p>
@@ -73,6 +81,24 @@
           }
         }
       </section>
+    }
+    @if(data.windows.length){
+      <button (click)="whatIf=!whatIf">What if</button>
+      @if(whatIf){
+        <section aria-label="Simulation" class="workspace__card">
+          <h2>Compare a different reserve</h2>
+          <label>Allowance window<select [ngModel]="windowId||data.windows[0].id" (ngModelChange)="windowId=$event;compared.set(null)">
+          @for(w of data.windows;track w.id){<option [value]="w.id">{{w.provider}} · {{w.account}} · {{w.label}}</option>}
+          </select></label>
+          <label>Proposed reserve<input type="number" [(ngModel)]="proposedReserve" (ngModelChange)="compared.set(null)"></label>
+          <button (click)="simulate()">Compare plans</button>
+          @if(compared();as diff){
+            <p>Current → proposed · {{diff.reserve}} requests reserved</p>
+            @for(line of diff.lines;track $index){<p>{{line}}</p>}
+            @if(!data.sample){<button (click)="simulate(true)">Apply reserve</button>}
+          }
+        </section>
+      }
     }
     <details [open]="data.sample">
       <summary>Capacity · {{ data.windows.length }} windows</summary>

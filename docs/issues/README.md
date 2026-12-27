@@ -61,3 +61,5 @@ and choose the `docs/` folder.
 | [024 — Separate alignment and capacity efficiency](024-review-measures.md) | Slice | Open |
 | [025 — Preserve edits through connection failures](025-local-retry.md) | Slice | Open |
 | [026 — Protect local data on input and upgrade](026-data-safety.md) | Slice | Open |
+| [027 — Preview exact fixture requests](027-local-preview.md) | Slice | Open |
+| [028 — Compare a proposed reserve change](028-what-if.md) | Slice | Open |

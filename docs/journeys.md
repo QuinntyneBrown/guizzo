@@ -4,7 +4,7 @@
 | J02 Prepare goal work | Turn a goal into linked, ready, owner-checkable work. | 0% | 6 |
 | J03 Record subscription capacity | Track allowances, history, resets and stale readings. | 0% | 6 |
 | J04 Get the next action | Compare eligible work and see why the top action wins. | 0% | 8 |
-| J05 Approve and dispatch | Preview exactly what leaves, approve it and send once. | 0% | 6 |
+| J05 Approve and dispatch | Review the exact job request, approve it and send once. | 0% | 6 |
 | J06 Follow a job | Watch progress, waiting reasons, results and usage until settled. | 0% | 6 |
 | J07 Confirm the outcome | Accept evidence, close work and check in the goal metric. | 0% | 4 |
 | J08 Recover a dispatch | Resolve outages, restarts and lost answers without repeating work. | 0% | 5 |
@@ -15,7 +15,7 @@
 | J13 Review alignment and drift | See whether accepted work advances goals and where it strays. | 0% | 3 |
 | J14 Capture an idea | Save a thought to the inbox and link it later. | 0% | 2 |
 | J15 Organize the roadmap | View, filter and reorder work by horizon, date or goal. | 0% | 4 |
-| J16 Simulate the plan | Try changes, compare plans and see which work will slip. | 0% | 4 |
+| J16 Simulate the plan | Compare plans under changed limits and see what slips. | 0% | 4 |
 | J17 Run a rolling queue | Let preapproved work send itself within explicit limits. | 0% | 5 |
 | J18 Draft with the on-device model | Review local proposals as diffs, then apply, reject or undo. | 0% | 5 |
 | J19 Start a saved workflow | Approve and start a Tutti workflow, accepting unknown usage. | 0% | 3 |
