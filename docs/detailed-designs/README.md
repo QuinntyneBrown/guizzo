@@ -75,7 +75,7 @@ The owner approves exact job facts before either path sends. A manual confirmati
 
 ## Verification and open decisions
 
-The proposed ATDD suites run through `npm test` as the corresponding product code arrives. Each test names its L2 identifiers. The [proof design](verification/prove-core-loop/README.md) covers the controllable clock, fake services and browser journeys. The current repository checks documentation and static interfaces only.
+The proposed ATDD suites run through `npm test` as the corresponding product code arrives. Each test names its L2 identifiers. The [proof design](verification/prove-core-loop/README.md) covers the controllable clock, fake services and browser journeys. The root suite also builds the product and runs local browser journeys. See the root README for the evidence report.
 
 - The A-07 fixture contains 20 goals, 1,000 work items, 16 windows and 10,000 history entries. The performance checks measure the 95th percentile across 100 reads against 500 ms, recalculation against 2 s and cold home display against 2.5 s.
 - The interface matrix covers 360, 768 and 1280 px, both themes, keyboard, touch, reduced motion and model presence. The next action stays above the fold at 360 × 640 and 1280 × 720. Contrast thresholds are 4.5:1 for ordinary text and 3:1 for large text, controls and focus indicators.

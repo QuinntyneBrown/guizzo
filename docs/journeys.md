@@ -1,6 +1,6 @@
 | Name | Description | Completion % | Effort (days) |
 | --- | --- | --- | --- |
-| J01 Set a goal | Save priority, target date, metric, baseline and target. | 0% | 7 |
+| J01 Set a goal | Save priority, target date, metric, baseline and target. | 100% | 7 |
 | J02 Prepare goal work | Turn a goal into linked, ready, owner-checkable work. | 0% | 6 |
 | J03 Record subscription capacity | Enter allowances and resets; see unknown or stale figures. | 0% | 6 |
 | J04 Get the next action | See the best eligible work and why it ranks first. | 0% | 8 |
@@ -9,7 +9,7 @@
 | J07 Confirm the outcome | Accept evidence, close work and check in the goal metric. | 0% | 4 |
 | J08 Recover a dispatch | Resolve outages, restarts and lost answers without repeating work. | 0% | 5 |
 | J09 Stop, cancel or retry | Halt new sends, cancel a job or approve a retry. | 0% | 3 |
-| J10 Override a recommendation | Pin, defer or decline work without bypassing hard limits. | 0% | 3 |
+| J10 Override a recommendation | Pin, defer or decline work without bypassing hard limits. | 100% | 3 |
 | J11 Use expiring capacity | See resets, forecasts and unused allowance before it expires. | 0% | 5 |
 | J12 Review weekly outcomes | Compare outcomes, usage and estimates, then commit next work. | 0% | 5 |
 | J13 Check alignment and drift | See whether accepted work advances goals and where it strays. | 0% | 3 |

@@ -6,9 +6,29 @@ subscription can do it before reset?”
 
 ## Status
 
-**Guizzo is not an app yet.** Its interface is designed, mocked in static
-HTML and documented as a design system, but there is no front end, API, database or planner, so there is no app
-quick start. It will be added here once the app is implemented.
+Guizzo runs locally as an Angular and ASP.NET Core application with SQLite.
+It supports goals, check-ins, request-based planning, manual capacity, local drafts
+and weekly commitments. Dispatch is available only in isolated tests with fake
+Tutti. The complete product remains in development.
+
+### Quick start
+
+Use Node 22.12+ and the .NET 10 SDK. From the repository root run
+
+```sh
+npm ci
+npm --prefix web ci
+npm start
+```
+
+Open <http://127.0.0.1:5168>. The workspace starts empty and persists in
+`guizzo.db`. Choose **Load sample** before entering anything to explore the four
+providers, then **Remove sample** for a clean start. Stop with Ctrl+C.
+
+For a manual plan, save a goal and enter a signed-in account with a future reset
+under Capacity. Open Work and inbox, link the goal and account, enter a positive
+contribution and estimate, add acceptance checks, mark Ready and save. Approve
+the item to see whether it fits. No Tutti token or model is required.
 
 ### Works today
 
@@ -22,7 +42,7 @@ quick start. It will be added here once the app is implemented.
 
 ### Planned
 
-None of this is built. The [project brief](docs/project-brief.md) is the full
+These are the full product targets. The [project brief](docs/project-brief.md) is the full
 description.
 
 - Long-term goals, a linked roadmap and an idea inbox.
@@ -48,8 +68,7 @@ in the [product epic](docs/issues/001-guizzo.md).
   check the design system. It needs no packages.
 - Chromium for Playwright, installed during setup. The browser tests use it.
 
-The .NET SDK, Angular CLI, a database, Tutti and AI subscriptions are not needed
-for anything in the repository today.
+The .NET 10 SDK is required. Angular CLI and SQLite are project dependencies.
 
 ## Setup
 
@@ -63,7 +82,7 @@ npm test
 
 ## Local development
 
-There is no build step. The only thing to run is the Issues Viewer:
+Run the app with `npm start`. To browse the issue tracker separately run
 
 ```sh
 npm run issues
@@ -93,9 +112,28 @@ choose the `docs/` folder.
 | `tests/` | Node tests, plus Playwright specs and page objects in `tests/browser/` |
 | `.agents/skills/`, `.claude/skills/` | Skills for coding agents |
 
+## Local ATDD workflow
+
+1. Pick the next missing criterion in `test-results/acceptance.md` after running
+   `npm run atdd`. Record the issue, design and expected behaviour.
+2. Add a page-object test under `tests/browser/specs`. Include the criterion
+   in its title, for example `L2-021#3`. Build and observe the expected failure
+   with `npm run build` and `npx playwright test -g "L2-021#3"`.
+3. Implement the smallest change, rebuild, rerun that test and refactor.
+   Record the evidence and update requirement and journey status.
+4. Run `npm run atdd` for both root regressions and the completion check.
+   It returns nonzero for failing regressions or incomplete delivery. A green
+   regression suite alone does not close a requirement. The report counts
+   browser evidence only. Record live verification gaps in the issue.
+
+Tests use temporary databases and a loopback fake. Live Tutti, actual account
+telemetry, browser model downloads, assistive technology, full interface parity
+and performance remain unverified. No background automation or remote runner
+is installed.
+
 ## Testing
 
-`npm test` is the single root check. It runs the Node tests and then the
+`npm test` is the single root check. It builds Angular and .NET, runs the Node tests and then the
 Playwright browser tests. To run one half while working:
 
 ```sh
@@ -105,7 +143,7 @@ npx playwright test                 # browser tests only
 
 The Node tests fail on missing foundation documents, malformed or unindexed
 issues, broken relative links in `README.md`, `AGENTS.md` and `docs/`, and
-skills without valid frontmatter. The browser tests cover the Issues Viewer, the
+skills without valid frontmatter. The browser tests cover the product, the Issues Viewer, the
 HTML mocks and the design system in Chromium only, including automated
 accessibility checks. No test contacts Tutti
 or an AI provider.
@@ -114,7 +152,7 @@ or an AI provider.
 
 - [Project brief](docs/project-brief.md): what Guizzo must do
 - Requirements: [L1](docs/specs/L1.md), [L2](docs/specs/L2.md) and
-  [brief coverage](docs/specs/coverage.md); nothing in them is implemented yet
+  [brief coverage](docs/specs/coverage.md)
 - [User journeys](docs/journeys.md), ranked by value, with
   [requirement coverage](docs/specs/journey-coverage.md)
 - [Product epic and milestones](docs/issues/001-guizzo.md)
