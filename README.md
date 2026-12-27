@@ -6,8 +6,8 @@ subscription can do it before reset?”
 
 ## Status
 
-**Guizzo is not an app yet.** There is no front end, API, database, planner or
-interface design, so there is no app quick start. It will be added here once the
+**Guizzo is not an app yet.** Its interface is designed, but there is no front
+end, API, database or planner, so there is no app quick start. It will be added here once the
 app is implemented.
 
 ### Works today
@@ -114,7 +114,7 @@ or an AI provider.
 - [Integration contracts](docs/integration-contracts.md): what Tutti and the
   on-device model expose, and the known gaps
 - [Brand guide](docs/brand.md): logo, colour, type and voice
-- [Designs and the Magic Patterns project](docs/designs.md): no screens yet
+- [Designs and the Magic Patterns project](docs/designs.md): screens, states and coverage
 - [Issues](docs/issues/README.md): index, conventions and viewer
 - [Definition of done](docs/definition-of-done.md)
 - [Project guidance](AGENTS.md)

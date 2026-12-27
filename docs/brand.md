@@ -62,14 +62,29 @@ panels 16 px, status pills are fully round. Panels are flat: no drop shadows
 except on dialogs. Below 720 px there is one column and a bottom bar; from
 720 px a side rail; from 1100 px capacity sits beside the work.
 
+## Components
+
+| Component | States and behaviour |
+| --- | --- |
+| Button | primary, secondary, destructive, quiet, small; default, focus, disabled, busy |
+| Status pill | neutral, running, success, warning, danger; always with words |
+| Field and checkbox | default, hint, invalid with message, focus |
+| Message | information, success, warning, error |
+| Dialog | bottom sheet on phones, centred from 720 px; focus moves in and returns |
+| Panel, list, rule ladder | the deciding rule is highlighted and says "This decides" |
+| Tide (allowance window) | current, estimated, stale, unknown; used, held, available, reserve in words |
+| Navigation | bottom bar with More on phones, side rail from 720 px |
+| Plan | board (stacks on phones) and compact list, with move up and down |
+| Empty, loading, offline | explanation and first action; placeholders; retry with a reference |
+
 ## Playful in one place, calm everywhere else
 
 - The fish marks brand moments: header, first run, empty states, and the one
   next action.
 - Planning surfaces are quiet rows with words for every state. Colour never
   carries meaning alone.
-- One motion: the fish flicks when the next action changes. Reduced motion
-  removes it.
+- One brand motion: the fish flicks beside the next action. Loading
+  placeholders pulse. Reduced motion removes both.
 
 ## Voice
 
