@@ -6,7 +6,12 @@ var path = Environment.GetEnvironmentVariable("GUIZZO_DB");
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions {
     WebRootPath = Path.GetFullPath("web/dist/web/browser")
 });
-builder.WebHost.ConfigureKestrel(k => k.Listen(IPAddress.Loopback, path == null ? 5168 : 0));
+builder.WebHost.ConfigureKestrel(k => {
+    k.Limits.MaxRequestBodySize=1024*1024;
+    k.Listen(IPAddress.Loopback, path == null ? 5168 : 0);
+});
+builder.Services.ConfigureHttpJsonOptions(o=>o.SerializerOptions.UnmappedMemberHandling=System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow);
+builder.Services.AddProblemDetails();
 Action refresh=()=>{};
 builder.Services.AddHostedService(_=>new PlannerWorker(()=>refresh()));
 var app = builder.Build();
@@ -23,7 +28,13 @@ SqliteCommand Sql(string text, params object[] values) {
     for(int i=0;i<values.Length;i++) cmd.Parameters.AddWithValue("$"+i,values[i]);
     return cmd;
 }
-Sql("BEGIN IMMEDIATE").ExecuteNonQuery();
+if((long)Sql("PRAGMA user_version").ExecuteScalar()!>6){
+    Console.WriteLine("This database is newer than this version of Guizzo. Upgrade Guizzo before opening it.");
+    Environment.ExitCode=1;
+    return;
+}
+using(var migration=db.BeginTransaction()){
+try{
 if ((long)Sql("PRAGMA user_version").ExecuteScalar()! == 0)
     Sql("""
         CREATE TABLE goals(id TEXT PRIMARY KEY, data TEXT NOT NULL);
@@ -42,7 +53,16 @@ if((long)Sql("PRAGMA user_version").ExecuteScalar()! == 4)
     Sql("CREATE TABLE settlements(id TEXT PRIMARY KEY,data TEXT NOT NULL); PRAGMA user_version=5").ExecuteNonQuery();
 if((long)Sql("PRAGMA user_version").ExecuteScalar()! == 5)
     Sql("CREATE TABLE edits(id INTEGER PRIMARY KEY,item TEXT REFERENCES items(id),data TEXT NOT NULL); PRAGMA user_version=6").ExecuteNonQuery();
-Sql("COMMIT").ExecuteNonQuery();
+    migration.Commit();
+}catch(SqliteException ex){
+    Console.WriteLine("Migration failed. No changes applied. "+ex.Message);
+    Environment.ExitCode=1;
+    return;
+}
+}
+app.UseExceptionHandler(handler=>handler.Run(ctx=>Results.Problem(statusCode:500,
+    title:"Could not complete the request",detail:"Reference "+ctx.TraceIdentifier).ExecuteAsync(ctx)));
+app.UseStatusCodePages();
 app.Use(async (ctx,next) => {
     var req=ctx.Request;
     if(req.Host.Host!="127.0.0.1" || (req.Method!="GET" &&
@@ -110,8 +130,8 @@ app.MapPost("/api/goals/{version:long}",(long version,Goal g)=>Write(version,()=
     if(g.Direction is not ("Increase" or "Decrease") || g.Target==g.Baseline ||
         (g.Target>g.Baseline)!=(g.Direction=="Increase")) errors.Add("Target and direction");
     if(errors.Count>0) return "Check "+string.Join(", ",errors);
-    if(Sample() && g.Id=="")return "Remove the sample first.";
-    if(g.Id=="") g=g with { Id=Guid.NewGuid().ToString(),Status="Active" };
+    if(Sample() && string.IsNullOrEmpty(g.Id))return "Remove the sample first.";
+    if(string.IsNullOrEmpty(g.Id)) g=g with { Id=Guid.NewGuid().ToString(),Status="Active" };
     else if(g.Status is not ("Active" or "Paused" or "Archived") ||
         !Read<Goal>("goals").Any(x=>x.Id==g.Id && x.Status!="Archived")) return "Invalid goal";
     Sql("INSERT INTO goals VALUES($0,$1) ON CONFLICT(id) DO UPDATE SET data=excluded.data",g.Id,JsonSerializer.Serialize(g)).ExecuteNonQuery();
@@ -159,17 +179,19 @@ app.MapPost("/api/windows/{version:long}",(long version,Window w)=>Write(version
 app.MapPost("/api/items/{version:long}",(long version,Item i)=>Write(version,()=>{
     if(Sample())return "Remove the sample first.";
     if(string.IsNullOrWhiteSpace(i.Title))return "Enter a work title.";
+    i=i with {Dependency=i.Dependency??"",Goal=i.Goal??"",Window=i.Window??""};
+    if(i.Estimate<0 || i.Title.Length>200)return "Check title length and estimate";
     var all=Read<Item>("items");
     if(Read<Dispatch>("jobs").Any(j=>j.Id==i.Id))return "Job already started";
     var old=all.Find(x=>x.Id==i.Id);
-    var next=i.Dependency;
+    var next=i.Dependency??"";
     var chain=new List<string>{i.Title};
     while(next!=""){
         if(next==i.Id)return "Cycle: "+string.Join(" → ",chain.Append(i.Title));
         var dep=all.Find(x=>x.Id==next);
         if(dep==null)return "Unknown dependency";
         chain.Add(dep.Title);
-        next=dep.Dependency;
+        next=dep.Dependency??"";
     }
     if(i.Ready && (i.Contribution is <1 or >3 || i.Value is <1 or >5 || i.Effort is not (1 or 2 or 3 or 5 or 8)
         || string.IsNullOrWhiteSpace(i.Acceptance)))return "Ready needs contribution, value, effort and acceptance checks.";

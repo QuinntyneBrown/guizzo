@@ -19,7 +19,7 @@
 | J17 Run a rolling queue | Let preapproved work send itself within explicit limits. | 0% | 5 |
 | J18 Draft with the on-device model | Review local proposals as diffs, then apply, reject or undo. | 0% | 5 |
 | J19 Start a saved workflow | Approve and start a Tutti workflow, accepting unknown usage. | 0% | 3 |
-| J20 Start Guizzo | Follow the quick start, empty or with removable sample data. | 0% | 3 |
+| J20 Start Guizzo | Start locally, preserve data and optionally load removable examples. | 0% | 3 |
 | J21 Connect Tutti | Configure the address and token, then test the secure connection. | 0% | 3 |
 | J22 Sign in from another device | Enable passphrase-protected HTTPS access for phones and tablets. | 0% | 4 |
 | J23 Set limits and preferences | Choose safety limits, freshness period, time zone and theme. | 0% | 2 |
