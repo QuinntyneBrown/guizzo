@@ -1,3 +1,4 @@
+import {createServer} from 'node:http'
 import {spawn} from 'node:child_process'
 import {once} from 'node:events'
 import {test as base} from '@playwright/test'
@@ -6,7 +7,7 @@ export class Guizzo {
   constructor(page,db){ this.page=page; this.db=db }
   async start(){
     this.proc=spawn('dotnet',['api/bin/Debug/net10.0/Guizzo.dll'],{
-      env:{...process.env,GUIZZO_DB:this.db},stdio:['ignore','pipe','inherit']})
+      env:{...process.env,GUIZZO_DB:this.db,GUIZZO_FIXTURE:String(this.server.address().port),GUIZZO_TIME:this.time},stdio:['ignore','pipe','inherit']})
     let logs=''
     for await (const chunk of this.proc.stdout.iterator({destroyOnReturn:false})){
       logs+=chunk
@@ -18,6 +19,14 @@ export class Guizzo {
   async stop(){
     if(this.proc.exitCode===null){const exit=once(this.proc,'exit');this.proc.kill();await exit}
   }
+  async read(){return (await this.page.request.get(this.page.url()+'api')).json()}
+  async write(path,data){
+    const url=this.page.url()
+    const state=await this.read()
+    const r=await this.page.request.post(url+'api/'+path+'/'+state.revision,{headers:{Origin:new URL(url).origin},data})
+    if(!r.ok())throw Error(await r.text())
+    return r.json()
+  }
   input(name){return this.page.getByLabel(name,{exact:true})}
   click(name){return this.page.getByRole('button',{name,exact:true}).click()}
   async goal(){
@@ -28,5 +37,17 @@ export class Guizzo {
 }
 export const test=base.extend({app:async({page},use,info)=>{
   const app=new Guizzo(page,info.outputPath('test.db'))
-  try{await app.start();await use(app)}finally{await app.stop()}
+  app.jobs=new Map()
+  app.server=createServer(async(req,res)=>{
+    const key=req.headers['idempotency-key']
+    let body=''
+    for await(const part of req)body+=part
+    if(req.url!='/api/jobs'||req.method!=='POST'||!key){res.writeHead(400).end();return}
+    if(app.jobs.has(key)&&app.jobs.get(key)!==body){res.writeHead(422).end();return}
+    app.jobs.set(key,body)
+    if(app.outage){res.writeHead(503).end();return}
+    res.writeHead(202,{'Content-Type':'application/json'}).end(JSON.stringify({id:key}))
+  }).listen(0,'127.0.0.1')
+  await once(app.server,'listening')
+  try{await app.start();await use(app)}finally{app.server.close();await app.stop()}
 }})

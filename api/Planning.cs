@@ -3,8 +3,10 @@ record Item(string Id,string Title,string Goal,string Window,int Contribution,in
     int Estimate,string Dependency,string Acceptance,bool Approved,bool Ready,bool Pin=false,string? Deadline=null);
 record Decision(Item Item,string Reason);
 static class Planning {
-    public static List<Decision> Build(List<Goal> goals,List<Item> items,List<Window> windows,DateTimeOffset now) {
+    public static List<Decision> Build(List<Goal> goals,List<Item> items,List<Window> windows,DateTimeOffset now,List<Dispatch> jobs) {
         var room=windows.ToDictionary(w=>w.Id,w=>w.Remaining-w.Reserve);
+        foreach(var job in jobs.Where(j=>j.Status is "Running" or "Pending"))
+            foreach(var id in job.Windows)room[id]-=items.Single(i=>i.Id==job.Id).Estimate;
         var result=new List<Decision>();
         Goal? Target(Item i)=>goals.Find(g=>g.Id==i.Goal && g.Status=="Active");
         Window[] Applicable(Item i){
@@ -18,8 +20,9 @@ static class Planning {
             .ThenBy(i=>i.Id,StringComparer.Ordinal)){
             var limits=Applicable(item);
             string reason;
-            if(Target(item)==null || item.Contribution<=0) reason="1. No active goal or contribution";
-            else if(item.Dependency!="") reason="2. Waiting for "+items.Find(i=>i.Id==item.Dependency)?.Title;
+            if(jobs.Find(j=>j.Id==item.Id) is Dispatch job) reason=job.Status;
+            else if(Target(item)==null || item.Contribution<=0) reason="1. No active goal or contribution";
+            else if(item.Dependency!="" && !jobs.Any(j=>j.Id==item.Dependency && j.Status=="Closed")) reason="2. Waiting for "+items.Find(i=>i.Id==item.Dependency)?.Title;
             else if(!item.Ready || !item.Approved) reason="3. Needs readiness and approval";
             else if(limits.Length==0) reason="5. Choose an account";
             else if(limits.Any(w=>!w.SignedIn)) reason="6. Sign-in unconfirmed";

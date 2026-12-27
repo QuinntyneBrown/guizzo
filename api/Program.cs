@@ -14,7 +14,9 @@ using var db = new SqliteConnection(new SqliteConnectionStringBuilder {
     DataSource = path ?? "guizzo.db", ForeignKeys = true
 }.ToString());
 db.Open();
-var clock = TimeProvider.System;
+var port=0;
+var fixture=path!=null && int.TryParse(Environment.GetEnvironmentVariable("GUIZZO_FIXTURE"),out port) && port is >0 and <65536;
+TimeProvider clock=fixture && DateTimeOffset.TryParse(Environment.GetEnvironmentVariable("GUIZZO_TIME"),out var instant)?new FixtureClock(instant):TimeProvider.System;
 SqliteCommand Sql(string text, params object[] values) {
     var cmd = db.CreateCommand();
     cmd.CommandText = text;
@@ -32,6 +34,8 @@ if ((long)Sql("PRAGMA user_version").ExecuteScalar()! == 0)
         """).ExecuteNonQuery();
 if((long)Sql("PRAGMA user_version").ExecuteScalar()! == 1)
     Sql("CREATE TABLE items(id TEXT PRIMARY KEY,data TEXT NOT NULL); CREATE TABLE windows(id TEXT PRIMARY KEY,data TEXT NOT NULL); PRAGMA user_version=2").ExecuteNonQuery();
+if((long)Sql("PRAGMA user_version").ExecuteScalar()! == 2)
+    Sql("CREATE TABLE jobs(id TEXT PRIMARY KEY,data TEXT NOT NULL); PRAGMA user_version=3").ExecuteNonQuery();
 Sql("COMMIT").ExecuteNonQuery();
 app.Use(async (ctx,next) => {
     var req=ctx.Request;
@@ -57,13 +61,13 @@ DateTimeOffset due=DateTimeOffset.MinValue;
 void Replan(){
     var now=clock.GetUtcNow();
     var windows=Read<Window>("windows");
-    plan=Planning.Build(Read<Goal>("goals"),Read<Item>("items"),windows,now);
+    plan=Planning.Build(Read<Goal>("goals"),Read<Item>("items"),windows,now,Read<Dispatch>("jobs"));
     due=windows.Where(w=>w.Reset>now).Select(w=>w.Reset).DefaultIfEmpty(DateTimeOffset.MaxValue).Min();
 }
 refresh=()=>{lock(db) if(clock.GetUtcNow()>=due) Replan();};
 object Snapshot(){
     refresh();
-    return new {revision=Revision(),goals=Read<Goal>("goals"),checks=Read<Check>("checks"),windows=Read<Window>("windows"),plan,sample=Sample()};
+    return new {revision=Revision(),goals=Read<Goal>("goals"),checks=Read<Check>("checks"),windows=Read<Window>("windows"),plan,fixture,jobs=Read<Dispatch>("jobs"),sample=Sample()};
 }
 app.MapGet("/api",()=>{lock(db) return Snapshot();});
 IResult Write(long version,Func<string?> change) {
@@ -132,6 +136,7 @@ app.MapPost("/api/items/{version:long}",(long version,Item i)=>Write(version,()=
     if(Sample())return "Remove the sample first.";
     if(string.IsNullOrWhiteSpace(i.Title))return "Enter a work title.";
     var all=Read<Item>("items");
+    if(Read<Dispatch>("jobs").Any(j=>j.Id==i.Id))return "Job already started";
     var old=all.Find(x=>x.Id==i.Id);
     var next=i.Dependency;
     var chain=new List<string>{i.Title};
@@ -150,6 +155,61 @@ app.MapPost("/api/items/{version:long}",(long version,Item i)=>Write(version,()=
     return null;
 }));
 
-app.Run();
+if(fixture){
+    using var client=new HttpClient(new HttpClientHandler {AllowAutoRedirect=false,UseProxy=false}){
+        BaseAddress=new Uri($"http://127.0.0.1:{port}"),Timeout=TimeSpan.FromSeconds(3)
+    };
+    app.MapPost("/api/dispatch/{version:long}",async (long version,Command input)=>{
+        Dispatch? attempt=null;
+        var response=Write(version,()=>{
+            if(Sample())return "Sample dispatch disabled";
+            attempt=Read<Dispatch>("jobs").Find(j=>j.Id==input.Id);
+            if(attempt!=null)return null;
+            Replan();
+            var item=plan.Find(d=>d.Item.Id==input.Id && d.Reason=="Scheduled")?.Item;
+            if(item==null)return "Review eligibility";
+            var windows=Read<Window>("windows");
+            var target=windows.Single(w=>w.Id==item.Window);
+            var ids=windows.Where(w=>w.Provider==target.Provider && w.Account==target.Account).Select(w=>w.Id).ToArray();
+            var body=JsonSerializer.Serialize(new {kind="test",title=item.Title,prompt=item.Acceptance,requiredCapabilities=new[]{"agent:"+target.Provider}});
+            attempt=new(input.Id,Guid.NewGuid().ToString(),body,"Pending",ids,clock.GetUtcNow());
+            Store("jobs",input.Id,attempt);
+            return null;
+        });
+        if(attempt is not {Status:"Pending"} || clock.GetUtcNow()-attempt.Started>=TimeSpan.FromHours(23))return response;
+        using var req=new HttpRequestMessage(HttpMethod.Post,"api/jobs");
+        req.Headers.Add("Idempotency-Key",attempt.Key);
+        req.Content=new StringContent(attempt.Body,System.Text.Encoding.UTF8,"application/json");
+        try{
+            using var reply=await client.SendAsync(req);
+            if(!reply.IsSuccessStatusCode)return response;
+            var job=await reply.Content.ReadFromJsonAsync<Receipt>();
+            if(job==null || string.IsNullOrWhiteSpace(job.Id))return response;
+            lock(db) return Write(Revision(),()=>{
+                if(Read<Dispatch>("jobs").Single(j=>j.Id==input.Id).Status=="Pending")
+                    Store("jobs",input.Id,attempt with{Status="Running",JobId=job.Id});
+                return null;
+            });
+        }catch(Exception e) when(e is HttpRequestException or TaskCanceledException or JsonException){return response;}
+    });
+    app.MapPost("/api/result/{version:long}",(long version,Command input)=>Write(version,()=>{
+        var job=Read<Dispatch>("jobs").Find(j=>j.Id==input.Id);
+        if(job==null || job.Status=="Pending")return "No running fixture job";
+        if(job.Status!="Running")return null;
+        var item=Read<Item>("items").Single(i=>i.Id==job.Id);
+        foreach(var w in Read<Window>("windows").Where(w=>job.Windows.Contains(w.Id)))
+            Store("windows",w.Id,w with {Remaining=w.Remaining-item.Estimate});
+        Store("jobs",job.Id,job with {Status="Awaiting review"});
+        return null;
+    }));
+    app.MapPost("/api/accept/{version:long}",(long version,Command input)=>Write(version,()=>{
+        var job=Read<Dispatch>("jobs").Find(j=>j.Id==input.Id);
+        if(job?.Status!="Awaiting review")return "No evidence";
+        Store("jobs",job.Id,job with {Status="Closed",Accepted=clock.GetUtcNow()});
+        return null;
+    }));
+    app.Run();
+}else app.Run();
+
 record Goal(string Id,string Title,int Priority,string Date,string Metric,string Unit,string Direction,decimal Baseline,decimal Target,string Status);
 record Check(string Goal,decimal Value,string? Note,DateTimeOffset Time=default);

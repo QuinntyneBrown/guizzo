@@ -6,7 +6,7 @@ type Check={goal:string,value:number,note:string,time:string}
 const newItem=()=>({id:'',title:'',goal:'',window:'',contribution:0,value:1,effort:1,estimate:0,dependency:'',acceptance:'',approved:false,ready:false,deadline:'',pin:false})
 type Item=ReturnType<typeof newItem>
 const newWindow=()=>({id:'',provider:'codex',account:'',label:'short',remaining:null as number|null,reserve:0,reset:'',signedIn:false})
-type State={sample:boolean,windows:ReturnType<typeof newWindow>[],plan:{item:Item,reason:string}[],goals:Goal[],checks:Check[],revision:number}
+type State={fixture:boolean,sample:boolean,windows:ReturnType<typeof newWindow>[],plan:{item:Item,reason:string}[],goals:Goal[],checks:Check[],revision:number}
 @Component({selector:'app-root',imports:[FormsModule],templateUrl:'./app.html',styleUrl:'./app.scss'})
 export class App {
   state=signal<State|null>(null)

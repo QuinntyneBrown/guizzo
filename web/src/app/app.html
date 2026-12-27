@@ -16,6 +16,15 @@
           <p><strong>{{i.title}} · {{d.reason}}</strong><br>
           {{describe(i,data)}} · {{i.estimate}} requests · {{i.approved?'Approved':'Not approved'}}</p>
           @if(!data.sample){
+            @if(data.fixture){
+              @if(d.reason==='Scheduled'||d.reason==='Pending'){
+                <p>Local fixture · test · {{i.title}} · {{i.acceptance}}</p>
+                <button (click)="request('dispatch',{id:i.id})">Confirm fixture dispatch</button>
+              }@else if(d.reason==='Running'){<p>Running · {{i.estimate}} held</p>}
+              @else if(d.reason==='Awaiting review'){
+                <p>Fixture passed · {{i.acceptance}}</p><button (click)="request('accept',{id:i.id})">Accept evidence</button>
+              }
+            }
             <button (click)="editItem(i)">Edit work</button>
             @if(i.ready){<button (click)="approve(i)">{{i.approved?'Revoke':'Approve'}}</button>}
           }

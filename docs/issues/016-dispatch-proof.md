@@ -33,3 +33,4 @@ See [the definition of done](../definition-of-done.md). Mark steps that don't ap
 ## Notes
 
 3–5 N/A — local test infrastructure. Remote delivery excluded by local-only instruction.
+The missing confirmation control failed first. The local HTTP fixture observed a single job after replay and restart. Duplicate results settled once. Results and usage are synthetic. No live transport, credentials or provider dispatch were tested.
