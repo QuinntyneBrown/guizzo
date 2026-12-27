@@ -77,8 +77,14 @@
         <p>
           {{ w.provider }} · {{ w.account }} · {{ w.label }} ·
           {{ w.remaining ?? 'unknown' }} requests left · {{ w.reserve }} reserved · resets
-          {{ w.reset }} · {{ w.signedIn ? 'Confirmed' : 'Sign-in unknown' }}
+          {{ w.reset }} ({{w.zone}}, local {{local(w.reset)}}) · {{ w.signedIn ? 'Confirmed' : 'Sign-in unknown' }}
         </p>
+        @let c=data.capacity[$index];
+        <p>{{c.status}} · {{w.source}} · {{c.ageHours??'unknown'}} hours old · {{c.held}} held · {{c.used??'unknown'}} used</p>
+        <p>Available {{c.available??'unknown'}} requests · Forecast unused {{c.unused??'unknown'}}</p>
+        <details><summary>Reading history</summary>
+          @for(o of data.history;track $index){@if(o.id===w.id){<p>{{o.observed}} · {{o.remaining??'unknown'}} remaining · {{o.source}}</p>}}
+        </details>
       }
       @if (!data.sample) {
         <div class="workspace__fields">
@@ -97,6 +103,9 @@
               [(ngModel)]="win.remaining"
               placeholder="Unknown"
           /></label>
+          <label>Included allowance<input type="number" [(ngModel)]="win.allowance"></label>
+          <label>Renew every (hours, 0 for none)<input type="number" [(ngModel)]="win.renewHours"></label>
+          <label>Fresh for (hours)<input type="number" [(ngModel)]="win.freshHours"></label>
           <label>Reserve<input type="number" [(ngModel)]="win.reserve" /></label>
           <label>Reset (local)<input type="datetime-local" [(ngModel)]="win.reset" /></label>
           <label>Signed in<input type="checkbox" [(ngModel)]="win.signedIn" /></label>

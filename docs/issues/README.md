@@ -55,3 +55,5 @@ and choose the `docs/` folder.
 | [018 — Review local outcomes and commitments](018-weekly-review.md) | Slice | Open |
 | [019 — Verify the local workspace](019-workspace-proof.md) | Slice | Open |
 | [020 — Override a recommendation](020-overrides.md) | Slice | Open |
+| [021 — Track allowance history and freshness](021-window-history.md) | Slice | Open |
+| [022 — Explain rankings and blocked work](022-action-reasons.md) | Slice | Open |

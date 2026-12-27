@@ -42,6 +42,9 @@ const newWindow = () => ({
   label: 'short',
   remaining: null as number | null,
   reserve: 0,
+  allowance:null as number|null,
+  freshHours:24,renewHours:0,zone:Intl.DateTimeFormat().resolvedOptions().timeZone,
+  source:'manual',observed:null as string|null,
   reset: '',
   signedIn: false,
 });
@@ -49,6 +52,8 @@ type State = {
   jobs: { id: string; accepted: string | null }[];
   fixture: boolean;
   sample: boolean;
+  history:ReturnType<typeof newWindow>[],
+  capacity:{available:number|null,unused:number|null,status:string,ageHours:number|null,held:number,used:number|null}[],
   windows: ReturnType<typeof newWindow>[];
   plan: { item: Item; reason: string }[];
   goals: Goal[];
@@ -114,6 +119,7 @@ export class App {
       (w ? w.provider + ' ' + w.account : 'No account')
     );
   }
+  local(instant:string){return new Date(instant).toLocaleString()}
   async saveWindow() {
     if (!this.win.reset) return this.error.set('Enter a reset time.');
     await this.request('windows', { ...this.win, reset: new Date(this.win.reset).toISOString() });

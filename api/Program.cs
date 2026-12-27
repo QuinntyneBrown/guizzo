@@ -36,6 +36,10 @@ if((long)Sql("PRAGMA user_version").ExecuteScalar()! == 1)
     Sql("CREATE TABLE items(id TEXT PRIMARY KEY,data TEXT NOT NULL); CREATE TABLE windows(id TEXT PRIMARY KEY,data TEXT NOT NULL); PRAGMA user_version=2").ExecuteNonQuery();
 if((long)Sql("PRAGMA user_version").ExecuteScalar()! == 2)
     Sql("CREATE TABLE jobs(id TEXT PRIMARY KEY,data TEXT NOT NULL); PRAGMA user_version=3").ExecuteNonQuery();
+if((long)Sql("PRAGMA user_version").ExecuteScalar()! == 3)
+    Sql("CREATE TABLE observations(id INTEGER PRIMARY KEY,data TEXT NOT NULL); INSERT INTO observations(data) SELECT data FROM windows; PRAGMA user_version=4").ExecuteNonQuery();
+if((long)Sql("PRAGMA user_version").ExecuteScalar()! == 4)
+    Sql("CREATE TABLE settlements(id TEXT PRIMARY KEY,data TEXT NOT NULL); PRAGMA user_version=5").ExecuteNonQuery();
 Sql("COMMIT").ExecuteNonQuery();
 app.Use(async (ctx,next) => {
     var req=ctx.Request;
@@ -58,17 +62,30 @@ List<T> Read<T>(string table) {
 long Revision() => (long)Sql("SELECT revision FROM workspace").ExecuteScalar()!;
 List<Decision> plan=[];
 DateTimeOffset due=DateTimeOffset.MinValue;
+List<Window> Current(DateTimeOffset now){
+    var costs=Read<Settlement>("settlements");
+    return Read<Window>("windows").Select(raw=>{
+        var w=raw.At(now);
+        var spent=costs.Where(c=>c.Window==w.Id && c.Period==w.Reset && c.Reading==raw.Reading).Sum(c=>c.Amount);
+        return spent==0?w:w with {Remaining=w.Remaining-spent,Source="estimate"};
+    }).ToList();
+}
 void Replan(){
     var now=clock.GetUtcNow();
-    var windows=Read<Window>("windows");
+    var windows=Current(now);
     plan=Planning.Build(Read<Goal>("goals"),Read<Item>("items"),windows,now,Read<Dispatch>("jobs"));
     due=windows.Where(w=>w.Reset>now).Select(w=>w.Reset)
+        .Concat(windows.Where(w=>w.Status(now)=="Current").Select(w=>w.Observed!.Value.AddHours(w.FreshHours)))
         .Concat(plan.Where(d=>d.Item.Until>now).Select(d=>d.Item.Until!.Value)).DefaultIfEmpty(DateTimeOffset.MaxValue).Min();
 }
 refresh=()=>{lock(db) if(clock.GetUtcNow()>=due) Replan();};
 object Snapshot(){
     refresh();
-    return new {revision=Revision(),goals=Read<Goal>("goals"),checks=Read<Check>("checks"),windows=Read<Window>("windows"),plan,fixture,jobs=Read<Dispatch>("jobs"),sample=Sample()};
+    var now=clock.GetUtcNow();
+    var windows=Current(now);
+    var jobs=Read<Dispatch>("jobs");
+    return new {revision=Revision(),goals=Read<Goal>("goals"),checks=Read<Check>("checks"),windows,plan,fixture,jobs,sample=Sample(),
+        settlements=Read<Settlement>("settlements"),history=Read<Window>("observations"),capacity=windows.Select(w=>w.Summary(now,windows,plan,jobs)).ToArray()};
 }
 app.MapGet("/api",()=>{lock(db) return Snapshot();});
 IResult Write(long version,Func<string?> change) {
@@ -113,7 +130,7 @@ app.MapPost("/api/sample/{version:long}",(long version)=>Write(version,()=>{
         foreach(var label in new[]{"short","weekly"}){
             var id=provider+label;
             Store("windows",id,new Window(id,provider,"Demo",label,provider=="agy"?null:label=="short"?12:40,2,
-                clock.GetUtcNow().AddHours(label=="short"?5:168),true));
+                clock.GetUtcNow().AddHours(label=="short"?5:168),true,Observed:clock.GetUtcNow()));
         }
     foreach(var (name,size) in new[]{("Regression",10),("Unrelated",1),("Too large",11)})
         Store("items",name,new Item(name,name,size==1?"":"sample","codexshort",3,size==1?5:4,3,size,"","Checkout tests pass",true,true));
@@ -121,15 +138,19 @@ app.MapPost("/api/sample/{version:long}",(long version)=>Write(version,()=>{
 }));
 app.MapPost("/api/remove/{version:long}",(long version)=>Write(version,()=>{
     if(!Sample())return "No sample";
-    Sql("DELETE FROM checks WHERE goal='sample'; DELETE FROM goals WHERE id='sample'; DELETE FROM windows; DELETE FROM items").ExecuteNonQuery();
+    Sql("DELETE FROM checks WHERE goal='sample'; DELETE FROM goals WHERE id='sample'; DELETE FROM observations; DELETE FROM windows; DELETE FROM items").ExecuteNonQuery();
     return null;
 }));
 app.MapPost("/api/windows/{version:long}",(long version,Window w)=>Write(version,()=>{
     if(Sample())return "Remove the sample first.";
     if(w.Provider is not ("claude" or "codex" or "agy" or "copilot") || string.IsNullOrWhiteSpace(w.Account) ||
         string.IsNullOrWhiteSpace(w.Label) || w.Remaining<0 || w.Reserve<0 || w.Reset<=clock.GetUtcNow())return "Check account, window, quantities and future reset.";
+    if(w.FreshHours is <1 or >8760 || w.RenewHours is <0 or >8760 || w.Allowance<0 || w.Reserve>w.Allowance ||
+       w.Remaining>w.Allowance || (w.RenewHours>0 && w.Allowance==null))return "Check allowance, reserve, renewal and freshness.";
+    if(string.IsNullOrEmpty(w.Zone)||!TimeZoneInfo.TryFindSystemTimeZoneById(w.Zone,out _))return "Unknown time zone";
     var old=Read<Window>("windows").Find(x=>x.Account==w.Account && x.Provider==w.Provider && x.Label==w.Label);
-    w=w with{Id=old?.Id??Guid.NewGuid().ToString()};
+    w=w with{Id=old?.Id??Guid.NewGuid().ToString(),Observed=clock.GetUtcNow(),Source="manual",Reading=Guid.NewGuid().ToString(),Reset=w.Reset.ToUniversalTime()};
+    Sql("INSERT INTO observations(data) VALUES($0)",JsonSerializer.Serialize(w)).ExecuteNonQuery();
     Store("windows",w.Id,w);
     return null;
 }));
@@ -188,11 +209,11 @@ if(fixture){
             Replan();
             var item=plan.Find(d=>d.Item.Id==input.Id && d.Reason=="Scheduled")?.Item;
             if(item==null)return "Review eligibility";
-            var windows=Read<Window>("windows");
+            var windows=Current(clock.GetUtcNow());
             var target=windows.Single(w=>w.Id==item.Window);
             var ids=windows.Where(w=>w.Provider==target.Provider && w.Account==target.Account).Select(w=>w.Id).ToArray();
             var body=JsonSerializer.Serialize(new {kind="test",title=item.Title,prompt=item.Acceptance,requiredCapabilities=new[]{"agent:"+target.Provider}});
-            attempt=new(input.Id,Guid.NewGuid().ToString(),body,"Pending",ids,clock.GetUtcNow());
+            attempt=new(input.Id,Guid.NewGuid().ToString(),body,"Pending",ids,clock.GetUtcNow(),Periods:windows.Where(w=>ids.Contains(w.Id)).ToArray());
             Store("jobs",input.Id,attempt);
             return null;
         });
@@ -217,8 +238,9 @@ if(fixture){
         if(job==null || job.Status=="Pending")return "No running fixture job";
         if(job.Status!="Running")return null;
         var item=Read<Item>("items").Single(i=>i.Id==job.Id);
-        foreach(var w in Read<Window>("windows").Where(w=>job.Windows.Contains(w.Id)))
-            Store("windows",w.Id,w with {Remaining=w.Remaining-item.Estimate});
+        if(job.Periods==null)return "Original periods unavailable";
+        foreach(var w in job.Periods)
+            Store("settlements",job.Key+":"+w.Id,new Settlement(job.Key,w.Id,w.Reset,w.Reading,item.Estimate));
         Store("jobs",job.Id,job with {Status="Awaiting review"});
         return null;
     }));

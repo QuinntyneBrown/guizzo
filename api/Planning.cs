@@ -1,4 +1,3 @@
-record Window(string Id,string Provider,string Account,string Label,int? Remaining,int Reserve,DateTimeOffset Reset,bool SignedIn);
 record Item(string Id,string Title,string Goal,string Window,int Contribution,int Value,int Effort,
     int Estimate,string Dependency,string Acceptance,bool Approved,bool Ready,bool Pin=false,string? Deadline=null,bool Now=false,
     bool Declined=false,DateTimeOffset? Until=null);
@@ -6,7 +5,7 @@ record OverrideRequest(string Id,string Mode,DateTimeOffset? Until);
 record Decision(Item Item,string Reason);
 static class Planning {
     public static List<Decision> Build(List<Goal> goals,List<Item> items,List<Window> windows,DateTimeOffset now,List<Dispatch> jobs) {
-        var room=windows.ToDictionary(w=>w.Id,w=>w.Remaining-w.Reserve);
+        var room=windows.ToDictionary(w=>w.Id,w=>w.Status(now) is "Stale" or "Unknown"?null:w.Remaining-w.Reserve);
         foreach(var job in jobs.Where(j=>j.Status is "Running" or "Pending"))
             foreach(var id in job.Windows)room[id]-=items.Single(i=>i.Id==job.Id).Estimate;
         var result=new List<Decision>();

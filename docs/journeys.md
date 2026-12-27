@@ -2,8 +2,8 @@
 | --- | --- | --- | --- |
 | J01 Set a goal | Save priority, target date, metric, baseline and target. | 100% | 7 |
 | J02 Prepare goal work | Turn a goal into linked, ready, owner-checkable work. | 0% | 6 |
-| J03 Record subscription capacity | Enter allowances and resets; see unknown or stale figures. | 0% | 6 |
-| J04 Get the next action | See the best eligible work and why it ranks first. | 0% | 8 |
+| J03 Record subscription capacity | Track allowances, history, resets and stale readings. | 0% | 6 |
+| J04 Get the next action | Compare eligible work and see why the top action wins. | 0% | 8 |
 | J05 Approve and dispatch | Preview exactly what leaves, approve it and send once. | 0% | 6 |
 | J06 Follow a job | Watch progress, waiting reasons, results and usage until settled. | 0% | 6 |
 | J07 Confirm the outcome | Accept evidence, close work and check in the goal metric. | 0% | 4 |
