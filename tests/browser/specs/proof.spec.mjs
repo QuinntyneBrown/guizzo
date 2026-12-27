@@ -376,3 +376,25 @@ test("L2-071#2 overlapping limits hold for all four profiles", async ({
     (await app.read()).plan.filter((d) => d.reason === "Scheduled"),
   ).toHaveLength(1);
 });
+// Traces to: L2-037
+test('L2-037#1 L2-037#3 accepted job ID and queued state follow the submit contract',async({app})=>{
+  app.contract=true
+  await setup(app)
+  const id=(await app.read()).plan[0].item.id
+  const response=await app.write('dispatch',{id})
+  const [key,body]=[...app.jobs.entries()][0]
+  expect(response.jobs[0].jobId,'Submit must retain jobId').toBe(key)
+  expect(response.jobs[0].status).toBe('Queued')
+  expect(response.capacity[0].held).toBe(10)
+  expect(app.receivedAuth).toBe('Bearer '+app.token)
+  expect(key).toMatch(/^[A-Za-z0-9._:-]{1,128}$/)
+  expect(JSON.parse(body)).toMatchObject({title:expect.stringContaining(id),prompt:expect.stringContaining(id),requiredCapabilities:['agent:codex'],localOnly:true,maxAttempts:1,timeLimitSeconds:1800})
+})
+// Traces to: L2-036
+test('L2-036#1 client identity check uses the configured local connection without submitting',async({app,page})=>{
+  await expect(page.getByRole('button',{name:'Test local connection'})).toBeVisible()
+  await app.click('Test local connection')
+  await expect(page.getByText('Connected · Local fixture')).toBeVisible()
+  expect(app.jobs.size).toBe(0)
+  expect(JSON.stringify(await app.read())).not.toContain(app.token)
+})

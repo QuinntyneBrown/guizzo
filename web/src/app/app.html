@@ -85,8 +85,8 @@
             @if (data.fixture) {
               @if (d.reason === 'Pending') {
                 <button (click)="request('dispatch', { id: i.id })">Retry fixture request</button>
-              } @else if (d.reason === 'Running') {
-                <p>Running · {{ i.estimate }} held</p>
+              } @else if (['Running','Queued','Blocked'].includes(d.reason)) {
+                <p>{{d.reason}} · {{ i.estimate }} held</p>
               } @else if (d.reason === 'Awaiting review') {
                 <p>Fixture passed · {{ i.acceptance }}</p>
                 <button (click)="request('accept', { id: i.id })">Accept evidence</button>
@@ -516,6 +516,13 @@
       <button [disabled]="!assist.text" (click)="item.title = assist.text; item.approved = false">
         Copy to work draft
       </button>
+    </section>
+    <section class="workspace__card">
+      <h2>Local Tutti</h2>
+      @if(data.configured){
+        <button (click)="identify()">Test local connection</button>
+        <p role="status">{{identity()}}</p>
+      }@else{<p>Dispatch not configured. Manual planning is available.</p>}
     </section>
   } @else if (!error()) {
     <p role="status">Loading goals…</p>

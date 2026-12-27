@@ -4,7 +4,7 @@
 | J02 Prepare goal work | Turn a goal into linked, ready, owner-checkable work. | 33% | 6 |
 | J03 Record subscription capacity | Track allowances, history, resets and stale readings. | 0% | 6 |
 | J04 Get the next action | Compare eligible work and see why the top action wins. | 25% | 8 |
-| J05 Approve and dispatch | Review the exact job request, approve it and send once. | 0% | 6 |
+| J05 Approve and dispatch | Preview, approve and submit once, then retain the job ID. | 0% | 6 |
 | J06 Follow a job | Watch progress, waiting reasons, results and usage until settled. | 0% | 6 |
 | J07 Confirm the outcome | Accept evidence, close work and check in the goal metric. | 50% | 4 |
 | J08 Recover a dispatch | Resolve outages, restarts and lost answers without repeating work. | 0% | 5 |

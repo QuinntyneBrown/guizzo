@@ -25,6 +25,7 @@ using var db = new SqliteConnection(new SqliteConnectionStringBuilder
 db.Open();
 var port = 0;
 var fixture = path != null && int.TryParse(Environment.GetEnvironmentVariable("GUIZZO_FIXTURE"), out port) && port is > 0 and < 65536;
+using var client = Tutti.Open(fixture, port, path != null);
 TimeProvider clock = fixture && DateTimeOffset.TryParse(Environment.GetEnvironmentVariable("GUIZZO_TIME"), out var instant) ? new FixtureClock(instant) : TimeProvider.System;
 SqliteCommand Sql(string text, params object[] values)
 {
@@ -132,6 +133,7 @@ object Snapshot()
         windows,
         plan,
         previews = plan.Where(d => d.Reason == "Scheduled" && !Sample()).Select(d => Preview.Create(d.Item, windows, fixture ? port : 0)).ToList(),
+        configured = client != null,
         fixture,
         jobs,
         sample = Sample(),
@@ -304,13 +306,9 @@ app.MapPost("/api/commit/{version:long}", (long version, Command input) => Write
     Store("items", item.Id, item with { Now = true, Horizon = "Now" });
     return null;
 }));
-if (fixture)
+app.MapPost("/api/identity", () => Tutti.Identify(client));
+if (fixture && client != null)
 {
-    using var client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseProxy = false })
-    {
-        BaseAddress = new Uri($"http://127.0.0.1:{port}"),
-        Timeout = TimeSpan.FromSeconds(3)
-    };
     app.MapPost("/api/dispatch/{version:long}", async (long version, Command input) =>
     {
         Dispatch? attempt = null;
@@ -339,11 +337,11 @@ if (fixture)
             using var reply = await client.SendAsync(req);
             if (!reply.IsSuccessStatusCode) return response;
             var job = await reply.Content.ReadFromJsonAsync<Receipt>();
-            if (job == null || string.IsNullOrWhiteSpace(job.Id)) return response;
+            if (job == null || string.IsNullOrWhiteSpace(job.JobId) || job.Status is not ("Queued" or "Running" or "Blocked")) return response;
             lock (db) return Write(Revision(), () =>
             {
                 if (Read<Dispatch>("jobs").Single(j => j.Id == input.Id).Status == "Pending")
-                    Store("jobs", input.Id, attempt with { Status = "Running", JobId = job.Id });
+                    Store("jobs", input.Id, attempt with { Status = job.Status, JobId = job.JobId });
                 return null;
             });
         }
@@ -353,7 +351,7 @@ if (fixture)
     {
         var job = Read<Dispatch>("jobs").Find(j => j.Id == input.Id);
         if (job == null || job.Status == "Pending") return "No running fixture job";
-        if (job.Status != "Running") return null;
+        if (job.Status is not ("Running" or "Queued" or "Blocked")) return null;
         var item = Read<Item>("items").Single(i => i.Id == job.Id);
         if (job.Periods == null) return "Original periods unavailable";
         foreach (var w in job.Periods)

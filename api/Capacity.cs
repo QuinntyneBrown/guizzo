@@ -26,7 +26,7 @@ record Window(string Id, string Provider, string Account, string Label, int? Rem
         now >= Observed.Value.AddHours(FreshHours) && (Source != "estimate" || RenewHours == 0) ? "Stale" : Source == "estimate" ? "Estimated" : "Current";
     public object Summary(DateTimeOffset now, List<Window> windows, List<Decision> plan, List<Dispatch> jobs)
     {
-        var held = jobs.Where(j => j.Status is "Pending" or "Running" && j.Windows.Contains(Id))
+        var held = jobs.Where(j => j.Status is "Pending" or "Running" or "Queued" or "Blocked" && j.Windows.Contains(Id))
             .Sum(j => plan.Single(d => d.Item.Id == j.Id).Item.Estimate);
         var account = windows.Where(w => w.Provider == Provider && w.Account == Account).Select(w => w.Id).ToHashSet();
         var scheduled = plan.Where(d => d.Reason == "Scheduled" && account.Contains(d.Item.Window)).Sum(d => d.Item.Estimate);

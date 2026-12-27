@@ -45,8 +45,7 @@ Cross-cutting: L2-053, L2-054, L2-055, L2-057, L2-058, L2-059, L2-060, L2-062, L
 - J01 also carries the first Angular, API, database and test setup.
 - Journeys are estimated as built in table order. J05 and J06 are proven against
   a fake Tutti; J21 adds the owner's connection settings.
-- Completion counts only verified working behaviour. No product behaviour exists
-  yet, so every journey is 0%.
+- Completion counts only verified working behaviour. See the local evidence below.
 
 ## Local implementation evidence
 

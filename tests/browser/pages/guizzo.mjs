@@ -13,6 +13,7 @@ export class Guizzo {
       env: {
         ...process.env,
         GUIZZO_DB: this.db,
+        GUIZZO_TEST_TOKEN:this.token,
         GUIZZO_FIXTURE: String(this.server.address().port),
         GUIZZO_TIME: this.time,
       },
@@ -75,7 +76,12 @@ export const test = base.extend({
   app: async ({ page }, use, info) => {
     const app = new Guizzo(page, info.outputPath("test.db"));
     app.jobs = new Map();
+    app.token=crypto.randomUUID()
     app.server = createServer(async (req, res) => {
+      if(req.url==='/api/client' && req.method==='GET' && req.headers.authorization==='Bearer '+app.token){
+        res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({id:'test',name:'Local fixture'}))
+        return
+      }
       const key = req.headers["idempotency-key"];
       let body = "";
       for await (const part of req) body += part;
@@ -87,6 +93,8 @@ export const test = base.extend({
         res.writeHead(422).end();
         return;
       }
+      app.receivedAuth=req.headers.authorization
+      if(app.receivedAuth!=="Bearer "+app.token){res.writeHead(401).end();return}
       app.jobs.set(key, body);
       if (app.outage) {
         res.writeHead(503).end();
@@ -94,7 +102,7 @@ export const test = base.extend({
       }
       res
         .writeHead(202, { "Content-Type": "application/json" })
-        .end(JSON.stringify({ id: key }));
+        .end(JSON.stringify({jobId:key,status:app.contract?"Queued":"Running",deduplicated:false}));
     }).listen(0, "127.0.0.1");
     await once(app.server, "listening");
     try {

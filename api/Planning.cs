@@ -10,7 +10,7 @@ static class Planning
     public static List<Decision> Build(List<Goal> goals, List<Item> items, List<Window> windows, DateTimeOffset now, List<Dispatch> jobs)
     {
         var room = windows.ToDictionary(w => w.Id, w => w.Status(now) is "Stale" or "Unknown" ? null : w.Remaining - w.Reserve);
-        foreach (var job in jobs.Where(j => j.Status is "Running" or "Pending"))
+        foreach (var job in jobs.Where(j => j.Status is "Running" or "Pending" or "Queued" or "Blocked"))
             foreach (var id in job.Windows) room[id] -= items.Single(i => i.Id == job.Id).Estimate;
         var result = new List<Decision>();
         Goal? Target(Item i) => goals.Find(g => g.Id == i.Goal && g.Status == "Active");
