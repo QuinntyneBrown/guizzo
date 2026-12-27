@@ -4,16 +4,33 @@ import { FormsModule } from '@angular/forms'
 const empty=()=>({id:'',title:'',priority:1,date:'',metric:'',unit:'',direction:'Increase',baseline:0,target:0,status:'Active'})
 type Goal=ReturnType<typeof empty>
 type Check={goal:string,value:number,note:string,time:string}
-const newItem=()=>({id:'',title:'',goal:'',window:'',contribution:0,value:1,effort:1,estimate:0,dependency:'',acceptance:'',approved:false,ready:false,deadline:'',pin:false})
+const newItem=()=>({id:'',title:'',goal:'',window:'',contribution:0,value:1,effort:1,estimate:0,dependency:'',acceptance:'',approved:false,ready:false,now:false,deadline:'',pin:false})
 type Item=ReturnType<typeof newItem>
 const newWindow=()=>({id:'',provider:'codex',account:'',label:'short',remaining:null as number|null,reserve:0,reset:'',signedIn:false})
-type State={fixture:boolean,sample:boolean,windows:ReturnType<typeof newWindow>[],plan:{item:Item,reason:string}[],goals:Goal[],checks:Check[],revision:number}
+type State={jobs:{id:string,accepted:string|null}[],fixture:boolean,sample:boolean,windows:ReturnType<typeof newWindow>[],plan:{item:Item,reason:string}[],goals:Goal[],checks:Check[],revision:number}
 @Component({selector:'app-root',imports:[FormsModule],templateUrl:'./app.html',styleUrl:'./app.scss'})
 export class App {
   assist=new Assistant()
   state=signal<State|null>(null)
   error=signal('')
   draft=empty()
+  review=false
+  week=new Date().toLocaleDateString('sv-SE')
+  inWeek(instant:string){
+    const start=new Date(this.week+'T00:00:00')
+    start.setDate(start.getDate()-(start.getDay()+6)%7)
+    const end=new Date(start)
+    end.setDate(end.getDate()+7)
+    const date=new Date(instant)
+    return date>=start && date<end
+  }
+  title(id:string,s:State){return s.plan.find(d=>d.item.id===id)?.item.title}
+  metric(c:Check,s:State){return s.goals.find(g=>g.id===c.goal)?.metric}
+  accepted(s:State){return s.jobs.filter(j=>j.accepted && this.inWeek(j.accepted))}
+  started(id:string,s:State){return s.jobs.some(j=>j.id===id)}
+  observed(s:State){return s.checks.some(c=>this.inWeek(c.time))}
+  unlinked(s:State){return s.plan.filter(d=>!d.item.goal).length}
+  blocked(s:State){return s.plan.filter(d=>/^\d+\./.test(d.reason)).length}
   profiles=['claude','codex','agy','copilot']
   item=newItem()
   win=newWindow()

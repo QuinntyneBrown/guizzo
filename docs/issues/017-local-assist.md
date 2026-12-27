@@ -33,3 +33,4 @@ See [the definition of done](../definition-of-done.md). Mark steps that don't ap
 ## Notes
 
 Uses the existing design, mock and token catalogue. Remote delivery excluded by local-only instruction.
+Check model was missing on the first run. The fake model now verifies refused authority fields, text application and undo. Real download, device support and inference remain unverified.

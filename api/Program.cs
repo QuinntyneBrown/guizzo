@@ -155,6 +155,12 @@ app.MapPost("/api/items/{version:long}",(long version,Item i)=>Write(version,()=
     return null;
 }));
 
+app.MapPost("/api/commit/{version:long}",(long version,Command input)=>Write(version,()=>{
+    var item=Read<Item>("items").Find(i=>i.Id==input.Id);
+    if(Sample() || item==null || Read<Dispatch>("jobs").Any(j=>j.Id==input.Id))return "Select backlog work";
+    Store("items",item.Id,item with {Now=true});
+    return null;
+}));
 if(fixture){
     using var client=new HttpClient(new HttpClientHandler {AllowAutoRedirect=false,UseProxy=false}){
         BaseAddress=new Uri($"http://127.0.0.1:{port}"),Timeout=TimeSpan.FromSeconds(3)

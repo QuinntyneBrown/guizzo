@@ -31,3 +31,4 @@ See [the definition of done](../definition-of-done.md). Mark steps that don't ap
 ## Notes
 
 Uses the existing design, mock and token catalogue. Remote delivery excluded by local-only instruction.
+Review week initially failed at the missing action. The browser now verifies a saved Now commitment without approval. Historical reports and accuracy remain incomplete.

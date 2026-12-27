@@ -71,6 +71,33 @@
       </details>
     }
 
+    <button (click)="review=!review">{{review?'Hide review':'Review week'}}</button>
+    @if(review){
+      <section class="workspace__card">
+        <h2>Weekly review</h2>
+        <label>Week containing<input type="date" [(ngModel)]="week"></label>
+        <h3>Observed outcomes</h3>
+        @for(c of data.checks;track $index){
+          @if(inWeek(c.time)){<p>{{metric(c,data)}} · {{c.value}} · {{c.time.slice(0,10)}} {{c.note}}</p>}
+        }
+        @if(!observed(data)){<p>No outcome change observed.</p>}
+        <h3>Accepted work</h3>
+        @for(j of accepted(data);track j.id){<p>{{title(j.id,data)}} · {{j.accepted}}</p>}
+        @empty{<p>No accepted work recorded.</p>}
+        <h3>Backlog today</h3>
+        <p>{{unlinked(data)}} unlinked · {{blocked(data)}} blocked</p>
+        <p>Historical alignment, failed jobs, utilization and unused capacity are unknown. Estimate accuracy is not comparable without reported usage.</p>
+        @for(d of data.plan;track d.item.id){
+          @if(!data.sample && !started(d.item.id,data) && !d.item.now){
+            <p>{{d.item.title}} <button (click)="request('commit',{id:d.item.id})">Commit to Now</button></p>
+          }
+        }
+      </section>
+    }
+    @for(d of data.plan;track d.item.id){
+      @if(d.item.now){<p>Now · {{d.item.title}} · {{d.item.approved?'Approved':'Not approved'}}</p>}
+    }
+
     <h1>Goals</h1>
     @for(g of data.goals;track g.id){
       <article class="workspace__card">

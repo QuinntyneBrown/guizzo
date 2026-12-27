@@ -1,6 +1,6 @@
 record Window(string Id,string Provider,string Account,string Label,int? Remaining,int Reserve,DateTimeOffset Reset,bool SignedIn);
 record Item(string Id,string Title,string Goal,string Window,int Contribution,int Value,int Effort,
-    int Estimate,string Dependency,string Acceptance,bool Approved,bool Ready,bool Pin=false,string? Deadline=null);
+    int Estimate,string Dependency,string Acceptance,bool Approved,bool Ready,bool Pin=false,string? Deadline=null,bool Now=false);
 record Decision(Item Item,string Reason);
 static class Planning {
     public static List<Decision> Build(List<Goal> goals,List<Item> items,List<Window> windows,DateTimeOffset now,List<Dispatch> jobs) {
