@@ -68,7 +68,7 @@ export class Capacity {
   efficiency(window: Window, period: { allowance: number | null; reserve: number; used: number | null }) {
     if (period.allowance === null || period.used === null) return 'unknown';
     const usable = period.allowance - period.reserve;
-    return `used ${number(period.used)} of ${number(usable)} usable, ${number(Math.max(0, usable - period.used))} unused`;
+    return `allowance ${number(period.allowance)}, used ${number(period.used)} of ${number(usable)} usable, ${number(Math.max(0, usable - period.used))} unused`;
   }
 
   private open(name: DialogName, target: string | null = null) {

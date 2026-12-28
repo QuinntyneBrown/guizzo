@@ -91,16 +91,16 @@ public static class Dispatches
             var window = world.Window(hold.WindowId);
             var reading = world.Observations.Where(o => o.WindowId == window.Id && o.PeriodStart == hold.PeriodStart)
                 .OrderBy(o => o.At).LastOrDefault()?.Id ?? 0;
-            var reported = attempts.Select(a => (a.Number, Amount: Comparable(world, dispatch.Provider, window, a)))
-                .Where(a => a.Amount != null).ToList();
+            var reported = attempts.Select(a => (a.Number, Reported: Comparable(world, dispatch.Provider, window, a)))
+                .Where(a => a.Reported.Amount != null).ToList();
             var confirmed = reported.Count > 0;
-            var entries = confirmed ? reported.Select(a => (a.Number, a.Amount!.Value)).ToList()
-                : ran ? [(1, hold.Amount)] : [];
-            foreach (var (number, amount) in entries)
+            var entries = confirmed ? reported.Select(a => (a.Number, a.Reported.Amount!.Value, a.Reported.Calibration)).ToList()
+                : ran ? [(1, hold.Amount, (string?)null)] : [];
+            foreach (var (number, amount, calibration) in entries)
                 world.Add(world.Usages, new Usage
                 {
                     DispatchId = dispatch.Id, WindowId = window.Id, PeriodStart = hold.PeriodStart, Amount = amount, Unit = window.Unit,
-                    Confirmed = confirmed, Attempt = number, At = world.Now, ObservationId = reading,
+                    Confirmed = confirmed, Attempt = number, At = world.Now, ObservationId = reading, CalibrationId = calibration,
                 });
         }
         dispatch.Settled = true;
@@ -109,13 +109,13 @@ public static class Dispatches
     }
 
     /// <summary>Reported usage in the window's unit. Null when the run reports nothing comparable.</summary>
-    static decimal? Comparable(World world, string provider, Window window, Attempt attempt)
+    static (decimal? Amount, string? Calibration) Comparable(World world, string provider, Window window, Attempt attempt)
     {
-        if (window.Unit == "tokens") return attempt.Tokens;
-        if (window.Unit == "cost" && window.Currency == "USD") return attempt.CostUsd;
+        if (window.Unit == "tokens") return (attempt.Tokens, null);
+        if (window.Unit == "cost" && window.Currency == "USD") return (attempt.CostUsd, null);
         var calibration = world.Calibrations.Where(c => c.Provider == provider && c.FromUnit == "tokens" && c.ToUnit == window.Unit)
             .OrderByDescending(c => c.At).FirstOrDefault();
-        return calibration == null ? null : attempt.Tokens * calibration.Factor;
+        return calibration == null ? (null, null) : (attempt.Tokens * calibration.Factor, calibration.Id);
     }
 
     public static void Change(World world, Dispatch dispatch, string status, string actor, string what)

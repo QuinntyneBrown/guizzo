@@ -30,7 +30,9 @@
                 <app-tide [window]="window" />
                 <p class="small muted">{{ forecast(window) }}</p>
                 @if (window.balance.calibrationId) {
-                  <p class="small">Uses calibration: {{ calibrationText(window.balance.calibrationId) }}</p>
+                  <button type="button" class="btn btn--quiet btn--small" (click)="calibrations()">
+                    Uses calibration: {{ calibrationText(window.balance.calibrationId) }}
+                  </button>
                 }
                 <div class="row">
                   <button type="button" class="btn btn--small" (click)="update(window)"

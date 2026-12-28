@@ -45,7 +45,8 @@ export async function startTutti(app) {
       return send(200, {
         jobId,
         status,
-        run: { agent: "codex" },
+        run: { agent: "codex", ...app.run },
+        waiting: app.waiting ?? null,
         result: app.finished ? { summary: "Checks passed <b>locally</b>" } : null,
       });
     if (req.method === "GET" && part === "events" && app.finished) return send(200, []);

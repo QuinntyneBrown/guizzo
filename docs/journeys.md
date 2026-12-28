@@ -2,7 +2,7 @@
 | --- | --- | --- | --- |
 | J01 Set a goal | Save and edit priority, date, metric, baseline and target. | 100% | 7 |
 | J02 Prepare goal work | Turn a goal into linked, ready, owner-checkable work. | 100% | 6 |
-| J03 Record subscription capacity | Track allowances, history, resets and stale readings. | 0% | 6 |
+| J03 Record subscription capacity | Track allowances, history, resets and stale readings. | 100% | 6 |
 | J04 Get the next action | Compare eligible work and see why the top action wins. | 25% | 8 |
 | J05 Approve and dispatch | Preview, approve and submit once, then retain the job ID. | 20% | 6 |
 | J06 Follow a job | Check actual agent, waiting reasons, results and estimated usage. | 0% | 6 |
@@ -10,7 +10,7 @@
 | J08 Recover a dispatch | Resolve outages, restarts and lost answers without repeating work. | 0% | 5 |
 | J09 Stop, cancel or retry | Halt new sends, cancel a job or approve a retry. | 0% | 3 |
 | J10 Override a recommendation | Pin, defer or decline work without bypassing hard limits. | 100% | 3 |
-| J11 Use expiring capacity | See resets, forecasts and unused allowance before it expires. | 0% | 5 |
+| J11 Use expiring capacity | See resets, forecasts and unused allowance before it expires. | 67% | 5 |
 | J12 Review weekly outcomes | Compare outcomes, usage and estimates, then commit next work. | 0% | 5 |
 | J13 Review alignment and drift | See whether accepted work advances goals and where it strays. | 0% | 3 |
 | J14 Capture an idea | Save a thought to the inbox and link it later. | 100% | 2 |
@@ -22,6 +22,6 @@
 | J20 Start Guizzo | Start locally, preserve data and optionally load removable examples. | 0% | 3 |
 | J21 Connect Tutti | Configure the address and token, then test the secure connection. | 0% | 3 |
 | J22 Sign in from another device | Enable passphrase-protected HTTPS access for phones and tablets. | 0% | 4 |
-| J23 Set limits and preferences | Choose safety limits, freshness period, time zone and theme. | 0% | 2 |
+| J23 Set limits and preferences | Choose safety limits, freshness period, time zone and theme. | 33% | 2 |
 | J24 Set up on-device model | Check support, download the model, cancel or retry. | 0% | 2 |
 | J25 Inspect dispatch history | Trace each dispatch from approval to settlement. | 0% | 2 |

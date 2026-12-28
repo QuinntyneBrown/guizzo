@@ -651,6 +651,9 @@ namespace Guizzo.Data.Migrations
                     b.Property<int>("Attempt")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("CalibrationId")
+                        .HasColumnType("TEXT");
+
                     b.Property<bool>("Confirmed")
                         .HasColumnType("INTEGER");
 

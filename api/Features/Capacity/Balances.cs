@@ -110,6 +110,6 @@ public record Balance(
         decimal? available = status is "Current" or "Estimated" ? Math.Max(0, remaining - window.Reserve - held) : null;
         return new(remaining, held, window.Reserve, available,
             window.Allowance == null ? null : window.Allowance - remaining, status, source, observed.At, age,
-            observed.CalibrationId, later.Any(u => !u.Confirmed));
+            later.LastOrDefault(u => u.CalibrationId != null)?.CalibrationId ?? observed.CalibrationId, later.Any(u => !u.Confirmed));
     }
 }

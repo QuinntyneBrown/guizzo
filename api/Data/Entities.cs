@@ -238,6 +238,8 @@ public class Usage
     public DateTimeOffset At { get; set; }
     /// <summary>The reading this usage came after. A newer reading already includes it.</summary>
     public int ObservationId { get; set; }
+    /// <summary>The owner's calibration that converted the run's figure, if any.</summary>
+    public string? CalibrationId { get; set; }
     /// <summary>The usage entry this one corrects or moves.</summary>
     public int? Corrects { get; set; }
     public bool Superseded { get; set; }

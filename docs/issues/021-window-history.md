@@ -1,6 +1,6 @@
 # 021 — Track allowance history and freshness
 
-**Status:** Open · **Type:** Slice · **Journey:** J03 · **Effort:** 1 day
+**Status:** Completed · **Type:** Slice · **Journey:** J03 · **Effort:** 1 day
 
 ## Goal
 
@@ -31,10 +31,14 @@ See [the definition of done](../definition-of-done.md). Mark steps that don't ap
 - [x] 4. HTML mocks match the design (UI)
 - [x] 5. Design system updated (UI)
 - [x] 6. Detailed design written
-- [ ] 7. Acceptance tests written and failing, then passing; `npm test` green
-- [ ] 8. Requirement statuses, journeys and this issue's status updated; pushed to `main`
+- [x] 7. Acceptance tests written and failing, then passing; `npm test` green
+- [x] 8. Requirement statuses, journeys and this issue's status updated; pushed to `main`
 
 ## Notes
 
 Uses existing design, mock and token catalogue (009–011). Remote delivery excluded by local-only instruction.
 Missing history and stale old balances failed first. Focused tests now verify corrections, unknown after expiry, renewal, a reset during a job and original-period settlement. Request estimates remain unconfirmed. Other units, correction of settlements and live usage remain gaps.
+
+Completed on the rebuilt screens (031), covering L2-011 to L2-017, L2-019 and L2-059 in `tests/browser/specs/allowance.spec.mjs`.
+L2-014#3 and L2-019#4 failed first: a calibrated figure did not link its calibration (new `Usage.CalibrationId` migration) and past periods
+omitted the allowance. The other criteria passed on first run, built with the foundation.
