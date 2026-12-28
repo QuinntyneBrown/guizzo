@@ -1,3 +1,4 @@
+import { Brand } from '../../shared/brand/brand';
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FormState } from '../../core/form';
@@ -5,7 +6,7 @@ import { Store } from '../../core/store';
 
 @Component({
   selector: 'app-welcome',
-  imports: [RouterLink],
+  imports: [Brand, RouterLink],
   templateUrl: './welcome.html',
   styleUrl: './welcome.scss',
 })

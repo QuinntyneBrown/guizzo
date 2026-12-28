@@ -43,6 +43,7 @@
         <section class="panel panel--next" aria-label="Next action">
           <div class="row row--between">
             <div class="row">
+              <img class="fish" src="/guizzo-mark.svg" width="28" height="28" alt="" />
               <span class="status status--primary">{{ status() }}</span>
               @if (placement()?.ownerChoice) {
                 <span class="status">Your choice</span>
@@ -141,7 +142,7 @@
             }
             <h3>Alternatives</h3>
             <ul class="list" aria-label="Alternatives">
-              @for (other of why.alternatives; track other.itemId) {
+              @for (other of pages.of('alternatives', why.alternatives); track other.itemId) {
                 <li>
                   <span class="list__text">{{ other.title }}<br /><span class="small muted">{{ other.lowerBecause }}</span></span>
                 </li>
@@ -149,9 +150,12 @@
                 <li><span class="list__text muted">No alternative.</span></li>
               }
             </ul>
+            @if (pages.more('alternatives', why.alternatives)) {
+              <button type="button" class="btn btn--small" (click)="pages.next('alternatives')">Show more</button>
+            }
             <h3>Blocked</h3>
             <ul class="list" aria-label="Blocked">
-              @for (other of why.blocked; track other.itemId) {
+              @for (other of pages.of('blocked', why.blocked); track other.itemId) {
                 <li>
                   <a class="list__text" [routerLink]="['/work', other.itemId]">{{ other.title }}</a>
                   <span class="small muted">{{ other.lowerBecause }}</span>
@@ -160,6 +164,9 @@
                 <li><span class="list__text muted">Nothing is blocked.</span></li>
               }
             </ul>
+            @if (pages.more('blocked', why.blocked)) {
+              <button type="button" class="btn btn--small" (click)="pages.next('blocked')">Show more</button>
+            }
           </section>
         }
 
@@ -167,23 +174,29 @@
           <section class="panel" aria-label="Set aside">
             <h2>Set aside</h2>
             <ul class="list">
-              @for (entry of aside(); track entry.itemId) {
+              @for (entry of pages.of('aside', aside()); track entry.itemId) {
                 <li>
                   <span class="list__text">{{ entry.title }}<br /><span class="small muted">{{ entry.reason }}</span></span>
                   <button type="button" class="btn btn--small" (click)="prefer(entry.itemId, 'restore')">Restore {{ entry.title }}</button>
                 </li>
               }
             </ul>
+            @if (pages.more('aside', aside())) {
+              <button type="button" class="btn btn--small" (click)="pages.next('aside')">Show more</button>
+            }
           </section>
         }
         @if (overdue().length) {
           <section class="panel" aria-label="Will slip">
             <h2>Will slip</h2>
             <ul class="list">
-              @for (slip of overdue(); track slip.itemId) {
+              @for (slip of pages.of('slipping', overdue()); track slip.itemId) {
                 <li><span class="list__text">{{ slip.title }}<br /><span class="small muted">Due {{ store.day(slip.due) }}. {{ slip.reason }}</span></span></li>
               }
             </ul>
+            @if (pages.more('slipping', overdue())) {
+              <button type="button" class="btn btn--small" (click)="pages.next('slipping')">Show more</button>
+            }
           </section>
         }
       </div>
@@ -208,7 +221,7 @@
     <app-dialog heading="Choose what comes next" (closed)="dialog.set(null)">
       <p>A pinned item goes first. It still has to pass every constraint.</p>
       <ul class="list">
-        @for (entry of data().plan.placements; track entry.itemId) {
+        @for (entry of pages.of('pin', data().plan.placements); track entry.itemId) {
           @if (!entry.open) {
             <li>
               <span class="list__text">{{ entry.title }}<br /><span class="small muted">{{ entry.reason }}</span></span>
@@ -217,6 +230,9 @@
           }
         }
       </ul>
+      @if (pages.more('pin', data().plan.placements)) {
+        <button type="button" class="btn btn--small" (click)="pages.next('pin')">Show more</button>
+      }
     </app-dialog>
   }
   @case ('defer') {

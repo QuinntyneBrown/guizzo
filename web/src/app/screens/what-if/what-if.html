@@ -81,30 +81,39 @@
       <section class="panel" aria-label="Current plan">
         <h2>Current plan</h2>
         <ol class="list">
-          @for (row of data().plan.placements; track row.itemId) {
+          @for (row of pages.of('current', data().plan.placements); track row.itemId) {
             <li><span class="list__text"><a [routerLink]="['/work', row.itemId]">{{ row.title }}</a></span><span class="small">{{ row.reason }}</span></li>
           } @empty {
             <li><span class="list__text muted">There is no work to plan.</span></li>
           }
         </ol>
+        @if (pages.more('current', data().plan.placements)) {
+          <button type="button" class="btn btn--small" (click)="pages.next('current')">Show more current work</button>
+        }
       </section>
       @if (result(); as result) {
         <section class="panel" aria-label="Simulated plan">
           <h2>Simulated plan</h2>
           <ol class="list">
-            @for (row of result.plan; track row.itemId) {
+            @for (row of pages.of('simulated', result.plan); track row.itemId) {
               <li><span class="list__text">{{ row.title }}</span><span class="small">{{ row.reason }}</span></li>
             }
           </ol>
+        @if (pages.more('simulated', result.plan)) {
+          <button type="button" class="btn btn--small" (click)="pages.next('simulated')">Show more simulated work</button>
+        }
         </section>
       }
     </div>
     @if (result(); as result) {
       <div class="note" [class.note--warning]="result.slipping.length" role="status">
-        @for (slip of result.slipping; track slip.itemId) {
+        @for (slip of pages.of('slips', result.slipping); track slip.itemId) {
           <p><strong>{{ slip.title }} would slip past {{ store.day(slip.due) }}.</strong> {{ slip.reason }}</p>
         } @empty {
           <p><strong>Nothing would slip.</strong></p>
+        }
+        @if (pages.more('slips', result.slipping)) {
+          <button type="button" class="btn btn--small" (click)="pages.next('slips')">Show more slips</button>
         }
       </div>
     }

@@ -56,12 +56,15 @@
         <section class="panel" aria-label="Milestones">
           <h2>Milestones</h2>
           <ul class="list">
-            @for (milestone of milestones(); track milestone.id) {
+            @for (milestone of pages.of('milestones', milestones()); track milestone.id) {
               <li><span class="list__text">{{ milestone.title }}</span><a routerLink="/plan" [queryParams]="{ view: 'goal' }">Show work</a></li>
             } @empty {
               <li><span class="list__text muted">No milestone yet. Add one from the plan.</span></li>
             }
           </ul>
+          @if (pages.more('milestones', milestones())) {
+            <button type="button" class="btn btn--small" (click)="pages.next('milestones')">Show more</button>
+          }
           <div class="row">
             <a class="btn btn--small" routerLink="/plan" [queryParams]="{ milestones: goal.id }">Manage milestones</a>
             <a class="btn btn--quiet btn--small" routerLink="/assist">Propose milestones on this device</a>
@@ -70,7 +73,7 @@
         <section class="panel" aria-label="Check-ins">
           <h2>Check-ins</h2>
           <ul class="list">
-            @for (entry of goal.checkIns.slice().reverse(); track entry.id) {
+            @for (entry of pages.of('checkins', goal.checkIns.slice().reverse()); track entry.id) {
               <li>
                 <span class="list__text">{{ store.when(entry.time) }}
                   @if (entry.note) {
@@ -83,6 +86,9 @@
               <li><span class="list__text muted">No check-in yet, so progress is unknown.</span></li>
             }
           </ul>
+          @if (pages.more('checkins', goal.checkIns.slice().reverse())) {
+            <button type="button" class="btn btn--small" (click)="pages.next('checkins')">Show more</button>
+          }
         </section>
       </div>
     </div>

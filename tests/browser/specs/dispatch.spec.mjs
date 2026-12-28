@@ -106,7 +106,7 @@ test("L2-034#1 L2-034#2 a provider at its limit is never swapped without a new a
   expect(JSON.parse(app.posts[0].body).requiredCapabilities).toEqual(["agent:codex"]);
 });
 
-test("L2-034#3 a different agent is shown and flagged, not claimed as a choice", async ({ app, page }) => {
+test("L2-034#3 a different agent is shown and flagged, not claimed as a choice (CT-09)", async ({ app, page }) => {
   const { add } = await base(app);
   app.run = { agent: "claude" };
   const dispatch = await app.dispatch(await add());
@@ -124,7 +124,7 @@ for (const [name, fault] of [
   ["a 503", { status: 503 }],
   ["a timeout", null],
 ]) {
-  test(`L2-038#1 after ${name} the same bytes and key are resent, giving one job`, async ({ app }) => {
+  test(`L2-038#1 after ${name} the same bytes and key are resent, giving one job (CT-02)`, async ({ app }) => {
     const { add } = await base(app);
     if (fault) app.fault = { on: /^POST \/api\/jobs$/, after: true, ...fault };
     else app.delay = 6000;
@@ -141,7 +141,7 @@ for (const [name, fault] of [
   });
 }
 
-test("L2-038#2 from 23 hours on, recovery searches by dispatch ID and does not resend", async ({ app }) => {
+test("L2-038#2 from 23 hours on, recovery searches by dispatch ID and does not resend (CT-03)", async ({ app }) => {
   const { add } = await base(app);
   app.fault = { on: /^POST \/api\/jobs$/, after: true, drop: true };
   const dispatch = await app.dispatch(await add());
@@ -166,7 +166,7 @@ test("L2-038#3 a search that matches nothing keeps the hold and asks the owner",
   await expect(jobs.resolve()).toBeVisible();
 });
 
-test("L2-038#4 a deduplicated answer for another dispatch's job holds nothing twice", async ({ app }) => {
+test("L2-038#4 a deduplicated answer for another dispatch's job holds nothing twice (CT-04)", async ({ app }) => {
   const { add } = await base(app);
   const first = await app.dispatch(await add());
   app.identical = first.jobId;
@@ -176,7 +176,7 @@ test("L2-038#4 a deduplicated answer for another dispatch's job holds nothing tw
   expect((await app.state()).reservations).toHaveLength(1);
 });
 
-test("L2-038#5 a reused key stops sending and reports a Guizzo defect", async ({ app, page }) => {
+test("L2-038#5 a reused key stops sending and reports a Guizzo defect (CT-05)", async ({ app, page }) => {
   const { add } = await base(app);
   app.fault = { on: /^POST \/api\/jobs$/, status: 422 };
   const dispatch = await app.dispatch(await add());
@@ -220,7 +220,7 @@ for (const status of [400, 413]) {
   });
 }
 
-test("L2-039#2 a 401 stops every call until the token changes", async ({ app }) => {
+test("L2-039#2 a 401 stops every call until the token changes (CT-06)", async ({ app }) => {
   const { add } = await base(app);
   app.fault = { on: /./, status: 401 };
   const dispatch = await app.dispatch(await add());
@@ -262,7 +262,7 @@ test("L2-039#4 a known job that reads 404 is unknown and stays held", async ({ a
   expect(await held(app, dispatch.id)).toHaveLength(1);
 });
 
-test("L2-039#5 after a 429 nothing is called before Retry-After", async ({ app }) => {
+test("L2-039#5 after a 429 nothing is called before Retry-After (CT-07)", async ({ app }) => {
   const { add } = await base(app);
   app.fault = { on: /^POST \/api\/jobs$/, status: 429, headers: { "Retry-After": "600" } };
   const dispatch = await app.dispatch(await add());

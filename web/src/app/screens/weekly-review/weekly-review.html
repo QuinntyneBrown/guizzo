@@ -61,16 +61,22 @@
         <section class="panel" aria-label="Completed and failed">
           <h2>Completed and failed</h2>
           <ul class="list">
-            @for (entry of review.completed; track $index) {
+            @for (entry of pages.of('completed', review.completed); track $index) {
               <li><span class="list__text">{{ entry.title }}</span><span>Accepted</span></li>
             }
-            @for (entry of review.failed; track entry.id) {
+            @for (entry of pages.of('failed', review.failed); track entry.id) {
               <li><span class="list__text">{{ entry.title }}</span><span>{{ entry.status }}</span></li>
             }
             @if (!review.completed.length && !review.failed.length) {
               <li><span class="list__text muted">Nothing was accepted or failed.</span></li>
             }
           </ul>
+          @if (pages.more('completed', review.completed)) {
+            <button type="button" class="btn btn--small" (click)="pages.next('completed')">Show more completed</button>
+          }
+          @if (pages.more('failed', review.failed)) {
+            <button type="button" class="btn btn--small" (click)="pages.next('failed')">Show more failed</button>
+          }
         </section>
         <section class="panel" aria-label="Drift">
           <h2>Drift</h2>
@@ -96,7 +102,7 @@
       <section class="panel" aria-label="Estimate accuracy">
         <h2>Estimate accuracy</h2>
         <dl class="facts">
-          @for (entry of review.accuracy; track $index) {
+          @for (entry of pages.of('accuracy', review.accuracy); track $index) {
             <div>
               <dt>{{ entry.title }}, {{ entry.unit }}</dt>
               <dd>
@@ -112,6 +118,9 @@
             <div><dt>Runs</dt><dd>None finished this week.</dd></div>
           }
         </dl>
+        @if (pages.more('accuracy', review.accuracy)) {
+          <button type="button" class="btn btn--small" (click)="pages.next('accuracy')">Show more</button>
+        }
       </section>
     }
 
@@ -119,13 +128,16 @@
       @case ('commit') {
         <app-dialog heading="Commit next week" (closed)="dialog.set(null)">
           <form class="form" (ngSubmit)="commit()">
-            @for (item of open(); track item.id) {
+            @for (item of pages.of('commit', open()); track item.id) {
               <label class="check">
                 <input type="checkbox" [checked]="chosen.includes(item.id)" (change)="toggle(item.id, $any($event.target).checked)" />
                 <span>{{ item.title }}</span>
               </label>
             } @empty {
               <p class="muted">There is no open work to commit.</p>
+            }
+            @if (pages.more('commit', open())) {
+              <button type="button" class="btn btn--small" (click)="pages.next('commit')">Show more</button>
             }
             <p>They move to Now. Committing doesn’t approve them.</p>
             <p class="field__error" role="alert">{{ form.message() }}</p>

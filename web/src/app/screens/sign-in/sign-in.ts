@@ -1,3 +1,4 @@
+import { Brand } from '../../shared/brand/brand';
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -7,7 +8,7 @@ import { Store } from '../../core/store';
 
 @Component({
   selector: 'app-sign-in',
-  imports: [FormsModule],
+  imports: [Brand, FormsModule],
   templateUrl: './sign-in.html',
   styleUrl: './sign-in.scss',
 })

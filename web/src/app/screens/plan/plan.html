@@ -2,7 +2,7 @@
   <div class="page__head">
     <h1>Plan</h1>
     <div class="row">
-      <a class="btn btn--quiet" routerLink="/inbox">Inbox ({{ inbox() }})</a>
+      <a class="btn" routerLink="/inbox">Inbox ({{ inbox() }})</a>
       <button type="button" class="btn btn--primary" (click)="openNew()">Add work</button>
     </div>
   </div>
@@ -18,7 +18,7 @@
         <button type="button" class="tabs__tab" [attr.aria-pressed]="view() === 'list'" (click)="view.set('list')">List</button>
       </div>
       <button type="button" class="btn" (click)="openFilters()">Filter</button>
-      <button type="button" class="btn" (click)="dialog.set('milestones')">Manage milestones</button>
+      <button type="button" class="btn btn--quiet" (click)="dialog.set('milestones')">Manage milestones</button>
     </div>
   </div>
   @if (active().length) {

@@ -2,11 +2,11 @@
   <div class="page__head">
     <h1>Jobs</h1>
     <div class="row">
-      <a class="btn btn--quiet" routerLink="/queue">Queue and workflows</a>
+      <a class="btn" routerLink="/queue">Queue and workflows</a>
       @if (data().settings.stopped) {
         <button type="button" class="btn" (click)="stop(false)">Resume dispatch</button>
       } @else {
-        <button type="button" class="btn" (click)="ask('stop')">Stop dispatch</button>
+        <button type="button" class="btn btn--danger" (click)="ask('stop')">Stop dispatch</button>
       }
     </div>
   </div>

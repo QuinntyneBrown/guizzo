@@ -102,7 +102,7 @@ test("L2-041#2 a cancel that is only requested shows cancelling and keeps the ho
   expect(await held(app, id)).toHaveLength(1);
 });
 
-test("L2-041#3 success after a cancel wins and settles once", async ({ app }) => {
+test("L2-041#3 success after a cancel wins and settles once (CT-11)", async ({ app }) => {
   const { send } = await start(app);
   const { id } = await send();
   app.cancelRequested = true;

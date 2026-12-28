@@ -1,3 +1,4 @@
+import { Brand } from './shared/brand/brand';
 import { Component, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { NgTemplateOutlet } from '@angular/common';
@@ -16,7 +17,7 @@ const contents: Record<string, string> = {
 
 @Component({
   selector: 'app-root',
-  imports: [NgTemplateOutlet, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [Brand, NgTemplateOutlet, RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
@@ -25,6 +26,8 @@ export class App {
   readonly theme = inject(Theme);
   readonly more = signal(false);
   readonly bare = signal(false);
+  /** The welcome screen has the whole window, without navigation. */
+  readonly full = signal(false);
   readonly loads = signal(contents['']);
   readonly links: Link[] = [
     { path: '/', name: 'Next', extra: false },
@@ -46,6 +49,7 @@ export class App {
       this.more.set(false);
       this.loads.set(contents[event.urlAfterRedirects.split(/[/?#]/)[1] ?? ''] ?? 'this page');
       this.bare.set(event.urlAfterRedirects.startsWith('/sign-in'));
+      this.full.set(event.urlAfterRedirects.startsWith('/welcome'));
     });
   }
 

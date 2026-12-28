@@ -111,7 +111,7 @@ test("L2-043#1 starting a workflow states the unknowns and needs acceptance", as
   await expect.poll(() => posts(app, "/workflows/")).toBe(1);
 });
 
-test("L2-043#2 L2-043#3 a run shows steps, unknown usage, no controls, and where to continue", async ({ app, page }) => {
+test("L2-043#2 L2-043#3 a run shows steps, unknown usage, no controls, and where to continue (CT-14)", async ({ app, page }) => {
   app.workflows = [WORKFLOW];
   app.workflowRun = { status: "Running", steps: [{ step: 1, title: "Build", kind: "job", status: "Succeeded" }] };
   await start(app);

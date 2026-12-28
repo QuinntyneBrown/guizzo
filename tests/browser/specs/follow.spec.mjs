@@ -43,7 +43,7 @@ test("L2-018#1 usage with nothing comparable is estimated, unconfirmed and corre
   await expect(page.getByLabel("Correct amount for gz-" + id)).toBeVisible();
 });
 
-test("L2-018#2 a final job with no run object keeps the estimate unconfirmed", async ({ app, page }) => {
+test("L2-018#2 a final job with no run object keeps the estimate unconfirmed (CT-08)", async ({ app, page }) => {
   const { send } = await start(app);
   app.run = null;
   const { id } = await send();
@@ -139,7 +139,7 @@ test("L2-040#1 progress and output are shown, or said to be not available", asyn
   await expect(jobs.main()).toContainText("Running");
 });
 
-test("L2-040#2 a resumed stream sends the last event ID and a reset clears output", async ({ app, page }) => {
+test("L2-040#2 a resumed stream sends the last event ID and a reset clears output (CT-13)", async ({ app, page }) => {
   const { send } = await start(app);
   app.output = null;
   app.stream = (last) =>
@@ -167,7 +167,7 @@ test("L2-040#3 late and duplicate results change nothing once settled", async ({
   expect([await status(app, id), await usage(app, id), await balances(app)]).toEqual(before);
 });
 
-test("L2-040#4 L2-040#5 a callback is checked, and only a read of the job changes state", async ({ app }) => {
+test("L2-040#4 L2-040#5 a callback is checked, and only a read of the job changes state (CT-12)", async ({ app }) => {
   const { send } = await start(app);
   await withCallbacks(app);
   const { id, jobId } = await send();
@@ -219,7 +219,7 @@ test("L2-042#1 each waiting reason is shown with its remedy and cancel", async (
   }
 });
 
-test("L2-042#2 L2-042#3 an agent limit blocks the provider until capacity is updated", async ({ app, page }) => {
+test("L2-042#2 L2-042#3 an agent limit blocks the provider until capacity is updated (CT-10)", async ({ app, page }) => {
   const { windowId, add, send } = await start(app);
   const before = (await app.window(windowId)).reset;
   app.waiting = { reason: "agent-limit", until: "2027-01-01T06:00:00Z" };

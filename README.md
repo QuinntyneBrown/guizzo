@@ -6,11 +6,11 @@ subscription can do it before reset?”
 
 ## Status
 
-Guizzo runs locally as an Angular and ASP.NET Core application with SQLite. Its
-screens follow the [HTML mocks](docs/mocks/README.md). Many requirements still
-lack browser evidence, so treat anything not covered by `npm run atdd` as
-unproven. The delivery state is tracked in the
-[product epic](docs/issues/001-guizzo.md).
+Guizzo runs locally as an Angular and ASP.NET Core application with SQLite. Every
+[requirement](docs/specs/L2.md) passes its acceptance tests against fixtures on
+one Windows computer in Chromium. It has not sent a job to a live Tutti, read a
+real provider account or run a real on-device model; see
+[verification gaps](docs/verification-gaps.md).
 
 ### Quick start
 
@@ -28,10 +28,12 @@ failed upgrade leaves it unchanged. Choose **Explore with sample data** to try t
 four providers, then **Settings → Remove sample data** for a clean start. Stop
 with Ctrl+C.
 
-For your own plan, create a goal under **Goals**, then add an account and its
-windows under **Capacity**. Capture work under **Inbox** or **Plan**, link it to
-the goal, add a provider estimate, an effort and an acceptance check, mark it
-Ready and approve it. No Tutti token or model is required.
+For your own plan, create a goal under **Goals**, then add an account window under
+**Capacity**. Under **Plan**, choose **Add work** and pick the goal. Open the item,
+choose **Edit**, add a contribution, value, effort, an acceptance check, a provider
+and its estimate, mark it Ready, then **Review and approve**. Ideas captured in the
+**Inbox** need a milestone and feature before they can be linked. No Tutti token
+or model is required.
 
 ### Optional local Tutti connection
 
@@ -49,33 +51,24 @@ resolve it under **Jobs**. No test or example uses a live Tutti service.
 
 ### Works today
 
-| What | How to use it |
-| --- | --- |
-| Issues Viewer, a local developer tool for this repository's issues | `npm run issues` |
-| Clickable HTML mocks of every designed screen; nothing is saved or sent | Open `docs/mocks/index.html` from disk |
-| Design system: tokens in light and dark, `tokens.json`, components and patterns | Open `docs/design-system/index.html` from disk; see its [README](docs/design-system/README.md) |
-| Root checks: documentation integrity, contract document, Issues Viewer, mock and design system tests | `npm test` |
-| Project documents: brief, requirements, definition of done, integration contracts, design record | [Documentation](#documentation) |
-
-### Planned
-
-These are the full product targets. The [project brief](docs/project-brief.md) is the full
-description.
-
-- Long-term goals, a linked roadmap and an idea inbox.
-- One explained next action, ranked by a deterministic planner.
-- Capacity tracking for Claude Code, OpenAI Codex, Google Antigravity and GitHub
-  Copilot. Tutti reports no balances or reset schedules, so allowances come from
-  the owner. See the [integration contracts](docs/integration-contracts.md).
-- Approved dispatch through Tutti, manual by default, with recovery and an audit
-  trail.
+- Long-term goals with check-ins, a roadmap of milestones, features and work,
+  and an idea inbox.
+- One explained next action from a deterministic planner, with pin, defer,
+  decline and what-if.
+- Capacity windows you enter for Claude Code, OpenAI Codex, Google Antigravity
+  and GitHub Copilot, with resets, holds, forecasts and calibration. Tutti
+  reports no balances or reset schedules; see the
+  [integration contracts](docs/integration-contracts.md).
+- Approved dispatch through Tutti, manual by default, with follow-up, recovery,
+  stop, cancel, retry, a rolling queue, saved workflows and an audit trail.
 - Optional on-device help from Gemini Nano in Chrome, with no cloud fallback.
-- A weekly review of outcomes, drift and unused allowance.
+- A weekly review of outcomes, alignment, drift and unused allowance.
+- Optional access from phones and tablets on your network, over HTTPS with a
+  passphrase.
 
-The target is a responsive web app for a single owner: Angular front end, ASP.NET
-Core (.NET) API, relational storage with migrations and a restart-safe background
-planner, running locally alongside Tutti. Progress is tracked by the milestones
-in the [product epic](docs/issues/001-guizzo.md).
+Also in the repository: the [HTML mocks](docs/mocks/README.md), the
+[design system](docs/design-system/README.md) and the Issues Viewer
+(`npm run issues`).
 
 ## Prerequisites
 
@@ -148,10 +141,9 @@ choose the `docs/` folder.
    regression suite alone does not close a requirement. The report counts
    browser evidence only. Record live verification gaps in the issue.
 
-Tests use temporary databases and a loopback fake. Live Tutti, actual account
-telemetry, browser model downloads, assistive technology, full interface parity
-and performance remain unverified. No background automation or remote runner
-is installed.
+Tests use temporary databases and a loopback fake. What they do not exercise is
+listed in [verification gaps](docs/verification-gaps.md). No background
+automation or remote runner is installed.
 
 ## Testing
 
@@ -187,6 +179,7 @@ or an AI provider.
 - [Detailed designs](docs/detailed-designs/README.md) for Angular, ASP.NET Core, storage and the planner
 - [Issues](docs/issues/README.md): index, conventions and viewer
 - [Definition of done](docs/definition-of-done.md)
+- [Verification gaps](docs/verification-gaps.md): what no test has exercised
 - [Project guidance](AGENTS.md)
 
 ## Contributing

@@ -1,3 +1,4 @@
+import { Pages } from '../../core/pages';
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -25,6 +26,7 @@ interface Review {
   styleUrl: './weekly-review.scss',
 })
 export class WeeklyReview {
+  readonly pages = new Pages();
   readonly store = inject(Store);
   readonly number = number;
   readonly form = new FormState();

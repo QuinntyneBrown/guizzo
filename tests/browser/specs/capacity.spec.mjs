@@ -1,11 +1,13 @@
 // Traces to: L2-013, L2-014, L2-015, L2-019
 import { test } from "../pages/guizzo.mjs";
 import { expect } from "@playwright/test";
+import { CapacityPage } from "../pages/capacity.page.mjs";
 
 test("L2-014#1 L2-014#4 L2-015#1 L2-015#3 L2-019#1 L2-019#3 retain corrections and expire observations", async ({
   app,
   page,
 }) => {
+  const capacity = new CapacityPage(app);
   await app.at("2027-01-01T00:00:00Z");
   const id = await app.addWindow({
     provider: "claude",
@@ -18,11 +20,11 @@ test("L2-014#1 L2-014#4 L2-015#1 L2-015#3 L2-019#1 L2-019#3 retain corrections a
   const current = await app.window(id);
   expect(current.observations.map((o) => o.amount)).toEqual([12, 40]);
   expect(current.observations[1].at).toContain("2027-01-01");
-  await app.open("/capacity");
+  await capacity.open();
   await expect(page.getByText(/10 requests available/)).toBeVisible();
   await app.at("2027-01-02T01:00:00Z");
-  await app.open("/capacity");
-  const window = page.getByRole("group", { name: "Example weekly" });
+  await capacity.open();
+  const window = capacity.window("Example", "weekly");
   await expect(window).toContainText("Stale");
   await expect(window).toContainText("Entered by you");
   await expect(window).toContainText("Projected unused: unknown");

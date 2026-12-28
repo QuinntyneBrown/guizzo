@@ -228,7 +228,7 @@ test("L2-005#3 L2-071#5 block dependent work until evidence is accepted", async 
   expect((await app.placement(review)).reason).toContain("Waiting for Regression");
 });
 
-test("L2-071#3 unknown blocks automatic and manual fixture dispatch", async ({ app }) => {
+test("L2-071#3 unknown blocks automatic and manual fixture dispatch (CT-15)", async ({ app }) => {
   const { short, regression } = await setup(app);
   await app.observe(short, null);
   await expect(app.dispatch(regression)).rejects.toThrow(/eligib/);
@@ -255,7 +255,7 @@ test("L2-071#2 overlapping limits hold for all four profiles", async ({ app, pag
 });
 
 // Traces to: L2-037
-test("L2-037#1 L2-037#3 accepted job ID and queued state follow the submit contract", async ({ app }) => {
+test("L2-037#1 L2-037#3 accepted job ID and queued state follow the submit contract (CT-01)", async ({ app }) => {
   app.contract = true;
   const { short, regression } = await setup(app);
   const response = await app.dispatch(regression);

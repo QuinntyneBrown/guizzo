@@ -22,6 +22,6 @@
 | J20 Start Guizzo | Start locally, preserve data and optionally load removable examples. | 100% | 3 |
 | J21 Connect Tutti | Configure the address and token, then test the secure connection. | 100% | 3 |
 | J22 Sign in from another device | Enable passphrase-protected HTTPS access for phones and tablets. | 100% | 4 |
-| J23 Set limits and preferences | Choose safety limits, freshness period, time zone and theme. | 67% | 2 |
+| J23 Set limits and preferences | Choose safety limits, freshness period, time zone and theme. | 100% | 2 |
 | J24 Set up on-device model | Check support, download the model, cancel or retry. | 100% | 2 |
 | J25 Inspect dispatch history | Trace each dispatch from approval to settlement. | 100% | 2 |

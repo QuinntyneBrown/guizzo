@@ -227,7 +227,7 @@ public static class ExecutionEndpoints
 
     public static bool Verify(string secret, string header, string body, DateTimeOffset now)
     {
-        var parts = header.Split(',').Select(p => p.Split('=', 2)).Where(p => p.Length == 2).ToDictionary(p => p[0].Trim(), p => p[1]);
+        var parts = header.Split(',').Select(p => p.Split('=', 2)).Where(p => p.Length == 2).DistinctBy(p => p[0].Trim()).ToDictionary(p => p[0].Trim(), p => p[1]);
         if (secret == "" || !parts.TryGetValue("t", out var time) || !parts.TryGetValue("v1", out var signature) || !long.TryParse(time, out var t))
             return false;
         if (Math.Abs(now.ToUnixTimeSeconds() - t) > 300) return false;

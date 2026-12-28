@@ -1,3 +1,4 @@
+import { Pages } from '../../core/pages';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -19,6 +20,7 @@ const blank = () => ({
   styleUrl: './goals.scss',
 })
 export class Goals {
+  readonly pages = new Pages();
   readonly store = inject(Store);
   readonly number = number;
   private readonly router = inject(Router);

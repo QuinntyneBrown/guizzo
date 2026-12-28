@@ -1,3 +1,4 @@
+import { Pages } from '../../core/pages';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -14,6 +15,7 @@ interface Result { plan: Row[]; slipping: { itemId: string; title: string; due: 
   styleUrl: './what-if.scss',
 })
 export class WhatIf {
+  readonly pages = new Pages();
   readonly store = inject(Store);
   readonly form = new FormState();
   readonly result = signal<Result | null>(null);

@@ -82,7 +82,7 @@ test("L2-068#5 removing sample data removes only sample records", async ({ app, 
   await new SettingsPage(app).open();
   await app.click("Remove sample data");
   const dialog = page.getByRole("dialog");
-  if (await dialog.count()) await dialog.getByRole("button", { name: "Remove sample data" }).click();
+  await dialog.getByRole("button", { name: "Remove sample data" }).click();
   await expect.poll(async () => (await app.state()).sample).toBe(false);
   const after = await app.state();
   expect(after.goals.map((g) => g.title)).toEqual(["My goal"]);

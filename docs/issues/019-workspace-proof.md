@@ -1,6 +1,6 @@
 # 019 — Verify the local workspace
 
-**Status:** Open · **Type:** Slice · **Journey:** J23 · **Effort:** 1 day
+**Status:** Completed · **Type:** Slice · **Journey:** J23 · **Effort:** 1 day
 
 ## Goal
 
@@ -29,11 +29,13 @@ See [the definition of done](../definition-of-done.md). Mark steps that don't ap
 - [x] 4. HTML mocks match the design (UI)
 - [x] 5. Design system updated (UI)
 - [x] 6. Detailed design written
-- [ ] 7. Acceptance tests written and failing, then passing; `npm test` green
-- [ ] 8. Requirement statuses, journeys and this issue's status updated; pushed to `main`
+- [x] 7. Acceptance tests written and failing, then passing; `npm test` green
+- [x] 8. Requirement statuses, journeys and this issue's status updated; pushed to `main`
 
 ## Notes
 
 Uses the existing design, mock and token catalogue. Remote delivery excluded by local-only instruction.
 The sample passed keyboard, touch, overflow and automated axe checks across 360, 768 and 1280 px in both themes with reduced motion. This does not verify all screens, assistive technology or full WCAG conformance.
 The brand and navigation case first failed on the missing mark. The next action now remains visible at both specified viewport heights, and the keyboard link reaches Goals. All ten focused workspace tests passed.
+
+All screens and dialogs, not only the sample, now pass the width, touch, keyboard, theme, motion and axe checks. Screens were compared with their mocks at 360, 768 and 1280 px; the welcome and sign-in screens and some header buttons were brought into line. The earlier local-only instruction was replaced by the delivery rules in AGENTS.md. Assistive technology and physical touch devices stay unverified.

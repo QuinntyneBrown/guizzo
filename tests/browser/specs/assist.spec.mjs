@@ -34,7 +34,7 @@ for (const [name, availability, reason] of [
   ["an unavailable model", "unavailable", "can’t run the on-device model"],
   ["a throwing availability()", "throws", "could not say"],
 ]) {
-  test(`L2-045#1 with ${name} the reason is given and planning by hand works`, async ({ app, page }) => {
+  test(`L2-045#1 with ${name} the reason is given and planning by hand works (CT-16)`, async ({ app, page }) => {
     if (availability) await installModel(page, { availability });
     else await page.addInitScript(() => Object.defineProperty(window, "LanguageModel", { value: undefined }));
     await base(app);

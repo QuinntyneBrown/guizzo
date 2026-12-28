@@ -63,6 +63,12 @@ home-network tablets, not client tokens, and Guizzo does not call them.
 the response. The installed `tutti --version` reports 0.1.254; no authenticated
 request was made, so live behaviour at this version stays unverified.
 
+**0.1.254 to 0.1.258.** Compared in source at `fced0e45` on 2026-12-27. The
+client-token routes, job draft and client API reference did not change. The node
+gained a terminal page for paired tablets, which client tokens don't use and
+Guizzo does not call. The installed `tutti --version` reports 0.1.257; no
+authenticated request was made, so live behaviour stays unverified.
+
 ## Allowed routes
 
 **Verified.** A client token reaches these 13 routes and no others. Every other

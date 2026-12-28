@@ -35,7 +35,7 @@ and choose the `docs/` folder.
 
 | Issue | Type | Status |
 | --- | --- | --- |
-| [001 — Guizzo](001-guizzo.md) | Epic | Open |
+| [001 — Guizzo](001-guizzo.md) | Epic | Completed |
 | [002 — Project foundation](002-project-foundation.md) | Slice | Completed |
 | [003 — Magic Patterns project](003-magic-patterns-project.md) | Slice | Completed |
 | [004 — Issues Viewer](004-issues-viewer.md) | Slice | Completed |
@@ -53,7 +53,7 @@ and choose the `docs/` folder.
 | [016 — Prove replay and settlement locally](016-dispatch-proof.md) | Slice | Completed |
 | [017 — Draft with browser assistance](017-local-assist.md) | Slice | Completed |
 | [018 — Review local outcomes and commitments](018-weekly-review.md) | Slice | Completed |
-| [019 — Verify the local workspace](019-workspace-proof.md) | Slice | Open |
+| [019 — Verify the local workspace](019-workspace-proof.md) | Slice | Completed |
 | [020 — Override a recommendation](020-overrides.md) | Slice | Completed |
 | [021 — Track allowance history and freshness](021-window-history.md) | Slice | Completed |
 | [022 — Explain rankings and blocked work](022-action-reasons.md) | Slice | Completed |
@@ -71,3 +71,5 @@ and choose the `docs/` folder.
 | [034 — Stop, cancel, retry and trace dispatches](034-control-jobs.md) | Slice | Completed |
 | [035 — Run a rolling queue and start saved workflows](035-queue-workflows.md) | Slice | Completed |
 | [036 — Protect network access with a passphrase and HTTPS](036-network-sign-in.md) | Slice | Completed |
+| [037 — Meet the limits, wording and build checks](037-limits-wording-pages.md) | Slice | Completed |
+| [038 — Prove the suite and record what is unverified](038-proof-and-gaps.md) | Slice | Completed |

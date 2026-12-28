@@ -1,3 +1,4 @@
+import { Pages } from '../../core/pages';
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -17,6 +18,7 @@ interface EstimateDraft { provider: string; amount: number | null; unit: string 
   styleUrl: './work-item.scss',
 })
 export class WorkItem {
+  readonly pages = new Pages();
   readonly store = inject(Store);
   private readonly params = toSignal(inject(ActivatedRoute).paramMap);
   readonly form = new FormState();

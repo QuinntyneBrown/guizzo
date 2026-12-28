@@ -22,7 +22,8 @@ export class Guizzo {
     // Without the fixture and test token, Guizzo starts as it would for a new owner.
     if (this.fixture !== false) env.GUIZZO_FIXTURE = String(this.server.address().port);
     if (this.fixture !== false && this.envToken !== false) env.GUIZZO_TEST_TOKEN = this.token;
-    delete env.TUTTI_TOKEN;
+    // Settings from the owner's own shell must never point a test at a real Tutti.
+    for (const name of ["TUTTI_TOKEN", "GUIZZO_TUTTI_URL", "GUIZZO_TUTTI_CA"]) delete env[name];
     this.proc = spawn("dotnet", ["api/bin/Debug/net10.0/Guizzo.dll"], { env, stdio: ["ignore", "pipe", "pipe"] });
     let started = "";
     const url = await new Promise((resolve, reject) => {

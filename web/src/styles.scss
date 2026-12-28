@@ -35,3 +35,10 @@ app-root {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* A slow request says so where it can be seen, without taking focus or clicks. */
+.app-busy {
+  position: fixed;
+  inset: var(--space-4) var(--space-4) auto auto;
+  pointer-events: none;
+}

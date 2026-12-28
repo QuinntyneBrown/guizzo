@@ -21,7 +21,7 @@
   <section class="panel" aria-label="Unlinked ideas">
     <h2>Unlinked ideas</h2>
     <ul class="list">
-      @for (item of ideas(); track item.id) {
+      @for (item of pages.of('ideas', ideas()); track item.id) {
         <li>
           <span class="list__text">
             <a [routerLink]="['/work', item.id]">{{ item.title }}</a><br />
@@ -40,6 +40,9 @@
         </li>
       }
     </ul>
+    @if (pages.more('ideas', ideas())) {
+      <button type="button" class="btn btn--small" (click)="pages.next('ideas')">Show more</button>
+    }
   </section>
 </div>
 

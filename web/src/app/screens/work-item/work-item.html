@@ -95,7 +95,7 @@
                   <li><span class="list__text">{{ artifact }}</span></li>
                 }
               </ul>
-              <p><a routerLink="/jobs" [queryParams]="{ id: job.id }">Open the job and its output</a></p>
+              <div class="row"><a class="btn btn--small" routerLink="/jobs" [queryParams]="{ id: job.id }">Open the job and its output</a></div>
               @if (job.status === 'succeeded') {
                 <fieldset class="fieldset">
                   <legend><strong>Accept each check</strong></legend>
@@ -119,10 +119,13 @@
       <section class="panel" aria-label="History">
         <h2>History</h2>
         <ul class="list">
-          @for (entry of history(); track entry.id) {
+          @for (entry of pages.of('history', history()); track entry.id) {
             <li><span class="list__text">{{ entry.text }} · <span class="small muted">{{ store.when(entry.at) }}</span></span></li>
           }
         </ul>
+        @if (pages.more('history', history())) {
+          <button type="button" class="btn btn--small" (click)="pages.next('history')">Show more</button>
+        }
       </section>
     </div>
 
@@ -207,7 +210,7 @@
             </div>
             <fieldset class="fieldset" [attr.aria-invalid]="form.errors()['dependencies'] ? 'true' : null" tabindex="-1">
               <legend><strong>Depends on</strong></legend>
-              @for (other of others(item); track other.id) {
+              @for (other of pages.of('dependencies', others(item)); track other.id) {
                 <label class="check">
                   <input type="checkbox" [checked]="draft.dependencies.includes(other.id)"
                     (change)="toggle(draft.dependencies, other.id, $any($event.target).checked)" />
@@ -218,6 +221,9 @@
               }
               <p class="field__error" role="alert">{{ form.errors()['dependencies'] }}</p>
             </fieldset>
+            @if (pages.more('dependencies', others(item))) {
+              <button type="button" class="btn btn--small" (click)="pages.next('dependencies')">Show more</button>
+            }
             <div class="field" [class.field--invalid]="form.errors()['repository']">
               <label class="field__label" for="work-repository">Repository</label>
               <input class="field__input" id="work-repository" name="repository" [(ngModel)]="draft.repository"

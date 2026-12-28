@@ -1,3 +1,4 @@
+import { Pages } from '../../core/pages';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -13,6 +14,7 @@ import { Tide } from '../../shared/tide/tide';
   styleUrl: './next-action.scss',
 })
 export class NextAction {
+  readonly pages = new Pages();
   readonly store = inject(Store);
   readonly form = new FormState();
   readonly dialog = signal<'pin' | 'defer' | 'decline' | 'remove-sample' | null>(null);
