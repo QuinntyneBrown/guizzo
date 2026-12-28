@@ -6,9 +6,11 @@ subscription can do it before reset?”
 
 ## Status
 
-Guizzo runs locally as an Angular and ASP.NET Core application with SQLite.
-It supports goals, check-ins, request-based planning, manual capacity, local drafts
-and weekly commitments. Manual dispatch is disabled by default. Reserve simulations, weekly metrics and the roadmap run locally. The complete product remains in development.
+Guizzo runs locally as an Angular and ASP.NET Core application with SQLite. Its
+screens follow the [HTML mocks](docs/mocks/README.md). Many requirements still
+lack browser evidence, so treat anything not covered by `npm run atdd` as
+unproven. The delivery state is tracked in the
+[product epic](docs/issues/001-guizzo.md).
 
 ### Quick start
 
@@ -21,38 +23,29 @@ npm start
 ```
 
 Open <http://127.0.0.1:5168>. The workspace starts empty and persists in
-`guizzo.db`. Choose **Load sample** before entering anything to explore the four
-providers, then **Remove sample** for a clean start. Stop with Ctrl+C.
+`guizzo.db`. A database from an earlier version is upgraded on a copy, so a
+failed upgrade leaves it unchanged. Choose **Explore with sample data** to try the
+four providers, then **Settings → Remove sample data** for a clean start. Stop
+with Ctrl+C.
 
-For a manual plan, save a goal and enter a signed-in account with a future reset
-under Capacity. Open Work and inbox, link the goal and account, enter a positive
-contribution and estimate, add acceptance checks, mark Ready and save. Approve
-the item to see whether it fits. No Tutti token or model is required.
+For your own plan, create a goal under **Goals**, then add an account and its
+windows under **Capacity**. Capture work under **Inbox** or **Plan**, link it to
+the goal, add a provider estimate, an effort and an acceptance check, mark it
+Ready and approve it. No Tutti token or model is required.
 
 ### Optional local Tutti connection
 
-The server accepts only an HTTPS origin at the literal loopback address
-`127.0.0.1` for Tutti. Configure `GUIZZO_TUTTI_URL` with that origin,
-`GUIZZO_TUTTI_CA` with the local path to Tutti's public CA certificate and
-`TUTTI_TOKEN` with a dedicated client token in the server environment.
-Keep credentials out of files in this repository. Restart Guizzo and use
-**Test local connection** to check the client name. No job is submitted by this check.
+Under **Settings → Tutti connection**, enter the HTTPS address and, if needed,
+the path to Tutti's certificate authority. Add a dedicated client token there, or
+set `TUTTI_TOKEN` in the server environment. A token saved in Settings is stored
+beside the database, protected by your Windows account, and is never sent to the
+browser. **Test connection** checks the client name and submits no job.
 
-Leave `GUIZZO_ENABLE_LOCAL_DISPATCH` unset for planning. The optional manual
-path requires that switch set to `1` and exact matches for
-`GUIZZO_ALLOWED_PROVIDER`, `GUIZZO_ALLOWED_ACCOUNT`,
-`GUIZZO_ALLOWED_REPOSITORY` and `GUIZZO_ALLOWED_REF`. Confirm the
-profile's actual sign-in and included allowance before sending. Tutti can
-pin the profile but cannot enforce the account or the request estimate.
-The local agent may modify files and consume allowance. Review the exact
-request before confirming. Only one open job is allowed. The current path
-uses a test job with a 30-minute limit and publication off.
-
-Use **Refresh job** to read the status. Check the reported agent and result
-before accepting evidence. Request settlements use unconfirmed estimates.
-An uncertain submission retains its reservation. Check the original job
-in Tutti. Automatic recovery, cancellation, rolling queues, saved workflows
-and live account attribution remain incomplete.
+Sending is manual unless you turn on the queue. Review the exact request before
+you send it. Confirm the provider profile's sign-in and allowance first, because
+Tutti cannot enforce the account or your estimate, and the agent may modify files
+and consume allowance. An uncertain submission keeps its reservation until you
+resolve it under **Jobs**. No test or example uses a live Tutti service.
 
 ### Works today
 

@@ -1,0 +1,91 @@
+<div class="page">
+  <div class="page__head">
+    <h1>Inbox</h1>
+    <a class="btn" routerLink="/plan">Back to the plan</a>
+  </div>
+  <section class="panel" aria-label="Capture an idea">
+    <h2>Capture an idea</h2>
+    <form class="form" (ngSubmit)="capture()" novalidate>
+      <div class="field" [class.field--invalid]="form.errors()['title']">
+        <label class="field__label" for="idea">Idea</label>
+        <input class="field__input" id="idea" name="idea" [(ngModel)]="idea"
+          [attr.aria-invalid]="!!form.errors()['title']" aria-describedby="idea-error" />
+        <p class="field__error" id="idea-error">{{ form.errors()['title'] }}</p>
+      </div>
+      @if (!linking() && form.message()) {
+        <p class="field__error" role="alert">{{ form.message() }}</p>
+      }
+      <div class="form__actions"><button class="btn btn--primary" [disabled]="store.busy()">Save idea</button></div>
+    </form>
+  </section>
+  <section class="panel" aria-label="Unlinked ideas">
+    <h2>Unlinked ideas</h2>
+    <ul class="list">
+      @for (item of ideas(); track item.id) {
+        <li>
+          <span class="list__text">
+            <a [routerLink]="['/work', item.id]">{{ item.title }}</a><br />
+            <span class="small muted">Unlinked. Never sent.</span>
+          </span>
+          <button type="button" class="btn btn--small" [attr.aria-label]="'Link to a goal: ' + item.title" (click)="openLink(item)">
+            Link to a goal
+          </button>
+        </li>
+      } @empty {
+        <li><span class="list__text muted">Ideas with no goal wait here. They are never sent. Capture one above.</span></li>
+      }
+    </ul>
+  </section>
+</div>
+
+@if (linking(); as item) {
+  <app-dialog heading="Turn idea into work" (closed)="linking.set(null)">
+    <p><strong>{{ item.title }}</strong></p>
+    @if (!data().features.length) {
+      <p>Add a milestone and a feature first, then link this idea to the feature.</p>
+      <a class="btn" routerLink="/plan" [queryParams]="{ milestones: '1' }">Manage milestones</a>
+    } @else {
+      <form class="form" (ngSubmit)="add()" novalidate>
+        <div class="field">
+          <label class="field__label" for="link-feature">Feature</label>
+          <select class="field__input" id="link-feature" name="feature" [(ngModel)]="link.featureId">
+            @for (feature of data().features; track feature.id) {
+              <option [value]="feature.id">{{ featureName(feature.id) }}</option>
+            }
+          </select>
+        </div>
+        <div class="field" [class.field--invalid]="form.errors()['contribution']">
+          <label class="field__label" for="link-contribution">Goal contribution, 0 to 3</label>
+          <input class="field__input" id="link-contribution" name="contribution" type="number" min="0" max="3" [(ngModel)]="link.contribution"
+            [attr.aria-invalid]="!!form.errors()['contribution']" />
+          <p class="field__error">{{ form.errors()['contribution'] }}</p>
+        </div>
+        <div class="field" [class.field--invalid]="form.errors()['value']">
+          <label class="field__label" for="link-value">Value, 1 to 5</label>
+          <input class="field__input" id="link-value" name="value" type="number" min="1" max="5" [(ngModel)]="link.value"
+            [attr.aria-invalid]="!!form.errors()['value']" />
+          <p class="field__error">{{ form.errors()['value'] }}</p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="link-effort">Effort points</label>
+          <select class="field__input" id="link-effort" name="effort" [(ngModel)]="link.effort">
+            @for (points of [1, 2, 3, 5, 8]; track points) {
+              <option [ngValue]="points">{{ points }}</option>
+            }
+          </select>
+        </div>
+        <div class="field" [class.field--invalid]="form.errors()['checks']">
+          <label class="field__label" for="link-check">Acceptance check</label>
+          <input class="field__input" id="link-check" name="check" [(ngModel)]="link.check"
+            [attr.aria-invalid]="!!form.errors()['checks']" />
+          <p class="field__error">{{ form.errors()['checks'] }}</p>
+        </div>
+        <p class="field__error" role="alert">{{ form.message() }}</p>
+        <div class="form__actions">
+          <button class="btn btn--primary" [disabled]="store.busy()">Add to feature</button>
+          <button type="button" class="btn" (click)="linking.set(null)">Cancel</button>
+        </div>
+      </form>
+    }
+  </app-dialog>
+}

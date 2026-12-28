@@ -1,0 +1,211 @@
+<div class="page">
+  <div class="page__head">
+    <h1>Jobs</h1>
+    <div class="row">
+      <a class="btn btn--quiet" routerLink="/queue">Queue and workflows</a>
+      @if (data().settings.stopped) {
+        <button type="button" class="btn" (click)="stop(false)">Resume dispatch</button>
+      } @else {
+        <button type="button" class="btn" (click)="ask('stop')">Stop dispatch</button>
+      }
+    </div>
+  </div>
+
+  @if (data().settings.stopped) {
+    <div class="note note--warning" role="status"><strong>Dispatch is stopped. Running jobs continue.</strong></div>
+  }
+  @if (data().connection.halted; as halted) {
+    <div class="note note--danger" role="status">
+      <strong>{{ halted }}</strong>
+      <p>Jobs already sent may still be running. {{ data().connection.remedy }}</p>
+      <p>Last successful contact: {{ data().connection.lastContact ? store.when(data().connection.lastContact) : 'never' }}.</p>
+      <a class="btn btn--small" routerLink="/settings">Open settings</a>
+    </div>
+  }
+  @if (!dialog() && form.message()) {
+    <div class="note note--danger" role="alert"><p>{{ form.message() }}</p></div>
+  }
+
+  @if (selected(); as job) {
+    <section class="panel" [attr.aria-label]="title(job)">
+      <div class="row row--between">
+        <h2>{{ title(job) }}</h2>
+        <span class="status">{{ job.label }}</span>
+      </div>
+      @if (job.error) {
+        <div class="note note--warning" role="status"><p>{{ job.error }}</p></div>
+      }
+      @if (job.retryAt) {
+        <p>Guizzo tries again after {{ store.when(job.retryAt) }}.</p>
+      }
+      @if (waiting(job); as waiting) {
+        <div class="note" role="status">
+          <strong>Waiting: {{ waiting.reason }}.</strong>
+          <p>{{ waiting.remedy }}</p>
+          @if (job.waitingUntil) {
+            <p>It starts not before about then: {{ store.when(job.waitingUntil) }}.</p>
+          }
+        </div>
+      }
+      @if (data().cancelAdvised.includes(job.id)) {
+        <div class="note note--warning" role="status">
+          <strong>Its approval was removed or its window closed while it waits. Cancel it?</strong>
+          <button type="button" class="btn btn--small" (click)="ask('cancel')">Cancel this waiting job</button>
+        </div>
+      }
+      @if (job.cancelRequested && open(job)) {
+        <p role="status">Cancelling. Capacity stays held until a final status is read.</p>
+      }
+      @if (job.substituted) {
+        <div class="note note--warning" role="status">
+          <strong>A different agent ran: {{ job.agent }} instead of {{ job.provider }}.</strong>
+          <p>Guizzo didn’t choose it. A substitute outside your approved providers needs a new approval and a new dispatch.</p>
+          @if (!job.substitutionAcknowledged) {
+            <button type="button" class="btn btn--small" (click)="acknowledge(job)">I’ve seen this</button>
+          }
+        </div>
+      }
+      @if (job.status === 'succeeded') {
+        <p role="status">The agent finished. Check the evidence before closing the work.</p>
+      }
+      <dl class="facts">
+        <div><dt>Dispatch</dt><dd>gz-{{ job.id }}</dd></div>
+        <div><dt>Job</dt><dd>{{ job.jobId ?? 'not confirmed' }}</dd></div>
+        <div><dt>Requested agent</dt><dd>{{ job.provider }}</dd></div>
+        <div><dt>Actual agent</dt><dd>{{ job.agent ?? 'unknown' }}</dd></div>
+        <div><dt>Held or used</dt><dd>{{ used(job) }}</dd></div>
+        <div><dt>Tokens</dt><dd>{{ tokens(job) }}</dd></div>
+        <div><dt>Turns</dt><dd>{{ job.turns ?? 'not reported' }}</dd></div>
+        <div><dt>Cost</dt><dd>{{ cost(job) }}</dd></div>
+        <div><dt>Sent</dt><dd>{{ job.origin === 'queue' ? 'By the queue' : 'By you' }}, {{ store.when(job.firstSentAt) }}</dd></div>
+      </dl>
+      <div class="row">
+        @if (job.status === 'succeeded') {
+          <a class="btn btn--primary" [routerLink]="['/work', job.itemId]">Review evidence</a>
+        }
+        @if (job.jobId && open(job) && !job.cancelRequested) {
+          <button type="button" class="btn btn--danger" (click)="ask('cancel')">Cancel job</button>
+        }
+        @if (open(job)) {
+          <button type="button" class="btn" (click)="refresh(job)">Read now</button>
+        }
+        @if (['ambiguous', 'unknown', 'defect', 'pending'].includes(job.status)) {
+          <button type="button" class="btn" (click)="ask('resolve')">Resolve</button>
+        }
+        @if (job.status !== 'succeeded' && job.status !== 'closed') {
+          <button type="button" class="btn" (click)="ask('retry')">Retry</button>
+        }
+        <button type="button" class="btn" (click)="openHistory(job)">History</button>
+        <a class="btn btn--quiet" routerLink="/jobs">All jobs</a>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Output">
+      <h2>Output</h2>
+      <p class="small muted">From the agent. Shown as text and never run.</p>
+      @if (job.summary) {
+        <p>{{ job.summary }}</p>
+      }
+      <pre class="code" tabindex="0" aria-label="Job output">{{ job.output.length ? job.output.join('\n') : 'Not available.' }}</pre>
+      @if (job.artifacts.length) {
+        <h3>Artifacts</h3>
+        <ul class="list">
+          @for (artifact of job.artifacts; track $index) {
+            <li><span class="list__text">{{ artifact }}</span></li>
+          }
+        </ul>
+      }
+    </section>
+  } @else {
+    <section class="panel" aria-label="Recent dispatches">
+      <h2>Recent dispatches</h2>
+      <ul class="list">
+        @for (job of data().dispatches.slice(0, shown()); track job.id) {
+          <li>
+            <span class="list__text">{{ title(job) }}</span>
+            <span class="status">{{ state(job) }}</span>
+            <a class="btn btn--small" routerLink="/jobs" [queryParams]="{ id: job.id }" [attr.aria-label]="'Open ' + title(job)">Open</a>
+          </li>
+        } @empty {
+          <li>
+            <span class="list__text">Jobs you send appear here with their status, output and usage.</span>
+            <a class="btn btn--small" routerLink="/">See what’s next</a>
+          </li>
+        }
+      </ul>
+      @if (data().dispatches.length > shown()) {
+        <button type="button" class="btn" (click)="shown.set(shown() + 100)">Show more</button>
+      }
+    </section>
+  }
+</div>
+
+@switch (dialog()) {
+  @case ('stop') {
+    <app-dialog heading="Stop dispatch?" (closed)="dialog.set(null)">
+      <p>Nothing new will be sent. Jobs already running continue. Cancel those one by one.</p>
+      <div class="form__actions">
+        <button type="button" class="btn btn--primary" [disabled]="store.busy()" (click)="stop(true)">Stop dispatch</button>
+        <button type="button" class="btn" (click)="dialog.set(null)">Keep sending</button>
+      </div>
+    </app-dialog>
+  }
+  @case ('cancel') {
+    <app-dialog heading="Cancel this job?" (closed)="dialog.set(null)">
+      <p>Guizzo asks Tutti to cancel gz-{{ selected()!.id }} once. Capacity already used is not returned.</p>
+      <p class="field__error" role="alert">{{ form.message() }}</p>
+      <div class="form__actions">
+        <button type="button" class="btn btn--danger" [disabled]="store.busy()" (click)="cancel(selected()!)">Cancel job</button>
+        <button type="button" class="btn" (click)="dialog.set(null)">Keep running</button>
+      </div>
+    </app-dialog>
+  }
+  @case ('retry') {
+    <app-dialog heading="Approve a retry" (closed)="dialog.set(null)">
+      <p>A retry is a new dispatch with its own hold and approval. The earlier record stays unchanged.</p>
+      <p class="field__error" role="alert">{{ form.errors()['dispatch'] ?? form.errors()['item'] ?? form.message() }}</p>
+      <div class="form__actions">
+        <button type="button" class="btn btn--primary" [disabled]="store.busy()" (click)="retry(selected()!)">Approve and preview</button>
+        <button type="button" class="btn" (click)="dialog.set(null)">Cancel</button>
+      </div>
+    </app-dialog>
+  }
+  @case ('resolve') {
+    <app-dialog heading="Decide what happened" (closed)="dialog.set(null)">
+      <p>Check Tutti for a job titled [gz-{{ selected()!.id }}] first.</p>
+      <form class="form" (ngSubmit)="resolve(selected()!)">
+        <div class="field">
+          <label class="field__label" for="resolve-outcome">What happened</label>
+          <select class="field__input" id="resolve-outcome" name="outcome" [(ngModel)]="outcome">
+            <option value="did-not-run">No job ran: release the hold</option>
+            <option value="ran">It ran: record usage</option>
+            <option value="hold">Keep holding</option>
+          </select>
+        </div>
+        @if (outcome === 'ran') {
+          <div class="field" [class.field--invalid]="form.errors()['amount']">
+            <label class="field__label" for="resolve-amount">Amount used, if you know it</label>
+            <input class="field__input" id="resolve-amount" name="amount" type="number" min="0" step="any" [(ngModel)]="amount"
+              [attr.aria-invalid]="!!form.errors()['amount']" aria-describedby="resolve-error" />
+            <p class="field__error" id="resolve-error">{{ form.errors()['amount'] }}</p>
+          </div>
+        }
+        <p class="field__error" role="alert">{{ form.message() }}</p>
+        <div class="form__actions">
+          <button class="btn btn--primary" [disabled]="store.busy()">Record decision</button>
+          <button type="button" class="btn" (click)="dialog.set(null)">Decide later</button>
+        </div>
+      </form>
+    </app-dialog>
+  }
+  @case ('history') {
+    <app-dialog [heading]="'History of gz-' + selected()!.id" (closed)="dialog.set(null)">
+      <ol class="list" aria-label="Events">
+        @for (entry of history(); track $index) {
+          <li><span class="list__text">{{ store.when(entry.at) }} · {{ entry.actor }} · {{ entry.event }}: {{ entry.outcome }}</span></li>
+        }
+      </ol>
+      <p class="small muted">Records can’t be edited. No token is stored in them.</p>
+    </app-dialog>
+  }
+}

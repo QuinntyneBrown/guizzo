@@ -1,0 +1,222 @@
+<div class="page">
+  <div class="page__head"><h1>Settings</h1></div>
+  <div class="grid grid--2">
+    <section class="panel" aria-label="Tutti connection">
+      <div class="row row--between">
+        <h2>Tutti connection</h2>
+        <span class="status">{{ data().connection.tokenSet ? 'Token set' : 'Not set' }}</span>
+      </div>
+      @if (test(); as result) {
+        @if (result.ok) {
+          <div class="note note--success" role="status"><strong>Connected as client “{{ result.clientName }}”.</strong></div>
+        } @else {
+          <div class="note note--danger" role="alert"><strong>{{ result.failure }} {{ result.remedy }}</strong></div>
+        }
+      } @else if (data().connection.halted) {
+        <div class="note note--danger" role="alert"><strong>{{ data().connection.halted }} {{ data().connection.remedy }}</strong></div>
+      } @else if (!data().connection.configured) {
+        <div class="note" role="status"><strong>Not configured. Planning works; sending is off.</strong></div>
+      }
+      <form class="form" (ngSubmit)="saveConnection()" novalidate>
+        <div class="field" [class.field--invalid]="connectionForm.errors()['address']">
+          <label class="field__label" for="tutti-address">Address</label>
+          <input class="field__input" id="tutti-address" name="address" [(ngModel)]="connection.address"
+            [attr.aria-invalid]="!!connectionForm.errors()['address']" />
+          <p class="field__error">{{ connectionForm.errors()['address'] }}</p>
+        </div>
+        <div class="field" [class.field--invalid]="connectionForm.errors()['authority']">
+          <label class="field__label" for="tutti-authority">Certificate authority file</label>
+          <input class="field__input" id="tutti-authority" name="authority" [(ngModel)]="connection.authority"
+            [attr.aria-invalid]="!!connectionForm.errors()['authority']" />
+          <p class="field__error">{{ connectionForm.errors()['authority'] }}</p>
+        </div>
+        <div class="field" [class.field--invalid]="connectionForm.errors()['callbackUrl']">
+          <label class="field__label" for="callback-url">Callback address (optional)</label>
+          <input class="field__input" id="callback-url" name="callbackUrl" [(ngModel)]="connection.callbackUrl"
+            [attr.aria-invalid]="!!connectionForm.errors()['callbackUrl']" />
+          <p class="field__error">{{ connectionForm.errors()['callbackUrl'] }}</p>
+        </div>
+        @if (connection.callbackUrl) {
+          <div class="field" [class.field--invalid]="connectionForm.errors()['callbackSecret']">
+            <label class="field__label" for="callback-secret">Callback secret</label>
+            <input class="field__input" id="callback-secret" name="callbackSecret" type="password" autocomplete="off"
+              [(ngModel)]="connection.callbackSecret" [attr.aria-invalid]="!!connectionForm.errors()['callbackSecret']" />
+            <p class="field__error">{{ connectionForm.errors()['callbackSecret'] }}</p>
+          </div>
+        }
+        <p class="field__error" role="alert">{{ connectionForm.errors()['connection'] ?? connectionForm.message() }}</p>
+        <div class="form__actions">
+          <button class="btn btn--primary" [disabled]="store.busy()">Save connection</button>
+          <button type="button" class="btn" [disabled]="store.busy()" (click)="testConnection()">
+            {{ testing() ? 'Testing…' : 'Test connection' }}
+          </button>
+          <button type="button" class="btn" (click)="openToken()">{{ data().connection.tokenSet ? 'Replace token' : 'Add token' }}</button>
+          @if (data().connection.tokenSet) {
+            <button type="button" class="btn btn--danger" (click)="dialog.set('remove-token')">Remove token</button>
+          }
+        </div>
+      </form>
+    </section>
+
+    <section class="panel" aria-label="Other devices">
+      <div class="row row--between">
+        <h2>Other devices</h2>
+        <span class="status">{{ data().settings.access.enabled ? 'On' : 'This computer only' }}</span>
+      </div>
+      <form class="form" (ngSubmit)="saveAccess(true)" novalidate>
+        <div class="field" [class.field--invalid]="accessForm.errors()['passphrase']">
+          <label class="field__label" for="passphrase">Passphrase</label>
+          <input class="field__input" id="passphrase" name="passphrase" type="password" autocomplete="new-password"
+            [(ngModel)]="access.passphrase" [attr.aria-invalid]="!!accessForm.errors()['passphrase']" aria-describedby="passphrase-help" />
+          <span class="field__hint" id="passphrase-help">
+            At least 12 characters.{{ data().settings.access.passphraseSet ? ' Leave empty to keep the current one.' : '' }}
+          </span>
+          <p class="field__error">{{ accessForm.errors()['passphrase'] }}</p>
+        </div>
+        <div class="field" [class.field--invalid]="accessForm.errors()['certificate']">
+          <label class="field__label" for="certificate">HTTPS certificate file</label>
+          <input class="field__input" id="certificate" name="certificate" [(ngModel)]="access.certificate"
+            [attr.aria-invalid]="!!accessForm.errors()['certificate']" />
+          <p class="field__error">{{ accessForm.errors()['certificate'] }}</p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="certificate-key">Certificate key file</label>
+          <input class="field__input" id="certificate-key" name="certificateKey" [(ngModel)]="access.certificateKey" />
+        </div>
+        <div class="field" [class.field--invalid]="accessForm.errors()['host']">
+          <label class="field__label" for="host">Name other devices use</label>
+          <input class="field__input" id="host" name="host" [(ngModel)]="access.host" [attr.aria-invalid]="!!accessForm.errors()['host']" />
+          <p class="field__error">{{ accessForm.errors()['host'] }}</p>
+        </div>
+        <div class="field" [class.field--invalid]="accessForm.errors()['port']">
+          <label class="field__label" for="port">Port</label>
+          <input class="field__input" id="port" name="port" type="number" [(ngModel)]="access.port" />
+          <p class="field__error">{{ accessForm.errors()['port'] }}</p>
+        </div>
+        <p class="field__error" role="alert">{{ accessForm.message() }}</p>
+        <div class="form__actions">
+          @if (data().settings.access.enabled) {
+            <button type="button" class="btn btn--danger" [disabled]="store.busy()" (click)="saveAccess(false)">Turn off network access</button>
+            <button type="button" class="btn" (click)="signOut()">Sign out</button>
+          } @else {
+            <button class="btn" [disabled]="store.busy()">Allow phones and tablets</button>
+          }
+        </div>
+      </form>
+    </section>
+
+    <section class="panel" aria-label="Limits and preferences">
+      <h2>Limits and preferences</h2>
+      <div class="field">
+        <label class="field__label" for="theme">Theme</label>
+        <select class="field__input" id="theme" [ngModel]="theme.choice()" (ngModelChange)="theme.set($event)">
+          <option value="system">Follow system</option><option value="light">Light</option><option value="dark">Dark</option>
+        </select>
+      </div>
+      <form class="form" (ngSubmit)="savePreferences()" novalidate>
+        <div class="field" [class.field--invalid]="preferencesForm.errors()['zone']">
+          <label class="field__label" for="zone">Time zone</label>
+          <select class="field__input" id="zone" name="zone" [(ngModel)]="preferences.zone">
+            <option value="UTC">UTC</option>
+            @for (zone of zones; track zone) {
+              <option [value]="zone">{{ zone }}</option>
+            }
+          </select>
+          <p class="field__error">{{ preferencesForm.errors()['zone'] }}</p>
+        </div>
+        <fieldset class="fieldset">
+          <legend><strong>Providers you use</strong></legend>
+          @for (provider of data().providers; track provider.id) {
+            <label class="check">
+              <input type="checkbox" [checked]="preferences.providers.includes(provider.id)"
+                (change)="toggle(provider.id, $any($event.target).checked)" />
+              <span>{{ provider.name }}</span>
+            </label>
+          }
+        </fieldset>
+        <div class="field" [class.field--invalid]="preferencesForm.errors()['freshHours']">
+          <label class="field__label" for="fresh">Treat a figure as stale after, hours</label>
+          <input class="field__input" id="fresh" name="freshHours" type="number" [(ngModel)]="preferences.freshHours"
+            [attr.aria-invalid]="!!preferencesForm.errors()['freshHours']" />
+          <p class="field__error">{{ preferencesForm.errors()['freshHours'] }}</p>
+        </div>
+        <div class="field" [class.field--invalid]="preferencesForm.errors()['maxTimeSeconds']">
+          <label class="field__label" for="minutes">Longest job, minutes</label>
+          <input class="field__input" id="minutes" name="minutes" type="number" [(ngModel)]="preferences.minutes"
+            [attr.aria-invalid]="!!preferencesForm.errors()['maxTimeSeconds']" />
+          <p class="field__error">{{ preferencesForm.errors()['maxTimeSeconds'] }}</p>
+        </div>
+        <div class="field" [class.field--invalid]="preferencesForm.errors()['maxCost']">
+          <label class="field__label" for="cost">Highest estimated cost per job</label>
+          <input class="field__input" id="cost" name="maxCost" type="number" step="any" [(ngModel)]="preferences.maxCost"
+            [attr.aria-invalid]="!!preferencesForm.errors()['maxCost']" />
+          <p class="field__error">{{ preferencesForm.errors()['maxCost'] }}</p>
+        </div>
+        <div class="field" [class.field--invalid]="preferencesForm.errors()['concurrency']">
+          <label class="field__label" for="concurrency">Jobs at once</label>
+          <input class="field__input" id="concurrency" name="concurrency" type="number" [(ngModel)]="preferences.concurrency"
+            [attr.aria-invalid]="!!preferencesForm.errors()['concurrency']" />
+          <p class="field__error">{{ preferencesForm.errors()['concurrency'] }}</p>
+        </div>
+        <p>Paid overages can’t be enabled in Guizzo.</p>
+        <p class="field__error" role="alert">{{ preferencesForm.message() }}</p>
+        <div class="form__actions"><button class="btn btn--primary" [disabled]="store.busy()">Save preferences</button></div>
+      </form>
+    </section>
+
+    <section class="panel" aria-label="Data">
+      <h2>Data</h2>
+      <p>Stored on this computer. History and audit records are kept.</p>
+      @if (data().sample) {
+        <p role="status">Sample data is loaded and can never be sent.</p>
+      }
+      <div class="row">
+        @if (data().sample) {
+          <button type="button" class="btn" (click)="dialog.set('remove-sample')">Remove sample data</button>
+        }
+        <a class="btn btn--quiet" routerLink="/assist">On-device model</a>
+      </div>
+    </section>
+  </div>
+</div>
+
+@switch (dialog()) {
+  @case ('token') {
+    <app-dialog heading="Replace the Tutti token" (closed)="dialog.set(null); token = ''">
+      <form class="form" (ngSubmit)="saveToken()" novalidate>
+        <div class="field" [class.field--invalid]="tokenForm.errors()['token']">
+          <label class="field__label" for="token">New client token</label>
+          <input class="field__input" id="token" name="token" type="password" autocomplete="off" [(ngModel)]="token"
+            [attr.aria-invalid]="!!tokenForm.errors()['token']" aria-describedby="token-help" />
+          <span class="field__hint" id="token-help">Stored on the server. It is never shown again or sent to this browser.</span>
+          <p class="field__error">{{ tokenForm.errors()['token'] }}</p>
+        </div>
+        <p class="field__error" role="alert">{{ tokenForm.message() }}</p>
+        <div class="form__actions">
+          <button class="btn btn--primary" [disabled]="store.busy()">Save token</button>
+          <button type="button" class="btn" (click)="dialog.set(null); token = ''">Cancel</button>
+        </div>
+      </form>
+    </app-dialog>
+  }
+  @case ('remove-token') {
+    <app-dialog heading="Remove the token?" (closed)="dialog.set(null)">
+      <p>Planning keeps working. Nothing can be sent or followed until you add a token.</p>
+      <p class="field__error" role="alert">{{ tokenForm.message() }}</p>
+      <div class="form__actions">
+        <button type="button" class="btn btn--danger" [disabled]="store.busy()" (click)="removeToken()">Remove token</button>
+        <button type="button" class="btn" (click)="dialog.set(null)">Keep it</button>
+      </div>
+    </app-dialog>
+  }
+  @case ('remove-sample') {
+    <app-dialog heading="Remove sample data?" (closed)="dialog.set(null)">
+      <p>Only sample records are removed. Anything you added stays.</p>
+      <p class="field__error" role="alert">{{ preferencesForm.message() }}</p>
+      <div class="form__actions">
+        <button type="button" class="btn btn--danger" [disabled]="store.busy()" (click)="removeSample()">Remove sample data</button>
+        <button type="button" class="btn" (click)="dialog.set(null)">Keep it</button>
+      </div>
+    </app-dialog>
+  }
+}

@@ -1,0 +1,9 @@
+:host {
+  display: block;
+}
+
+/* The exact bytes that are sent, wrapped rather than reformatted. */
+.code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

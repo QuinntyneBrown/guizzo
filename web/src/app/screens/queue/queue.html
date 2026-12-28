@@ -1,0 +1,183 @@
+<div class="page">
+  <div class="page__head"><h1>Queue and workflows</h1></div>
+  @if (!dialog() && form.message()) {
+    <div class="note note--danger" role="alert"><p>{{ form.message() }}</p></div>
+  }
+  <div class="grid grid--2">
+    <section class="panel" aria-label="Rolling queue">
+      <div class="row row--between">
+        <h2>Rolling queue</h2>
+        <span class="status">{{ state() }}</span>
+      </div>
+      @if (state() === 'Off') {
+        <p>Manual approval is the default. The queue can send preapproved work inside limits you set.</p>
+        @if (queue().reason) {
+          <p role="status">{{ queue().reason }}</p>
+        }
+        <div class="row">
+          <button type="button" class="btn btn--primary" (click)="openEnable()">Turn on queue</button>
+        </div>
+      } @else {
+        <p role="status">
+          @if (stopped()) {
+            You stopped it. Running jobs continue.
+          } @else {
+            {{ queue().sent }} of {{ queue().maxJobs }} jobs sent, at most {{ queue().maxAmount }} per window.
+            Ends {{ store.when(queue().expires) }}. {{ queue().reason }}
+          }
+        </p>
+        <h3>Will send, in order</h3>
+        <ol class="list">
+          @for (item of upcoming(); track item.id) {
+            <li>
+              <span class="list__text"><a [routerLink]="['/work', item.id]">{{ item.title }}</a>{{ item.note ? ', ' + item.note : '' }}</span>
+            </li>
+          } @empty {
+            <li><span class="list__text muted">No preapproved work is waiting.</span></li>
+          }
+        </ol>
+        <div class="row">
+          @if (stopped()) {
+            <button type="button" class="btn btn--primary" (click)="openEnable()">Set new limits</button>
+          } @else {
+            <button type="button" class="btn btn--danger" [disabled]="store.busy()" (click)="stop()">Stop queue</button>
+          }
+          <button type="button" class="btn" [disabled]="store.busy()" (click)="off()">Turn off</button>
+        </div>
+      }
+    </section>
+    <section class="panel" aria-label="Saved workflows">
+      <h2>Saved workflows</h2>
+      <p>Started only by hand. The queue never starts one.</p>
+      @if (workflows() === undefined) {
+        <p role="status">Asking Tutti…</p>
+      } @else if (workflows() === null) {
+        <p class="muted">Tutti can’t be asked for workflows. Check the connection in Settings.</p>
+        <button type="button" class="btn btn--small" (click)="load()">Retry</button>
+      } @else {
+        <ul class="list">
+          @for (workflow of workflows(); track workflow.id) {
+            <li>
+              <span class="list__text">{{ workflow.title }}<br /><span class="small muted">Provider and usage unknown</span></span>
+              <button type="button" class="btn btn--small" [attr.aria-label]="'Review and start ' + workflow.title" (click)="review(workflow)">
+                Review and start
+              </button>
+            </li>
+          } @empty {
+            <li><span class="list__text muted">Tutti allows no workflow to this client.</span></li>
+          }
+        </ul>
+      }
+    </section>
+    @for (run of data().workflowRuns; track run.id) {
+      <section class="panel" [attr.aria-label]="run.title">
+        <div class="row row--between">
+          <h2>{{ run.title }}</h2>
+          <span class="status">{{ run.status }}</span>
+        </div>
+        @if (run.status === 'Paused') {
+          <div class="note note--warning" role="status"><strong>Continue this run in Tutti. Guizzo can’t approve or cancel it.</strong></div>
+        }
+        <dl class="facts">
+          <div><dt>Provider</dt><dd>unknown</dd></div>
+          <div><dt>Usage</dt><dd>unknown</dd></div>
+          <div><dt>Started</dt><dd>{{ store.when(run.startedAt) }}</dd></div>
+        </dl>
+        <ol class="list">
+          @for (step of steps(run.steps); track step.step) {
+            <li><span class="list__text">{{ step.title }}</span><span>{{ step.status }}</span></li>
+          }
+        </ol>
+      </section>
+    }
+  </div>
+</div>
+
+@switch (dialog()) {
+  @case ('enable') {
+    <app-dialog heading="Turn on the rolling queue" (closed)="dialog.set(null)">
+      <form class="form" (ngSubmit)="enable()" novalidate>
+        <fieldset class="fieldset" [attr.aria-invalid]="form.errors()['providers'] ? 'true' : null" tabindex="-1">
+          <legend><strong>Allowed providers</strong></legend>
+          @for (provider of data().providers; track provider.id) {
+            <label class="check">
+              <input type="checkbox" (change)="toggle(limits.providers, provider.id, $any($event.target).checked)" />
+              <span>Allow {{ provider.id }}</span>
+            </label>
+          }
+          <p class="field__error">{{ form.errors()['providers'] }}</p>
+        </fieldset>
+        <fieldset class="fieldset">
+          <legend><strong>Allowed repositories</strong></legend>
+          @for (repository of repositories(); track repository) {
+            <label class="check">
+              <input type="checkbox" (change)="toggle(limits.repositories, repository, $any($event.target).checked)" />
+              <span>Allow {{ repository }}</span>
+            </label>
+          } @empty {
+            <p class="muted">No work names a repository.</p>
+          }
+        </fieldset>
+        <div class="field" [class.field--invalid]="form.errors()['maxJobs']">
+          <label class="field__label" for="queue-jobs">Maximum jobs</label>
+          <input class="field__input" id="queue-jobs" name="maxJobs" type="number" min="1" [(ngModel)]="limits.maxJobs"
+            [attr.aria-invalid]="!!form.errors()['maxJobs']" />
+          <p class="field__error">{{ form.errors()['maxJobs'] }}</p>
+        </div>
+        <div class="field" [class.field--invalid]="form.errors()['maxAmount']">
+          <label class="field__label" for="queue-amount">Maximum per window, in the window’s unit</label>
+          <input class="field__input" id="queue-amount" name="maxAmount" type="number" step="any" [(ngModel)]="limits.maxAmount"
+            [attr.aria-invalid]="!!form.errors()['maxAmount']" />
+          <p class="field__error">{{ form.errors()['maxAmount'] }}</p>
+        </div>
+        <div class="field" [class.field--invalid]="form.errors()['concurrency']">
+          <label class="field__label" for="queue-concurrency">Jobs at once</label>
+          <input class="field__input" id="queue-concurrency" name="concurrency" type="number" min="1" max="10" [(ngModel)]="limits.concurrency"
+            [attr.aria-invalid]="!!form.errors()['concurrency']" />
+          <p class="field__error">{{ form.errors()['concurrency'] }}</p>
+        </div>
+        <div class="field" [class.field--invalid]="form.errors()['expires']">
+          <label class="field__label" for="queue-expires">Expires</label>
+          <input class="field__input" id="queue-expires" name="expires" type="datetime-local" [(ngModel)]="limits.expires"
+            [attr.aria-invalid]="!!form.errors()['expires']" />
+          <p class="field__error">{{ form.errors()['expires'] }}</p>
+        </div>
+        <p>Only work you already approved is sent. Retries still ask you.</p>
+        <p class="field__error" role="alert">{{ form.message() }}</p>
+        <div class="form__actions">
+          <button class="btn btn--primary" [disabled]="store.busy()">Turn on queue</button>
+          <button type="button" class="btn" (click)="dialog.set(null)">Cancel</button>
+        </div>
+      </form>
+    </app-dialog>
+  }
+  @case ('start') {
+    <app-dialog [heading]="'Start “' + workflow()!.title + '”?'" (closed)="dialog.set(null)">
+      <form class="form" (ngSubmit)="start()" novalidate>
+        @for (parameter of workflow()!.parameters; track parameter.name) {
+          <div class="field" [class.field--invalid]="form.errors()[parameter.name]">
+            <label class="field__label" [for]="'parameter-' + parameter.name">{{ parameter.name }}</label>
+            <input class="field__input" [id]="'parameter-' + parameter.name" [name]="parameter.name" [(ngModel)]="parameters[parameter.name]"
+              [attr.aria-invalid]="!!form.errors()[parameter.name]" />
+            <p class="field__error">{{ form.errors()[parameter.name] }}</p>
+          </div>
+        }
+        <pre class="code" tabindex="0" aria-label="Workflow request">POST /api/client/workflows/{{ workflow()!.id }}/runs
+{{ body() }}</pre>
+        <label class="check">
+          <input type="checkbox" name="unknown" [(ngModel)]="unknown" />
+          <span>I accept that the provider and usage will be unknown</span>
+        </label>
+        <label class="check">
+          <input type="checkbox" name="unstoppable" [(ngModel)]="unstoppable" />
+          <span>I accept that Guizzo can’t stop or approve it; I’ll do that in Tutti</span>
+        </label>
+        <p class="field__error" role="alert">{{ form.errors()['accepted'] ?? form.errors()['workflow'] ?? form.message() }}</p>
+        <div class="form__actions">
+          <button class="btn btn--primary" [disabled]="store.busy() || !unknown || !unstoppable">Start workflow</button>
+          <button type="button" class="btn" (click)="dialog.set(null)">Cancel</button>
+        </div>
+      </form>
+    </app-dialog>
+  }
+}

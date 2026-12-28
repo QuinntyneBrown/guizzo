@@ -1,0 +1,231 @@
+<div class="page">
+  <div class="page__head">
+    <h1>{{ selected() ? 'Goal' : 'Goals' }}</h1>
+    <div class="row">
+      @if (selected()) {
+        <a class="btn" routerLink="/goals">All goals</a>
+      } @else {
+        <button type="button" class="btn btn--primary" (click)="create()">New goal</button>
+      }
+    </div>
+  </div>
+  @if (!dialog() && form.message()) {
+    <div class="note note--danger" role="alert"><p>{{ form.message() }}</p></div>
+  }
+
+  @if (selected(); as goal) {
+    <div class="grid grid--2">
+      <section class="panel" [attr.aria-label]="goal.title">
+        <div class="row row--between">
+          <h2>{{ goal.title }}</h2>
+          <span class="status">{{ goal.status }}</span>
+        </div>
+        <dl class="facts">
+          <div><dt>Priority</dt><dd>{{ goal.priority }}{{ goal.priority === 1 ? ' (highest)' : '' }}</dd></div>
+          <div><dt>Target date</dt><dd>{{ store.day(goal.date) }}</dd></div>
+          <div><dt>Metric</dt><dd>{{ goal.metric }} ({{ goal.direction === 'Increase' ? 'higher is better' : 'lower is better' }})</dd></div>
+          <div><dt>Baseline and target</dt><dd>{{ goal.baseline }} to {{ goal.target }} {{ goal.unit }}</dd></div>
+          <div>
+            <dt>Progress</dt>
+            <dd>
+              {{ goal.progress === null ? 'unknown' : progress(goal) }}
+              @if (goal.latest) {
+                ({{ goal.latest.value }} {{ goal.unit }}, {{ store.when(goal.latest.time) }})
+              }
+            </dd>
+          </div>
+          <div><dt>Alignment of accepted work</dt><dd>{{ points(goal) }}</dd></div>
+        </dl>
+        @if (goal.progress !== null) {
+          <progress class="progress" max="100" [value]="goal.progress" aria-label="Goal progress from check-ins"></progress>
+        }
+        @if (goal.status !== 'Archived') {
+          <div class="row">
+            <button type="button" class="btn btn--primary" (click)="openCheck()">Record check-in</button>
+            <button type="button" class="btn" (click)="edit(goal)">Edit</button>
+            @if (goal.status === 'Active') {
+              <button type="button" class="btn" (click)="status(goal, 'Paused')">Pause</button>
+            } @else {
+              <button type="button" class="btn" (click)="status(goal, 'Active')">Resume</button>
+            }
+            <button type="button" class="btn btn--danger" (click)="dialog.set('archive')">Archive</button>
+          </div>
+        }
+      </section>
+      <div class="stack stack--loose">
+        <section class="panel" aria-label="Milestones">
+          <h2>Milestones</h2>
+          <ul class="list">
+            @for (milestone of milestones(); track milestone.id) {
+              <li><span class="list__text">{{ milestone.title }}</span><a routerLink="/plan" [queryParams]="{ view: 'goal' }">Show work</a></li>
+            } @empty {
+              <li><span class="list__text muted">No milestone yet. Add one from the plan.</span></li>
+            }
+          </ul>
+          <div class="row">
+            <a class="btn btn--small" routerLink="/plan" [queryParams]="{ milestones: goal.id }">Manage milestones</a>
+            <a class="btn btn--quiet btn--small" routerLink="/assist">Propose milestones on this device</a>
+          </div>
+        </section>
+        <section class="panel" aria-label="Check-ins">
+          <h2>Check-ins</h2>
+          <ul class="list">
+            @for (entry of goal.checkIns.slice().reverse(); track entry.id) {
+              <li>
+                <span class="list__text">{{ store.when(entry.time) }}
+                  @if (entry.note) {
+                    <br /><span class="small muted">{{ entry.note }}</span>
+                  }
+                </span>
+                <strong>{{ entry.value }} {{ goal.unit }}</strong>
+              </li>
+            } @empty {
+              <li><span class="list__text muted">No check-in yet, so progress is unknown.</span></li>
+            }
+          </ul>
+        </section>
+      </div>
+    </div>
+  } @else {
+    <div class="grid grid--2">
+      @for (goal of data().goals; track goal.id) {
+        <section class="panel" [attr.aria-label]="goal.title">
+          <div class="row row--between">
+            <h2>{{ goal.title }}</h2>
+            <span class="status">{{ goal.status }}</span>
+          </div>
+          <p class="small muted">Priority {{ goal.priority }}, due {{ store.day(goal.date) }}</p>
+          <p><strong>{{ progress(goal) }}</strong>&ngsp;<span class="muted">{{ goal.metric }}</span></p>
+          @if (goal.progress !== null) {
+            <progress class="progress" max="100" [value]="goal.progress" [attr.aria-label]="goal.title + ' progress'"></progress>
+          }
+          <p class="small muted">{{ latest(goal) }}</p>
+          <div class="row">
+            <a class="btn btn--small" [routerLink]="['/goals', goal.id]" [attr.aria-label]="'Open goal ' + goal.title">Open goal</a>
+          </div>
+        </section>
+      } @empty {
+        <section class="panel empty">
+          <h2>No goals yet</h2>
+          <p>A goal names the outcome you want and how you measure it. Work is ranked by the goal it moves.</p>
+          <button type="button" class="btn btn--primary" (click)="create()">Create a goal</button>
+        </section>
+      }
+    </div>
+  }
+</div>
+
+@switch (dialog()) {
+  @case ('goal') {
+    <app-dialog [heading]="goal.version === null ? 'New goal' : 'Edit goal'" (closed)="close()">
+      @if (form.current(); as newer) {
+        <div class="note note--warning" role="alert">
+          <strong>This goal changed in another tab. Your change was not saved, so nothing was overwritten.</strong>
+          <dl class="facts">
+            <div><dt>Newer title</dt><dd>{{ newer['title'] }}</dd></div>
+            <div><dt>Your title</dt><dd>{{ goal.title }}</dd></div>
+            <div><dt>Newer priority and target</dt><dd>{{ newer['priority'] }}, {{ newer['target'] }}</dd></div>
+            <div><dt>Your priority and target</dt><dd>{{ goal.priority }}, {{ goal.target }}</dd></div>
+          </dl>
+          <div class="row">
+            <button type="button" class="btn btn--small" (click)="overwrite()">Save my version</button>
+            <button type="button" class="btn btn--small" (click)="keepNewer()">Keep the newer one</button>
+          </div>
+        </div>
+      }
+      <form class="form" (ngSubmit)="save()" novalidate>
+        <div class="field" [class.field--invalid]="form.errors()['title']">
+          <label class="field__label" for="goal-title">Title</label>
+          <input class="field__input" id="goal-title" name="title" [(ngModel)]="goal.title"
+            [attr.aria-invalid]="!!form.errors()['title']" aria-describedby="goal-title-error" />
+          <p class="field__error" id="goal-title-error">{{ form.errors()['title'] }}</p>
+        </div>
+        <div class="field" [class.field--invalid]="form.errors()['priority']">
+          <label class="field__label" for="goal-priority">Priority, 1 is highest</label>
+          <input class="field__input" id="goal-priority" name="priority" type="number" min="1" max="5" [(ngModel)]="goal.priority"
+            [attr.aria-invalid]="!!form.errors()['priority']" aria-describedby="goal-priority-error" />
+          <p class="field__error" id="goal-priority-error">{{ form.errors()['priority'] }}</p>
+        </div>
+        <div class="field" [class.field--invalid]="form.errors()['date']">
+          <label class="field__label" for="goal-date">Target date</label>
+          <input class="field__input" id="goal-date" name="date" type="date" [(ngModel)]="goal.date"
+            [attr.aria-invalid]="!!form.errors()['date']" aria-describedby="goal-date-error" />
+          <p class="field__error" id="goal-date-error">{{ form.errors()['date'] }}</p>
+        </div>
+        <div class="field" [class.field--invalid]="form.errors()['metric']">
+          <label class="field__label" for="goal-metric">Outcome metric</label>
+          <input class="field__input" id="goal-metric" name="metric" [(ngModel)]="goal.metric"
+            [attr.aria-invalid]="!!form.errors()['metric']" aria-describedby="goal-metric-error" />
+          <p class="field__error" id="goal-metric-error">{{ form.errors()['metric'] }}</p>
+        </div>
+        <div class="field" [class.field--invalid]="form.errors()['unit']">
+          <label class="field__label" for="goal-unit">Unit</label>
+          <input class="field__input" id="goal-unit" name="unit" [(ngModel)]="goal.unit"
+            [attr.aria-invalid]="!!form.errors()['unit']" aria-describedby="goal-unit-error" />
+          <p class="field__error" id="goal-unit-error">{{ form.errors()['unit'] }}</p>
+        </div>
+        <div class="field" [class.field--invalid]="form.errors()['direction']">
+          <label class="field__label" for="goal-direction">Direction</label>
+          <select class="field__input" id="goal-direction" name="direction" [(ngModel)]="goal.direction"
+            [attr.aria-invalid]="!!form.errors()['direction']" aria-describedby="goal-direction-error">
+            <option value="Increase">Higher is better</option>
+            <option value="Decrease">Lower is better</option>
+          </select>
+          <p class="field__error" id="goal-direction-error">{{ form.errors()['direction'] }}</p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="goal-baseline">Baseline</label>
+          <input class="field__input" id="goal-baseline" name="baseline" type="number" step="any" [(ngModel)]="goal.baseline" />
+        </div>
+        <div class="field" [class.field--invalid]="form.errors()['target']">
+          <label class="field__label" for="goal-target">Target</label>
+          <input class="field__input" id="goal-target" name="target" type="number" step="any" [(ngModel)]="goal.target"
+            [attr.aria-invalid]="!!form.errors()['target']" aria-describedby="goal-target-error" />
+          <p class="field__error" id="goal-target-error">{{ form.errors()['target'] }}</p>
+        </div>
+        <p class="field__error" role="alert">{{ form.message() }}</p>
+        <div class="form__actions">
+          <button class="btn btn--primary" [disabled]="store.busy()">{{ store.slow() ? 'Saving…' : form.offline() ? 'Retry save' : 'Save goal' }}</button>
+          <button type="button" class="btn" (click)="close()">Cancel</button>
+        </div>
+      </form>
+    </app-dialog>
+  }
+  @case ('check') {
+    <app-dialog heading="Record a check-in" (closed)="close()">
+      <form class="form" (ngSubmit)="record(selected()!)" novalidate>
+        <div class="field">
+          <label class="field__label" for="check-value">{{ selected()!.metric }}</label>
+          <input class="field__input" id="check-value" name="value" type="number" step="any" [(ngModel)]="check.value" aria-describedby="check-help" />
+          <span class="field__hint" id="check-help">Only a check-in changes goal progress.</span>
+        </div>
+        <div class="field" [class.field--invalid]="form.errors()['measured']">
+          <label class="field__label" for="check-measured">Measured on</label>
+          <input class="field__input" id="check-measured" name="measured" type="date" [(ngModel)]="check.measured"
+            [attr.aria-invalid]="!!form.errors()['measured']" aria-describedby="check-measured-error" />
+          <p class="field__error" id="check-measured-error">{{ form.errors()['measured'] }}</p>
+        </div>
+        <div class="field" [class.field--invalid]="form.errors()['note']">
+          <label class="field__label" for="check-note">Note (optional)</label>
+          <textarea class="field__input" id="check-note" name="note" rows="3" [(ngModel)]="check.note"></textarea>
+          <p class="field__error">{{ form.errors()['note'] }}</p>
+        </div>
+        <p class="field__error" role="alert">{{ form.message() }}</p>
+        <div class="form__actions">
+          <button class="btn btn--primary" [disabled]="store.busy() || check.value === null">Save check-in</button>
+          <button type="button" class="btn" (click)="close()">Cancel</button>
+        </div>
+      </form>
+    </app-dialog>
+  }
+  @case ('archive') {
+    <app-dialog heading="Archive this goal?" (closed)="close()">
+      <p>None of its {{ items(selected()!) }} open work items can be sent while it is archived. History stays readable.</p>
+      <p class="field__error" role="alert">{{ form.message() }}</p>
+      <div class="form__actions">
+        <button type="button" class="btn btn--danger" [disabled]="store.busy()" (click)="status(selected()!, 'Archived')">Archive goal</button>
+        <button type="button" class="btn" (click)="close()">Keep it active</button>
+      </div>
+    </app-dialog>
+  }
+}

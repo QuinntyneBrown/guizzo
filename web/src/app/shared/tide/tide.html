@@ -1,0 +1,34 @@
+<div class="tide" [class.tide--unknown]="!bar()">
+  <div class="row row--between">
+    <strong>{{ name() }}</strong>
+    <span class="status"
+      [class.status--success]="window().balance.status === 'Current'"
+      [class.status--warning]="window().balance.status === 'Estimated' || window().balance.status === 'Stale'">
+      {{ window().balance.status }}
+    </span>
+  </div>
+  <div class="tide__track" aria-hidden="true">
+    @if (bar(); as bar) {
+      <span class="tide__used" [style.width.%]="bar.used"></span>
+      <span class="tide__held" [style.width.%]="bar.held"></span>
+      <span class="tide__free" [style.width.%]="bar.free"></span>
+      <span class="tide__reserve" [style.width.%]="bar.reserve"></span>
+    }
+  </div>
+  @if (window().balance.remaining === null) {
+    <p class="num"><strong>Remaining unknown</strong></p>
+  } @else {
+    <p class="num">
+      @if (window().balance.available === null) {
+        <strong>{{ number(window().balance.remaining) }} {{ unit() }} remaining</strong>, last known
+      } @else {
+        <strong>{{ number(window().balance.available) }} {{ unit() }} available</strong>
+        of {{ number(window().balance.remaining) }} {{ unit() }} remaining
+      }
+      <span class="muted small">
+        (used {{ number(window().balance.used) }}, held {{ number(window().balance.held) }}, reserve {{ number(window().reserve) }})
+      </span>
+    </p>
+  }
+  <p class="small muted">{{ resets() }} {{ source() }}</p>
+</div>

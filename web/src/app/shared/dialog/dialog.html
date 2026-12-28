@@ -1,0 +1,7 @@
+<dialog #dialog class="dialog" [attr.aria-label]="heading()" (cancel)="cancel($event)">
+  <div class="row row--between">
+    <h2>{{ heading() }}</h2>
+    <button type="button" class="btn btn--quiet btn--small" (click)="closed.emit()">Close</button>
+  </div>
+  <ng-content />
+</dialog>

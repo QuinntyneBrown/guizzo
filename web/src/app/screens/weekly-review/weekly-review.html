@@ -1,0 +1,155 @@
+<div class="page">
+  @if (review(); as review) {
+    <div class="page__head">
+      <h1>{{ title(review) }}</h1>
+      <div class="row">
+        <button type="button" class="btn btn--quiet" (click)="step(-7)">Previous week</button>
+        <button type="button" class="btn btn--quiet" (click)="step(7)">Next week</button>
+        <button type="button" class="btn" (click)="dialog.set('measures')">What the measures mean</button>
+        <button type="button" class="btn btn--primary" (click)="openCommit()">Commit next week</button>
+      </div>
+    </div>
+    @if (committed()) {
+      <div class="note note--success" role="status">
+        <strong>{{ committed() }} commitments saved to Now. Committing approves nothing.</strong>
+      </div>
+    }
+    @if (review.revised) {
+      <div class="note note--warning" role="status">
+        <strong>Revised: a later result changed the figures for this week.</strong>
+      </div>
+    }
+    @if (empty(review)) {
+      <section class="panel empty">
+        <h2>Nothing to review yet</h2>
+        <p>After a week with goals and work, outcomes and unused allowance appear here.</p>
+      </section>
+    } @else {
+      <div class="grid grid--2">
+        <section class="panel" aria-label="Goal progress">
+          <h2>Goal progress</h2>
+          <ul class="list">
+            @for (goal of review.alignment.goals; track goal.goalId) {
+              <li><span class="list__text">{{ goal.title }}</span><span>{{ goal.change }}</span></li>
+            }
+          </ul>
+          <p class="small muted">From your check-ins only.</p>
+        </section>
+        <section class="panel" aria-label="Alignment">
+          <h2>Alignment</h2>
+          @if (review.alignment.percent === null) {
+            <p><strong>No accepted work</strong> this week.</p>
+          } @else {
+            <p><strong>{{ review.alignment.percent }}%</strong> ({{ review.alignment.aligned }} of {{ review.alignment.total }} accepted points advance an active goal)</p>
+            <progress class="progress" [max]="review.alignment.total" [value]="review.alignment.aligned"
+              [attr.aria-label]="review.alignment.aligned + ' of ' + review.alignment.total + ' accepted points aligned'"></progress>
+          }
+        </section>
+      </div>
+      <section class="panel" aria-label="Capacity efficiency, by window">
+        <h2>Capacity efficiency, by window</h2>
+        <ul class="list">
+          @for (entry of review.utilization; track $index) {
+            <li><span class="list__text">{{ store.providerName(entry.provider) }}, {{ entry.window }}</span><span>{{ efficiency(entry, review.closed) }}</span></li>
+          } @empty {
+            <li><span class="list__text muted">No allowance window closed in this week.</span></li>
+          }
+        </ul>
+      </section>
+      <div class="grid grid--2">
+        <section class="panel" aria-label="Completed and failed">
+          <h2>Completed and failed</h2>
+          <ul class="list">
+            @for (entry of review.completed; track $index) {
+              <li><span class="list__text">{{ entry.title }}</span><span>Accepted</span></li>
+            }
+            @for (entry of review.failed; track entry.id) {
+              <li><span class="list__text">{{ entry.title }}</span><span>{{ entry.status }}</span></li>
+            }
+            @if (!review.completed.length && !review.failed.length) {
+              <li><span class="list__text muted">Nothing was accepted or failed.</span></li>
+            }
+          </ul>
+        </section>
+        <section class="panel" aria-label="Drift">
+          <h2>Drift</h2>
+          <ul class="list">
+            @if (review.drift.unalignedPercent) {
+              <li>{{ review.drift.unalignedPercent }}% of accepted points advanced no goal</li>
+            }
+            @for (goal of review.drift.idleGoals; track $index) {
+              <li>{{ goal }} had no accepted work</li>
+            }
+            @for (item of review.drift.unalignedWork; track $index) {
+              <li>Ready work that contributes nothing: {{ item }}</li>
+            }
+            @for (goal of review.drift.overdueGoals; track $index) {
+              <li>{{ goal }} is past its target date</li>
+            }
+            @if (review.drift.none) {
+              <li>No drift this week</li>
+            }
+          </ul>
+        </section>
+      </div>
+      <section class="panel" aria-label="Estimate accuracy">
+        <h2>Estimate accuracy</h2>
+        <dl class="facts">
+          @for (entry of review.accuracy; track $index) {
+            <div>
+              <dt>{{ entry.title }}, {{ entry.unit }}</dt>
+              <dd>
+                Estimated {{ number(entry.estimated) }},
+                @if (entry.reported === null) {
+                  not comparable: the run reported no {{ entry.unit }}
+                } @else {
+                  reported {{ number(entry.reported) }}: difference {{ number(entry.difference) }}
+                }
+              </dd>
+            </div>
+          } @empty {
+            <div><dt>Runs</dt><dd>None finished this week.</dd></div>
+          }
+        </dl>
+      </section>
+    }
+
+    @switch (dialog()) {
+      @case ('commit') {
+        <app-dialog heading="Commit next week" (closed)="dialog.set(null)">
+          <form class="form" (ngSubmit)="commit()">
+            @for (item of open(); track item.id) {
+              <label class="check">
+                <input type="checkbox" [checked]="chosen.includes(item.id)" (change)="toggle(item.id, $any($event.target).checked)" />
+                <span>{{ item.title }}</span>
+              </label>
+            } @empty {
+              <p class="muted">There is no open work to commit.</p>
+            }
+            <p>They move to Now. Committing doesn’t approve them.</p>
+            <p class="field__error" role="alert">{{ form.message() }}</p>
+            <div class="form__actions">
+              <button class="btn btn--primary" [disabled]="store.busy()">Save commitments</button>
+              <button type="button" class="btn" (click)="dialog.set(null)">Cancel</button>
+            </div>
+          </form>
+        </app-dialog>
+      }
+      @case ('measures') {
+        <app-dialog heading="Three separate measures" (closed)="dialog.set(null)">
+          <dl class="facts">
+            <div><dt>Goal progress</dt><dd>Movement of the goal’s own number, from your check-ins only.</dd></div>
+            <div><dt>Alignment</dt><dd>Share of accepted effort points that advance an active goal.</dd></div>
+            <div><dt>Capacity efficiency</dt><dd>Included allowance used, out of what was usable, per window and unit.</dd></div>
+          </dl>
+          <p>They are never combined into one score.</p>
+        </app-dialog>
+      }
+    }
+  } @else if (failure()) {
+    <div class="note note--danger" role="alert"><strong>{{ failure() }}</strong></div>
+    <button type="button" class="btn" (click)="load()">Try again</button>
+  } @else {
+    <p role="status">Loading the review…</p>
+  }
+</div>

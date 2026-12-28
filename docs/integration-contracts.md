@@ -56,6 +56,13 @@ and client API reference did not change. `ClientRuns` now records which saved
 workflow a run came from, with no change to the response. Recheck this section
 when Tutti is upgraded.
 
+**0.1.251 to 0.1.254.** Compared in source at `21fcb599` on 2026-12-27. The
+client-token routes and job draft did not change. New tablet routes serve paired
+home-network tablets, not client tokens, and Guizzo does not call them.
+`ClientRuns` now passes the workflow ID into the run request, with no change to
+the response. The installed `tutti --version` reports 0.1.254; no authenticated
+request was made, so live behaviour at this version stays unverified.
+
 ## Allowed routes
 
 **Verified.** A client token reaches these 13 routes and no others. Every other

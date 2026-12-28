@@ -1,566 +1,122 @@
-<main class="workspace">
-  <header class="workspace__brand">
-    <span class="workspace__identity"
-      ><img src="/guizzo-mark.svg" width="40" height="40" alt="Guizzo" />Guizzo</span
-    >
-    <select aria-label="Theme" [ngModel]="theme" (ngModelChange)="setTheme($event)">
-      <option value="system">System</option>
-      <option value="light">Light</option>
-      <option value="dark">Dark</option>
-    </select>
-  </header>
-  <nav class="workspace__nav" aria-label="Workspace">
-    <a href="#next">Next action</a><a href="#goals">Goals</a><a href="#capacity">Capacity</a
-    ><a href="#assist">Assist</a>
-  </nav>
-  <p role="alert">{{ error() }}</p>
-  @if (failed(); as f) {
-    <button (click)="retry()">{{ f.path ? 'Retry save' : 'Retry load' }}</button>
-  }
-  @if (loading()) {
-    <p role="status">Waiting for the local workspace…</p>
-  }
-  @if (state(); as data) {
-    @if (data.sample) {
-      <strong>Sample workspace · dispatch disabled</strong>
-      <button (click)="request('remove', {})">Remove sample</button>
-    } @else if (!data.goals.length && !data.windows.length && !data.plan.length) {
-      <button (click)="request('sample', {})">Load sample</button>
-    }
-    <span role="status">{{ notice() }}</span>
-    @if (!data.plan.length) {
-      <section class="workspace__lead">
-        <h1 id="next">{{ next(data) }}</h1>
-        <p>
-          Start with the outcome you want to measure. Add work and an allowance to see what fits
-          before reset.
-        </p>
-      </section>
-    }
-    @if (data.plan.length) {
-      <section class="workspace__card" aria-label="Plan">
-        <h1 id="next">{{ next(data) }}</h1>
-        @if (data.plan[0].reason === 'Scheduled') {
-          <p>{{ explanation(data.plan[0].item, data) }}</p>
-        } @else {
-          @for (reason of reasons(data); track reason) {
-            <p>{{ reason }}</p>
+<a class="skip-link" href="#main" (click)="skip($event, main)">Skip to content</a>
+<div class="gz">
+  <div class="shell">
+    @if (!bare()) {
+      <header class="shell__bar">
+        <span class="shell__brand"><ng-container [ngTemplateOutlet]="brand" /></span>
+        <span class="small muted">{{ clock() }}</span>
+      </header>
+      <nav class="shell__nav" aria-label="Main">
+        <span class="shell__brand shell__rail-brand"><ng-container [ngTemplateOutlet]="brand" /></span>
+        @for (link of links; track link.path) {
+          <a class="shell__link" [class.shell__link--extra]="link.extra" [routerLink]="link.path" routerLinkActive
+            [routerLinkActiveOptions]="{ exact: link.path === '/' }" #active="routerLinkActive"
+            [attr.aria-current]="active.isActive ? 'page' : null">
+            <ng-container [ngTemplateOutlet]="icon" [ngTemplateOutletContext]="{ $implicit: link.name }" />{{ link.name }}
+          </a>
+        }
+        <button type="button" class="shell__link shell__link--more" [attr.aria-expanded]="more()" aria-controls="more-menu"
+          (click)="more.set(!more())">
+          <ng-container [ngTemplateOutlet]="icon" [ngTemplateOutletContext]="{ $implicit: 'More' }" />More
+        </button>
+      </nav>
+      <nav class="shell__more" id="more-menu" aria-label="More" [hidden]="!more()">
+        @for (link of links; track link.path) {
+          @if (link.extra) {
+            <a class="shell__link shell__link--menu" [routerLink]="link.path">
+              <ng-container [ngTemplateOutlet]="icon" [ngTemplateOutletContext]="{ $implicit: link.name }" />{{ link.name }}
+            </a>
           }
         }
-        @for (d of data.plan; track d.item.id) {
-          @let i = d.item;
-          <p>
-            <strong>{{ i.title }} · {{ d.reason }}</strong
-            ><br />
-            {{ describe(i, data) }} · {{ i.estimate || 'unknown' }} requests ·
-            {{ i.approved ? 'Approved' : 'Not approved' }}
-          </p>
-          @if (i.pin) {
-            <strong>Owner choice</strong>
-          }
-          @if (!data.sample) {
-            @if (preview(i, data); as p) {
-              <button (click)="previewId = i.id">
-                {{
-                  data.fixture
-                    ? 'Preview fixture request'
-                    : data.manual
-                      ? 'Preview local request'
-                      : 'Preview offline request'
-                }}
-              </button>
-              @if (previewId === i.id) {
-                <section aria-label="Dispatch preview">
-                  <p>
-                    {{ p.destination }} · {{ p.provider }} · {{ p.account }} · Account selection is
-                    not enforced by Tutti.
-                  </p>
-                  @for (label of p.labels; track label) {
-                    <p>{{ label }} · {{ i.estimate }} requests</p>
-                  }
-                  <pre>{{ p.body }}</pre>
-                  <button (click)="previewId = ''">Cancel preview</button>
-                  @if (data.manual) {
-                    <p>
-                      Confirm the active sign-in and included allowance in Tutti first. The local
-                      agent can modify files.
-                    </p>
-                    <button
-                      (click)="
-                        request('dispatch', { id: i.id, body: p.body, destination: p.destination })
-                      "
-                    >
-                      {{
-                        data.fixture
-                          ? 'Confirm fixture dispatch'
-                          : 'Confirm and send to local Tutti'
-                      }}
-                    </button>
-                  }
-                </section>
-              }
-            }
-            @if (job(i.id, data); as j) {
-              <p>Actual agent · {{ j.agent || 'unknown' }}</p>
-              @if (j.summary) {
-                <p>{{ j.summary }}</p>
-              }
-              @if (j.waiting) {
-                <p>Waiting · {{ j.waiting }}</p>
-              }
-              @if (['Running', 'Queued', 'Blocked'].includes(d.reason)) {
-                <button (click)="request('result', { id: i.id })">Refresh job</button>
-              }
-            }
-            @if (data.manual) {
-              @if (d.reason === 'Pending') {
-                @if (data.fixture) {
-                  <button (click)="request('dispatch', { id: i.id })">Retry fixture request</button>
-                } @else {
-                  <p>Submission uncertain. Check Tutti before any retry. Reservation retained.</p>
-                }
-              } @else if (['Running', 'Queued', 'Blocked'].includes(d.reason)) {
-                <p>{{ d.reason }} · {{ i.estimate }} held</p>
-              } @else if (d.reason === 'Awaiting review') {
-                <p>Review against · {{ i.acceptance }}</p>
-                <button (click)="request('accept', { id: i.id })">Accept evidence</button>
-              }
-            }
-            @if (!started(i.id, data)) {
-              <details>
-                <summary>Change recommendation · {{ i.title }}</summary>
-                <button (click)="override(i.id, 'pin')">Pin first</button>
-                <button (click)="override(i.id, 'decline')">Decline</button>
-                <button (click)="override(i.id, 'restore')">Restore</button>
-                <label
-                  >Defer until<input type="datetime-local" [(ngModel)]="deferTimes[i.id]"
-                /></label>
-                <button [disabled]="!deferTimes[i.id]" (click)="override(i.id, 'defer')">
-                  Defer
-                </button>
-              </details>
-            }
-            <button (click)="editItem(i)">Edit work</button>
-            @if (i.ready) {
-              <button (click)="approve(i)">{{ i.approved ? 'Revoke' : 'Approve' }}</button>
-            }
-          }
-        }
-      </section>
+      </nav>
     }
-    @if (data.windows.length) {
-      <button (click)="whatIf = !whatIf">What if</button>
-      @if (whatIf) {
-        <section aria-label="Simulation" class="workspace__card">
-          <h2>Compare a different reserve</h2>
-          <label
-            >Allowance window<select
-              [ngModel]="windowId || data.windows[0].id"
-              (ngModelChange)="windowId = $event; compared.set(null)"
-            >
-              @for (w of data.windows; track w.id) {
-                <option [value]="w.id">{{ w.provider }} · {{ w.account }} · {{ w.label }}</option>
-              }
-            </select></label
-          >
-          <label
-            >Proposed reserve<input
-              type="number"
-              [(ngModel)]="proposedReserve"
-              (ngModelChange)="compared.set(null)"
-          /></label>
-          <button (click)="simulate()">Compare plans</button>
-          @if (compared(); as diff) {
-            <p>Current → proposed · {{ diff.reserve }} requests reserved</p>
-            @for (line of diff.lines; track $index) {
-              <p>{{ line }}</p>
-            }
-            @if (!data.sample) {
-              <button (click)="simulate(true)">Apply reserve</button>
-            }
-          }
-        </section>
-      }
-    }
-    <details class="workspace__drawer" id="capacity" [open]="data.sample">
-      <summary>Capacity · {{ data.windows.length }} windows</summary>
-      <h3>What Tutti can report</h3>
-      <ul>
-        <li>claude · tokens, turns and estimated cost</li>
-        <li>codex · tokens and turns</li>
-        <li>agy and copilot · no reported usage</li>
-      </ul>
-      <p>Balances, accounts and reset times are manual. Model and live usage are unknown.</p>
-      @for (w of data.windows; track w.id) {
-        <p>
-          {{ w.provider }} · {{ w.account }} · {{ w.label }} ·
-          {{ w.remaining ?? 'unknown' }} requests left · {{ w.reserve }} reserved · resets
-          {{ w.reset }} ({{ w.zone }}, local {{ local(w.reset) }}) ·
-          {{ w.signedIn ? 'Confirmed' : 'Sign-in unknown' }}
-        </p>
-        @let c = data.capacity[$index];
-        <p>
-          {{ c.status }} · {{ w.source }} · {{ c.ageHours ?? 'unknown' }} hours old ·
-          {{ c.held }} held · {{ c.used ?? 'unknown' }} used
-        </p>
-        <p>
-          Available {{ c.available ?? 'unknown' }} requests · Forecast unused
-          {{ c.unused ?? 'unknown' }}
-        </p>
-        <details>
-          <summary>Reading history</summary>
-          @for (o of data.history; track $index) {
-            @if (o.id === w.id) {
-              <p>{{ o.observed }} · {{ o.remaining ?? 'unknown' }} remaining · {{ o.source }}</p>
-            }
-          }
-        </details>
-      }
-      @if (!data.sample) {
-        <div class="workspace__fields">
-          <label
-            >Provider<select [(ngModel)]="win.provider">
-              @for (p of profiles; track p) {
-                <option>{{ p }}</option>
-              }
-            </select></label
-          >
-          <label>Account<input [(ngModel)]="win.account" /></label>
-          <label>Window<input [(ngModel)]="win.label" /></label>
-          <label
-            >Remaining requests<input
-              type="number"
-              [(ngModel)]="win.remaining"
-              placeholder="Unknown"
-          /></label>
-          <label>Included allowance<input type="number" [(ngModel)]="win.allowance" /></label>
-          <label
-            >Renew every (hours, 0 for none)<input type="number" [(ngModel)]="win.renewHours"
-          /></label>
-          <label>Fresh for (hours)<input type="number" [(ngModel)]="win.freshHours" /></label>
-          <label>Reserve<input type="number" [(ngModel)]="win.reserve" /></label>
-          <label>Reset (local)<input type="datetime-local" [(ngModel)]="win.reset" /></label>
-          <label>Signed in<input type="checkbox" [(ngModel)]="win.signedIn" /></label>
-          <button (click)="saveWindow()">Save window</button>
+    <main class="shell__main" id="main" tabindex="-1" #main>
+      @if (store.offline(); as offline) {
+        <div class="note note--danger" role="alert">
+          <p>{{ offline }}</p>
+          <button type="button" class="btn btn--small" (click)="store.refresh()">Retry</button>
         </div>
-        <p>Use the same provider, account and window name to replace a manual reading.</p>
       }
-    </details>
-    @if (!data.sample) {
-      <details class="workspace__drawer" [open]="!!item.id">
-        <summary>Work and inbox</summary>
-        <div class="workspace__fields">
-          <label
-            >Horizon<select [(ngModel)]="item.horizon">
-              <option>Now</option>
-              <option>Next</option>
-              <option>Later</option>
-            </select></label
-          >
-          <label>Milestone<input [(ngModel)]="item.milestone" /></label>
-          <label>Feature<input [(ngModel)]="item.feature" /></label>
-          <label>Project<input [(ngModel)]="item.project" /></label>
-          <label>Repository URL<input [(ngModel)]="item.repository" /></label>
-          <label>Allowed ref<input [(ngModel)]="item.ref" /></label>
-          <label>Work title<input [(ngModel)]="item.title" /></label>
-          <label
-            >Goal<select [(ngModel)]="item.goal">
-              <option value="">Inbox</option>
-              @for (g of data.goals; track g.id) {
-                <option [value]="g.id">{{ g.title }}</option>
-              }
-            </select></label
-          >
-          <label
-            >Approved account<select [(ngModel)]="item.window">
-              <option value="">None</option>
-              @for (w of data.windows; track w.id) {
-                <option [value]="w.id">{{ w.provider }} · {{ w.account }} ({{ w.label }})</option>
-              }
-            </select></label
-          >
-          <label>Contribution (0–3)<input type="number" [(ngModel)]="item.contribution" /></label>
-          <label>Value (1–5)<input type="number" [(ngModel)]="item.value" /></label>
-          <label>Effort (1, 2, 3, 5 or 8)<input type="number" [(ngModel)]="item.effort" /></label>
-          <label>Request estimate<input type="number" [(ngModel)]="item.estimate" /></label>
-          <label
-            >Depends on<select [(ngModel)]="item.dependency">
-              <option value="">None</option>
-              @for (d of data.plan; track d.item.id) {
-                <option [value]="d.item.id">{{ d.item.title }}</option>
-              }
-            </select></label
-          >
-          <label>Acceptance checks<input [(ngModel)]="item.acceptance" /></label>
-          <label>Deadline<input type="date" [(ngModel)]="item.deadline" /></label>
-          <label>Pin<input type="checkbox" [(ngModel)]="item.pin" /></label>
-          <label>Ready<input type="checkbox" [(ngModel)]="item.ready" /></label>
-          <button (click)="saveItem()">Save work</button>
-        </div>
-      </details>
-    }
-
-    <button (click)="roadmap = !roadmap">{{ roadmap ? 'Hide roadmap' : 'Roadmap' }}</button>
-    @if (roadmap) {
-      <section class="workspace__card" aria-label="Roadmap">
-        <h2>Roadmap</h2>
-        <div class="workspace__fields">
-          <label
-            >Group by<select [(ngModel)]="groupBy">
-              <option>Horizon</option>
-              <option>Date</option>
-              <option>Goal</option>
-            </select></label
-          >
-          <label
-            >Filter goal<select [(ngModel)]="goalFilter">
-              <option value="">All goals</option>
-              @for (g of data.goals; track g.id) {
-                <option [value]="g.id">{{ g.title }}</option>
-              }
-            </select></label
-          >
-          <label
-            >Filter provider<select [(ngModel)]="providerFilter">
-              <option value="">All providers</option>
-              @for (p of profiles; track p) {
-                <option>{{ p }}</option>
-              }
-            </select></label
-          >
-          <label
-            >Readiness<select [(ngModel)]="readyFilter">
-              <option value="">Any</option>
-              <option>Ready</option>
-              <option>Draft</option>
-            </select></label
-          >
-          <label
-            >Approval<select [(ngModel)]="approvalFilter">
-              <option value="">Any</option>
-              <option>Approved</option>
-              <option>Not approved</option>
-            </select></label
-          >
-          <button (click)="clearFilters()">Clear filters</button>
-        </div>
-        @for (group of groups(data); track group[0]) {
-          <h3>{{ group[0] }}</h3>
-          <ul>
-            @for (d of group[1]; track d.item.id) {
-              @let i = d.item;
-              <li>
-                <strong>{{ i.title }}</strong> · {{ describe(i, data) }} ·
-                {{ i.ready ? 'Ready' : 'Draft' }} · {{ d.reason }}
-                <p>
-                  {{ i.milestone || 'No milestone' }} / {{ i.feature || 'No feature' }} ·
-                  {{ i.project }} {{ i.repository }} {{ i.ref }}
-                </p>
-                @if (!data.sample && !$first) {
-                  <button
-                    (click)="request('move', { id: i.id, before: group[1][$index - 1].item.id })"
-                  >
-                    Move up {{ i.title }}
-                  </button>
-                }
-              </li>
-            }
-          </ul>
-        } @empty {
-          <p>No matching work.</p>
-        }
-      </section>
-    }
-
-    <button (click)="review = !review">{{ review ? 'Hide review' : 'Review week' }}</button>
-    @if (review) {
-      <section class="workspace__card">
-        <h2>Weekly review</h2>
-        <label>Week containing<input type="date" [(ngModel)]="week" /></label>
-        <h3>Observed outcomes</h3>
-        @for (c of data.checks; track $index) {
-          @if (inWeek(c.time)) {
-            <p>{{ metric(c, data) }} · {{ c.value }} · {{ c.time.slice(0, 10) }} {{ c.note }}</p>
-          }
-        }
-        @if (!observed(data)) {
-          <p>No outcome change observed.</p>
-        }
-        <h3>Accepted work</h3>
-        @for (j of accepted(data); track j.id) {
-          <p>{{ title(j.id, data) }} · {{ j.accepted }}</p>
-        } @empty {
-          <p>No accepted work recorded.</p>
-        }
-        <h3>Alignment · {{ alignment(data) }}</h3>
-        @for (g of data.goals; track g.id) {
-          <p>{{ g.title }} · {{ alignment(data, g.id) }} · Goal progress today {{ progress(g) }}</p>
-        }
-        <h3>Drift</h3>
-        @for (line of drift(data); track $index) {
-          <p>{{ line }}</p>
-        } @empty {
-          <p>No drift detected for this week.</p>
-        }
-        <h3>Current windows</h3>
-        @for (w of data.windows; track w.id) {
-          <p>
-            {{ w.provider }} · {{ w.account }} · {{ w.label }} · Efficiency ·
-            {{ efficiency(data, $index) }}
-          </p>
-        } @empty {
-          <p>No allowance readings.</p>
-        }
-        <details>
-          <summary>Measure definitions</summary>
-          <p>
-            Alignment is the share of accepted effort linked to an active goal at acceptance. Goal
-            progress measures the latest check-in against the baseline and target. Efficiency
-            compares use with allowance after reserve.
-          </p>
-        </details>
-        <h3>Backlog today</h3>
-        <p>{{ unlinked(data) }} unlinked · {{ blocked(data) }} blocked</p>
-        <p>
-          Historical utilization and failed job counts are unknown. Estimate accuracy is not
-          comparable without reported usage.
-        </p>
-        @for (d of data.plan; track d.item.id) {
-          @if (!data.sample && !started(d.item.id, data) && !d.item.now) {
-            <p>
-              {{ d.item.title }}
-              <button (click)="request('commit', { id: d.item.id })">Commit to Now</button>
-            </p>
-          }
-        }
-      </section>
-    }
-    @for (d of data.plan; track d.item.id) {
-      @if (d.item.now) {
-        <p>Now · {{ d.item.title }} · {{ d.item.approved ? 'Approved' : 'Not approved' }}</p>
+      @if (store.data()?.plannerError; as failed) {
+        <div class="note note--warning" role="alert"><p>{{ failed }}</p></div>
       }
-    }
-
-    <h2 id="goals" tabindex="-1">Goals</h2>
-    @for (g of data.goals; track g.id) {
-      <article class="workspace__card">
-        <h2>{{ g.title }}</h2>
-        <p>{{ g.status }} · Priority {{ g.priority }} · {{ g.date }}</p>
-        <p>{{ g.direction }} {{ g.metric }} from {{ g.baseline }} to {{ g.target }} {{ g.unit }}</p>
-        <strong role="status">Progress {{ progress(g) }}</strong>
-        @for (c of history(g); track $index) {
-          <p>{{ c.time.slice(0, 10) }} · {{ c.value }} {{ g.unit }} {{ c.note }}</p>
-        }
-        @if (g.status !== 'Archived') {
-          <div class="workspace__fields">
-            <label>Check-in<input type="number" [(ngModel)]="values[g.id]" /></label>
-            <label>Note<input [(ngModel)]="notes[g.id]" /></label>
-            <button [disabled]="values[g.id] == null" (click)="record(g)">Record</button>
-            <button (click)="edit(g)">Edit</button>
-            @if (g.status === 'Active') {
-              <button (click)="update(g, 'Paused')">Pause</button>
-            } @else {
-              <button (click)="update(g, 'Active')">Resume</button>
-            }
-            <button (click)="update(g, 'Archived')">Archive</button>
+      @if (store.data() || bare()) {
+        <router-outlet />
+      } @else if (!store.offline()) {
+        <div class="page" aria-busy="true">
+          <p class="visually-hidden" role="status">Loading</p>
+          <div class="panel">
+            <div class="skeleton skeleton--55"></div>
+            <div class="skeleton skeleton--85"></div>
+            <div class="skeleton skeleton--70"></div>
           </div>
-        }
-      </article>
-    } @empty {
-      <p>No goals yet</p>
-    }
-    @if (!data.sample || draft.id) {
-      <section class="workspace__card">
-        <h2>{{ draft.id ? 'Edit goal' : 'New goal' }}</h2>
-        <div class="workspace__fields">
-          <label>Goal title<input [(ngModel)]="draft.title" /></label>
-          <label>Priority<input type="number" [(ngModel)]="draft.priority" /></label>
-          <label>Target date<input type="date" [(ngModel)]="draft.date" /></label>
-          <label>Metric<input [(ngModel)]="draft.metric" /></label>
-          <label>Unit<input [(ngModel)]="draft.unit" /></label>
-          <label
-            >Direction<select aria-label="Direction" [(ngModel)]="draft.direction">
-              <option>Increase</option>
-              <option>Decrease</option>
-            </select></label
-          >
-          <label>Baseline<input type="number" [(ngModel)]="draft.baseline" /></label>
-          <label>Target<input type="number" [(ngModel)]="draft.target" /></label>
-          <button (click)="save()">Save goal</button>
         </div>
-      </section>
-    }
-    <section class="workspace__card">
-      <h2 id="assist">On-device assistance</h2>
-      <p>No cloud fallback. Only the text you select below goes to the local model.</p>
-      <div class="workspace__fields">
-        <label
-          >Draft task<select [(ngModel)]="assist.task">
-            <option>Refine prompt</option>
-            <option>Propose milestones</option>
-            <option>Split into bounded tasks</option>
-            <option>Critique alignment</option>
-          </select></label
-        >
-        <label
-          >Selected context<textarea
-            [(ngModel)]="assist.text"
-            (ngModelChange)="assist.proposal.set('')"
-          ></textarea>
-        </label>
-        <button (click)="assist.check()">Check model</button>
-        @switch (assist.status()) {
-          @case ('available') {
-            <button (click)="assist.run()">Propose</button>
-          }
-          @case ('downloadable') {
-            <button (click)="assist.run(true)">Download model</button>
-          }
-          @case ('downloading') {
-            <button (click)="assist.run(true)">Follow download</button>
-          }
-          @case ('Downloading') {
-            <label
-              >Download progress<progress max="100" [value]="assist.progress()"></progress
-            ></label>
-          }
-        }
-        @if (['Downloading', 'Working'].includes(assist.status())) {
-          <button (click)="assist.cancel()">Cancel</button>
-        }
-        @if (assist.status().toLowerCase().includes('retry')) {
-          <button (click)="assist.check()">Retry</button>
-        }
-      </div>
-      <p role="status">{{ assist.status() }}</p>
-      @if (assist.proposal()) {
-        <p>Before · {{ assist.text }}</p>
-        <label
-          >Proposed replacement<textarea
-            [ngModel]="assist.proposal()"
-            (ngModelChange)="assist.proposal.set($event)"
-          ></textarea>
-        </label>
-        <button (click)="assist.apply()">Apply proposal</button>
-        <button (click)="assist.proposal.set('')">Reject</button>
       }
-      @if (assist.previous !== null) {
-        <button (click)="assist.undo()">Undo</button>
-      }
-      <button [disabled]="!assist.text" (click)="item.title = assist.text; item.approved = false">
-        Copy to work draft
-      </button>
-    </section>
-    <section class="workspace__card">
-      <h2>Local Tutti</h2>
-      @if (data.configured) {
-        <button (click)="identify()">Test local connection</button>
-        <p role="status">{{ identity() }}</p>
-      } @else {
-        <p>Dispatch not configured. Manual planning is available.</p>
-      }
-    </section>
-  } @else if (!error()) {
-    <p role="status">Loading goals…</p>
+    </main>
+  </div>
+  <p class="visually-hidden" role="status" aria-label="Updates">{{ store.notice() }}</p>
+  @if (store.slow()) {
+    <p class="visually-hidden" role="status">Working…</p>
   }
-</main>
+</div>
+
+<ng-template #brand>
+  <img class="fish" src="/guizzo-mark.svg" width="32" height="32" alt="" />
+  <svg height="26" width="71" viewBox="0 0 196 72" role="img" aria-label="Guizzo">
+    <g fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="17" cy="36" r="12" />
+      <path d="M29 24V52C29 66 14 69 7 62" />
+      <path d="M45 24V39C45 51 65 51 67 39V24M67 40V48" />
+      <path d="M82 24V48" />
+      <path d="M97 24H116L97 48H116" />
+      <path d="M131 24H150L131 48H150" />
+      <circle cx="178" cy="36" r="12" />
+    </g>
+    <path d="M75 12L70 6Q73 12 70 18ZM74 12C77 5 86 4 91 9C87 17 78 18 74 12Z" fill="var(--color-flash)" />
+  </svg>
+</ng-template>
+
+<ng-template #icon let-name>
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+    stroke-linejoin="round" aria-hidden="true">
+    @switch (name) {
+      @case ('Next') {
+        <svg:path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" />
+      }
+      @case ('Plan') {
+        <svg:path d="M8 5h13M13 12h8M13 19h8M3 10a2 2 0 0 0 2 2h3M3 5v12a2 2 0 0 0 2 2h3" />
+      }
+      @case ('Capacity') {
+        <svg:path d="m12 14 4-4M3.34 19a10 10 0 1 1 17.32 0" />
+      }
+      @case ('Jobs') {
+        <svg:path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />
+      }
+      @case ('Goals') {
+        <svg:circle cx="12" cy="12" r="10" /><svg:circle cx="12" cy="12" r="6" /><svg:circle cx="12" cy="12" r="2" />
+      }
+      @case ('Inbox') {
+        <svg:path d="M22 12h-6l-2 3h-4l-2-3H2M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
+      }
+      @case ('What if') {
+        <svg:path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2M6.453 15h11.094M8.5 2h7" />
+      }
+      @case ('Queue') {
+        <svg:path d="m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3" />
+      }
+      @case ('Assist') {
+        <svg:path d="M12 8V4H8M6 8h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM2 14h2M20 14h2M15 13v2M9 13v2" />
+      }
+      @case ('Review') {
+        <svg:path d="M8 2v4M16 2v4M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3 10h18m-12 6 2 2 4-4" />
+      }
+      @case ('Settings') {
+        <svg:path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" />
+        <svg:circle cx="12" cy="12" r="3" />
+      }
+      @default {
+        <svg:circle cx="12" cy="12" r="1" /><svg:circle cx="19" cy="12" r="1" /><svg:circle cx="5" cy="12" r="1" />
+      }
+    }
+  </svg>
+</ng-template>

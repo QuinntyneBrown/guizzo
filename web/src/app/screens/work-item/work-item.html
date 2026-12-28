@@ -1,0 +1,322 @@
+<div class="page">
+  <div class="page__head">
+    <h1>Work item</h1>
+    <a class="btn" routerLink="/plan">Back to plan</a>
+  </div>
+  @if (item(); as item) {
+    @if (!dialog() && form.message()) {
+      <div class="note note--danger" role="alert"><p>{{ form.errors()['checks'] ?? form.message() }}</p></div>
+    }
+    <div class="grid grid--side">
+      <div class="stack stack--loose">
+        <section class="panel" [attr.aria-label]="item.title">
+          <div class="row row--between">
+            <h2>{{ item.title }}</h2>
+            <span class="status">{{ state(item) }}</span>
+          </div>
+          <dl class="facts">
+            <div>
+              <dt>Goal</dt>
+              <dd>
+                @if (goal(); as goal) {
+                  <a [routerLink]="['/goals', goal.id]">{{ goal.title }}</a> (priority {{ goal.priority }})
+                } @else {
+                  No goal
+                }
+              </dd>
+            </div>
+            <div>
+              <dt>Milestone and feature</dt>
+              <dd>{{ milestone()?.title ?? 'No milestone' }}, {{ feature()?.title ?? 'no feature' }}</dd>
+            </div>
+            <div><dt>Contribution × value</dt><dd>{{ item.contribution ?? 'unknown' }} × {{ item.value ?? 'unknown' }}</dd></div>
+            <div><dt>Effort</dt><dd>{{ item.effort === null ? 'unknown' : item.effort + ' points' }}</dd></div>
+            <div><dt>Repository and ref</dt><dd>{{ item.repository ? item.repository + ' at ' + item.ref : 'None' }}</dd></div>
+            <div><dt>Approved providers</dt><dd>{{ item.providers.join(', ') || 'None' }}</dd></div>
+            <div><dt>Estimate</dt><dd>{{ estimate(item) }}</dd></div>
+            <div><dt>Approval</dt><dd>{{ item.approved ? 'Approved' : 'Not approved' }}</dd></div>
+            <div>
+              <dt>Depends on</dt>
+              <dd>
+                @for (other of dependencies(); track other.id) {
+                  <a [routerLink]="['/work', other.id]">{{ other.title }}</a>{{ $last ? '' : ', ' }}
+                } @empty {
+                  Nothing
+                }
+              </dd>
+            </div>
+          </dl>
+          @if (placement()?.constraint !== null && placement()) {
+            <p class="small">{{ placement()!.reason }}</p>
+          }
+          <h3>Acceptance checks</h3>
+          <ul class="list">
+            @for (check of item.checks; track $index) {
+              <li><span class="list__text">{{ check.text }}</span></li>
+            } @empty {
+              <li><span class="list__text muted">None yet. A Ready item needs one.</span></li>
+            }
+          </ul>
+          @if (!item.closedAt) {
+            <div class="row">
+              @if (placement()?.scheduled) {
+                <a class="btn btn--primary" [routerLink]="['/send', item.id]">Review and send</a>
+              }
+              @if (item.ready && !item.approved) {
+                <button type="button" class="btn btn--primary" (click)="openApprove()">Review and approve</button>
+              }
+              <button type="button" class="btn" (click)="edit(item)">Edit</button>
+              @if (item.approved) {
+                <button type="button" class="btn" (click)="revoke(item)">Remove approval</button>
+              }
+              <a class="btn btn--quiet" routerLink="/assist" [queryParams]="{ item: item.id }">Refine prompt on this device</a>
+            </div>
+          }
+        </section>
+
+        @if (dispatch(); as job) {
+          @if (job.status === 'succeeded' || job.status === 'closed') {
+            <section class="panel" aria-label="Evidence">
+              <h2>Evidence</h2>
+              @if (job.status === 'succeeded') {
+                <div class="note note--warning" role="status"><strong>The agent finished. That doesn’t show the work is good.</strong></div>
+              } @else {
+                <div class="note note--success" role="status">
+                  <strong>Accepted {{ store.when(job.acceptedAt) }}, from dispatch gz-{{ job.id }}.</strong>
+                  @if (goal()) {
+                    <p>The goal metric is unchanged until you record a check-in.</p>
+                    <a class="btn btn--small" [routerLink]="['/goals', goal()!.id]">Record a check-in</a>
+                  }
+                </div>
+              }
+              <p>Result: {{ job.summary ?? 'not available' }} <span class="small muted">Shown as received from the job.</span></p>
+              <ul class="list" aria-label="Artifacts">
+                @for (artifact of job.artifacts; track $index) {
+                  <li><span class="list__text">{{ artifact }}</span></li>
+                }
+              </ul>
+              <p><a routerLink="/jobs" [queryParams]="{ id: job.id }">Open the job and its output</a></p>
+              @if (job.status === 'succeeded') {
+                <fieldset class="fieldset">
+                  <legend><strong>Accept each check</strong></legend>
+                  @for (check of item.checks; track $index) {
+                    <label class="check">
+                      <input type="checkbox" [checked]="accepted(item, $index)" (change)="verdict(item, $index, $any($event.target).checked)" />
+                      <span>{{ check.text }}</span>
+                    </label>
+                  }
+                </fieldset>
+                <div class="row">
+                  <button type="button" class="btn btn--primary" [disabled]="store.busy()" (click)="close(item)">Accept and close</button>
+                  <button type="button" class="btn" [disabled]="store.busy()" (click)="reject()">Reject evidence</button>
+                </div>
+              }
+            </section>
+          }
+        }
+      </div>
+
+      <section class="panel" aria-label="History">
+        <h2>History</h2>
+        <ul class="list">
+          @for (entry of history(); track entry.id) {
+            <li><span class="list__text">{{ entry.text }} · <span class="small muted">{{ store.when(entry.at) }}</span></span></li>
+          }
+        </ul>
+      </section>
+    </div>
+
+    @switch (dialog()) {
+      @case ('edit') {
+        <app-dialog heading="Edit work item" (closed)="dialog.set(null)">
+          @if (form.current(); as newer) {
+            <div class="note note--warning" role="alert">
+              <strong>This item changed in another tab. Your change was not saved.</strong>
+              <dl class="facts">
+                <div><dt>Newer title</dt><dd>{{ newer['title'] }}</dd></div>
+                <div><dt>Your title</dt><dd>{{ draft.title }}</dd></div>
+              </dl>
+              <div class="row">
+                <button type="button" class="btn btn--small" (click)="overwrite(item)">Save my version</button>
+                <button type="button" class="btn btn--small" (click)="keepNewer()">Keep the newer one</button>
+              </div>
+            </div>
+          }
+          <form class="form" (ngSubmit)="save(item)" novalidate>
+            <div class="field" [class.field--invalid]="form.errors()['title']">
+              <label class="field__label" for="work-title">Title</label>
+              <input class="field__input" id="work-title" name="title" [(ngModel)]="draft.title" [attr.aria-invalid]="!!form.errors()['title']" />
+              <p class="field__error">{{ form.errors()['title'] }}</p>
+            </div>
+            <div class="field" [class.field--invalid]="form.errors()['prompt']">
+              <label class="field__label" for="work-prompt">Prompt</label>
+              <textarea class="field__input" id="work-prompt" name="prompt" rows="3" [(ngModel)]="draft.prompt"></textarea>
+              <p class="field__error">{{ form.errors()['prompt'] }}</p>
+            </div>
+            <div class="field">
+              <label class="field__label" for="work-kind">Kind</label>
+              <select class="field__input" id="work-kind" name="kind" [(ngModel)]="draft.kind">
+                <option value="code">Code</option><option value="test">Test</option><option value="docs">Docs</option><option value="review">Review</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field__label" for="work-goal">Goal</label>
+              <select class="field__input" id="work-goal" name="goal" [(ngModel)]="draft.goalId">
+                <option [ngValue]="null">No goal</option>
+                @for (goal of data().goals; track goal.id) {
+                  <option [ngValue]="goal.id">{{ goal.title }}</option>
+                }
+              </select>
+            </div>
+            <div class="field">
+              <label class="field__label" for="work-feature">Feature</label>
+              <select class="field__input" id="work-feature" name="feature" [(ngModel)]="draft.featureId">
+                <option [ngValue]="null">No feature</option>
+                @for (feature of data().features; track feature.id) {
+                  <option [ngValue]="feature.id">{{ feature.title }}</option>
+                }
+              </select>
+            </div>
+            <div class="field" [class.field--invalid]="form.errors()['contribution']">
+              <label class="field__label" for="work-contribution">Goal contribution, 0 to 3</label>
+              <input class="field__input" id="work-contribution" name="contribution" type="number" min="0" max="3" [(ngModel)]="draft.contribution"
+                [attr.aria-invalid]="!!form.errors()['contribution']" />
+              <p class="field__error">{{ form.errors()['contribution'] }}</p>
+            </div>
+            <div class="field" [class.field--invalid]="form.errors()['value']">
+              <label class="field__label" for="work-value">Value, 1 to 5</label>
+              <input class="field__input" id="work-value" name="value" type="number" min="1" max="5" [(ngModel)]="draft.value"
+                [attr.aria-invalid]="!!form.errors()['value']" />
+              <p class="field__error">{{ form.errors()['value'] }}</p>
+            </div>
+            <div class="field" [class.field--invalid]="form.errors()['effort']">
+              <label class="field__label" for="work-effort">Effort points</label>
+              <select class="field__input" id="work-effort" name="effort" [(ngModel)]="draft.effort" [attr.aria-invalid]="!!form.errors()['effort']">
+                <option [ngValue]="null">Not set</option>
+                @for (points of [1, 2, 3, 5, 8]; track points) {
+                  <option [ngValue]="points">{{ points }}</option>
+                }
+              </select>
+              <p class="field__error">{{ form.errors()['effort'] }}</p>
+            </div>
+            <div class="field" [class.field--invalid]="form.errors()['checks']">
+              <label class="field__label" for="work-checks">Acceptance checks, one per line</label>
+              <textarea class="field__input" id="work-checks" name="checks" rows="3" [(ngModel)]="checksText"
+                [attr.aria-invalid]="!!form.errors()['checks']"></textarea>
+              <p class="field__error">{{ form.errors()['checks'] }}</p>
+            </div>
+            <fieldset class="fieldset" [attr.aria-invalid]="form.errors()['dependencies'] ? 'true' : null" tabindex="-1">
+              <legend><strong>Depends on</strong></legend>
+              @for (other of others(item); track other.id) {
+                <label class="check">
+                  <input type="checkbox" [checked]="draft.dependencies.includes(other.id)"
+                    (change)="toggle(draft.dependencies, other.id, $any($event.target).checked)" />
+                  <span>{{ other.title }}</span>
+                </label>
+              } @empty {
+                <p class="muted">There is no other open work.</p>
+              }
+              <p class="field__error" role="alert">{{ form.errors()['dependencies'] }}</p>
+            </fieldset>
+            <div class="field" [class.field--invalid]="form.errors()['repository']">
+              <label class="field__label" for="work-repository">Repository</label>
+              <input class="field__input" id="work-repository" name="repository" [(ngModel)]="draft.repository"
+                [attr.aria-invalid]="!!form.errors()['repository']" />
+              <p class="field__error">{{ form.errors()['repository'] }}</p>
+            </div>
+            <div class="field" [class.field--invalid]="form.errors()['ref']">
+              <label class="field__label" for="work-ref">Allowed ref</label>
+              <input class="field__input" id="work-ref" name="ref" [(ngModel)]="draft.ref" [attr.aria-invalid]="!!form.errors()['ref']" />
+              <p class="field__error">{{ form.errors()['ref'] }}</p>
+            </div>
+            <div class="field">
+              <label class="field__label" for="work-horizon">Horizon</label>
+              <select class="field__input" id="work-horizon" name="horizon" [(ngModel)]="draft.horizon">
+                <option>Now</option><option>Next</option><option>Later</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field__label" for="work-due">Due date (optional)</label>
+              <input class="field__input" id="work-due" name="due" type="date" [(ngModel)]="draft.due" />
+            </div>
+            <fieldset class="fieldset">
+              <legend><strong>Approved providers</strong></legend>
+              @for (provider of data().providers; track provider.id) {
+                <label class="check">
+                  <input type="checkbox" [checked]="draft.providers.includes(provider.id)"
+                    (change)="toggle(draft.providers, provider.id, $any($event.target).checked)" />
+                  <span>{{ provider.id }}</span>
+                </label>
+              }
+            </fieldset>
+            @for (estimate of estimates; track estimate.provider) {
+              @if (draft.providers.includes(estimate.provider)) {
+                <div class="row">
+                  <div class="field">
+                    <label class="field__label" [for]="'estimate-' + estimate.provider">{{ estimate.provider }} estimate</label>
+                    <input class="field__input" type="number" min="0" step="any" [id]="'estimate-' + estimate.provider"
+                      [name]="'estimate-' + estimate.provider" [(ngModel)]="estimate.amount" />
+                  </div>
+                  <div class="field">
+                    <label class="field__label" [for]="'unit-' + estimate.provider">{{ estimate.provider }} unit</label>
+                    <select class="field__input" [id]="'unit-' + estimate.provider" [name]="'unit-' + estimate.provider" [(ngModel)]="estimate.unit">
+                      @for (unit of units; track unit) {
+                        <option [value]="unit">{{ unit }}</option>
+                      }
+                    </select>
+                  </div>
+                </div>
+              }
+            }
+            <p class="field__error">{{ form.errors()['estimates'] }}</p>
+            <div class="field" [class.field--invalid]="form.errors()['timeLimitSeconds']">
+              <label class="field__label" for="work-limit">Time limit, seconds</label>
+              <input class="field__input" id="work-limit" name="timeLimit" type="number" [(ngModel)]="draft.timeLimitSeconds"
+                [attr.aria-invalid]="!!form.errors()['timeLimitSeconds']" />
+              <p class="field__error">{{ form.errors()['timeLimitSeconds'] }}</p>
+            </div>
+            <div class="field">
+              <label class="field__label" for="work-cost">Cost limit (optional)</label>
+              <input class="field__input" id="work-cost" name="costLimit" type="number" min="0" step="any" [(ngModel)]="draft.costLimit" />
+            </div>
+            <label class="check">
+              <input type="checkbox" name="publish" [(ngModel)]="draft.publish" />
+              <span>Allow this job to push a branch</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" name="ready" [(ngModel)]="draft.ready" />
+              <span>Ready: it has contribution, value, effort and an acceptance check</span>
+            </label>
+            <p class="field__error" role="alert">{{ form.message() }}</p>
+            <div class="form__actions">
+              <button class="btn btn--primary" [disabled]="store.busy()">{{ store.slow() ? 'Saving…' : 'Save changes' }}</button>
+              <button type="button" class="btn" (click)="dialog.set(null)">Cancel</button>
+            </div>
+          </form>
+        </app-dialog>
+      }
+      @case ('approve') {
+        <app-dialog heading="Approve this work?" (closed)="dialog.set(null)">
+          <dl class="facts">
+            <div><dt>Provider</dt><dd>{{ item.providers.join(', ') || 'None' }} only</dd></div>
+            <div><dt>Repository and ref</dt><dd>{{ item.repository ? item.repository + ' at ' + item.ref : 'None' }}</dd></div>
+            <div><dt>Estimate</dt><dd>{{ estimate(item) }}</dd></div>
+            <div><dt>Time limit</dt><dd>{{ item.timeLimitSeconds / 60 }} minutes</dd></div>
+            <div><dt>Publish a branch</dt><dd>{{ item.publish ? 'Yes' : 'No' }}</dd></div>
+          </dl>
+          <p>Approval covers exactly these values. Changing any of them removes it. Nothing is sent yet.</p>
+          <p class="field__error" role="alert">{{ form.message() }}</p>
+          <div class="form__actions">
+            <button type="button" class="btn btn--primary" [disabled]="store.busy()" (click)="approve(item)">Approve work</button>
+            <button type="button" class="btn" (click)="dialog.set(null)">Not yet</button>
+          </div>
+        </app-dialog>
+      }
+    }
+  } @else {
+    <section class="panel empty">
+      <h2>That work item no longer exists</h2>
+      <a class="btn" routerLink="/plan">Back to the plan</a>
+    </section>
+  }
+</div>

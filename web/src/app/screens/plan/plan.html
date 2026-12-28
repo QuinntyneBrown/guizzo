@@ -1,0 +1,268 @@
+<div class="page">
+  <div class="page__head">
+    <h1>Plan</h1>
+    <div class="row">
+      <a class="btn btn--quiet" routerLink="/inbox">Inbox ({{ inbox() }})</a>
+      <button type="button" class="btn btn--primary" (click)="openNew()">Add work</button>
+    </div>
+  </div>
+  <div class="row row--between">
+    <div class="tabs" role="group" aria-label="Group by">
+      <button type="button" class="tabs__tab" [attr.aria-pressed]="grouping() === 'horizon'" (click)="grouping.set('horizon')">By horizon</button>
+      <button type="button" class="tabs__tab" [attr.aria-pressed]="grouping() === 'date'" (click)="grouping.set('date')">By date</button>
+      <button type="button" class="tabs__tab" [attr.aria-pressed]="grouping() === 'goal'" (click)="grouping.set('goal')">By goal</button>
+    </div>
+    <div class="row">
+      <div class="tabs" role="group" aria-label="View">
+        <button type="button" class="tabs__tab" [attr.aria-pressed]="view() === 'board'" (click)="view.set('board')">Board</button>
+        <button type="button" class="tabs__tab" [attr.aria-pressed]="view() === 'list'" (click)="view.set('list')">List</button>
+      </div>
+      <button type="button" class="btn" (click)="openFilters()">Filter</button>
+      <button type="button" class="btn" (click)="dialog.set('milestones')">Manage milestones</button>
+    </div>
+  </div>
+  @if (active().length) {
+    <div class="row" aria-label="Active filters" role="group">
+      @for (filter of active(); track filter) {
+        <span class="chip chip--static">{{ filter }}</span>
+      }
+      <button type="button" class="btn btn--quiet btn--small" (click)="clearFilters()">Clear filters</button>
+    </div>
+  }
+  @if (!dialog() && form.message()) {
+    <div class="note note--danger" role="alert"><p>{{ form.errors()['horizon'] ?? form.message() }}</p></div>
+  }
+  <p class="visually-hidden" role="status">{{ moved() }}</p>
+
+  @if (items().length === 0) {
+    <section class="panel empty">
+      <h2>{{ active().length ? 'No work matches these filters' : 'No work yet' }}</h2>
+      <p>Work items are the bounded tasks that move a goal. Add one, or capture an idea in the inbox.</p>
+      <button type="button" class="btn btn--primary" (click)="openNew()">Add work</button>
+    </section>
+  } @else {
+    <div [class.board]="view() === 'board'" [class.stack]="view() === 'list'">
+      @for (group of groups(); track group.name) {
+        <section class="board__column" [attr.aria-label]="group.name">
+          <h2>{{ group.name }}</h2>
+          <ul class="stack">
+            @for (item of group.items; track item.id) {
+              <li [class.card]="view() === 'board'" [class.plan__row]="view() === 'list'">
+                <a class="btn--title" [routerLink]="['/work', item.id]">{{ item.title }}</a>
+                <span class="small muted">{{ store.goalTitle(item.goalId) }}. Due: {{ item.due ? store.day(item.due) : 'Undated' }}</span>
+                <div class="row">
+                  <span class="status">{{ describe(item).state }}</span>
+                  <span class="small">{{ describe(item).next }}</span>
+                </div>
+                <div class="row">
+                  <button type="button" class="btn btn--quiet btn--small" [disabled]="$first || store.busy()"
+                    [attr.aria-label]="'Move ' + item.title + ' up'" (click)="move(item, 'up', group.items)">↑</button>
+                  <button type="button" class="btn btn--quiet btn--small" [disabled]="$last || store.busy()"
+                    [attr.aria-label]="'Move ' + item.title + ' down'" (click)="move(item, 'down', group.items)">↓</button>
+                </div>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+    @if (items().length > shown()) {
+      <button type="button" class="btn" (click)="shown.set(shown() + 100)">Show more</button>
+    }
+  }
+</div>
+
+@switch (dialog()) {
+  @case ('filters') {
+    <app-dialog heading="Filter work" (closed)="dialog.set(null)">
+      <form class="form" (ngSubmit)="applyFilters()">
+        <div class="field">
+          <label class="field__label" for="filter-goal">Goal</label>
+          <select class="field__input" id="filter-goal" name="goal" [(ngModel)]="draft.goal">
+            <option value="">Any goal</option>
+            @for (goal of data().goals; track goal.id) {
+              <option [value]="goal.id">{{ goal.title }}</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label class="field__label" for="filter-provider">Provider</label>
+          <select class="field__input" id="filter-provider" name="provider" [(ngModel)]="draft.provider">
+            <option value="">Any provider</option>
+            @for (provider of data().providers; track provider.id) {
+              <option [value]="provider.id">{{ provider.id }}</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label class="field__label" for="filter-readiness">Readiness</label>
+          <select class="field__input" id="filter-readiness" name="readiness" [(ngModel)]="draft.readiness">
+            <option value="">Any</option><option value="Draft">Draft</option><option value="Ready">Ready</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field__label" for="filter-approval">Approval</label>
+          <select class="field__input" id="filter-approval" name="approval" [(ngModel)]="draft.approval">
+            <option value="">Any</option><option value="Not approved">Not approved</option><option value="Approved">Approved</option>
+          </select>
+        </div>
+        <div class="form__actions">
+          <button class="btn btn--primary">Apply filters</button>
+          <button type="button" class="btn" (click)="dialog.set(null)">Cancel</button>
+        </div>
+      </form>
+    </app-dialog>
+  }
+  @case ('new') {
+    <app-dialog heading="Add work" (closed)="dialog.set(null)">
+      <form class="form" (ngSubmit)="addDraft()" novalidate>
+        <div class="field" [class.field--invalid]="form.errors()['title']">
+          <label class="field__label" for="new-title">Title</label>
+          <input class="field__input" id="new-title" name="title" [(ngModel)]="work.title"
+            [attr.aria-invalid]="!!form.errors()['title']" aria-describedby="new-title-error" />
+          <p class="field__error" id="new-title-error">{{ form.errors()['title'] }}</p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="new-goal">Goal</label>
+          <select class="field__input" id="new-goal" name="goal" [(ngModel)]="work.goalId" (ngModelChange)="work.featureId = ''">
+            @for (goal of data().goals; track goal.id) {
+              <option [value]="goal.id">{{ goal.title }}</option>
+            }
+            <option value="">No goal yet (inbox)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field__label" for="new-feature">Feature</label>
+          <select class="field__input" id="new-feature" name="feature" [(ngModel)]="work.featureId">
+            <option value="">No feature</option>
+            @for (feature of featuresOf(work.goalId); track feature.id) {
+              <option [value]="feature.id">{{ feature.title }}</option>
+            }
+          </select>
+        </div>
+        <p class="field__error" role="alert">{{ form.message() }}</p>
+        <div class="form__actions">
+          <button class="btn btn--primary" [disabled]="store.busy()">Add draft</button>
+          <button type="button" class="btn" (click)="dialog.set(null)">Cancel</button>
+        </div>
+      </form>
+    </app-dialog>
+  }
+  @case ('milestones') {
+    <app-dialog heading="Milestones and features" (closed)="dialog.set(null)">
+      <ul class="list">
+        @for (milestone of data().milestones; track milestone.id) {
+          <li>
+            <span class="list__text">{{ milestone.title }}<br />
+              <span class="small muted">
+                {{ goalName(milestone) }}.
+                {{ milestone.project ? 'Project ' + milestone.project + '.' : '' }}
+                {{ milestone.repository ? milestone.repository + ' at ' + milestone.ref : 'No repository' }}.
+                {{ featureNames(milestone) }}
+              </span>
+            </span>
+            <button type="button" class="btn btn--small" [attr.aria-label]="'Edit ' + milestone.title" (click)="editMilestone(milestone)">Edit</button>
+            <button type="button" class="btn btn--small" [attr.aria-label]="'Remove ' + milestone.title" (click)="askRemove(milestone)">Remove</button>
+          </li>
+        } @empty {
+          <li><span class="list__text muted">No milestone yet. A milestone groups the features that reach a goal.</span></li>
+        }
+      </ul>
+      <div class="form__actions">
+        <button type="button" class="btn btn--primary" [disabled]="!data().goals.length" (click)="editMilestone()">Add milestone</button>
+        <button type="button" class="btn" [disabled]="!data().milestones.length" (click)="addFeature()">Add feature</button>
+      </div>
+    </app-dialog>
+  }
+  @case ('milestone') {
+    <app-dialog heading="Milestone" (closed)="dialog.set('milestones')">
+      <form class="form" (ngSubmit)="saveContainer('milestones')" novalidate>
+        <div class="field" [class.field--invalid]="form.errors()['title']">
+          <label class="field__label" for="milestone-title">Title</label>
+          <input class="field__input" id="milestone-title" name="title" [(ngModel)]="container.title"
+            [attr.aria-invalid]="!!form.errors()['title']" />
+          <p class="field__error">{{ form.errors()['title'] }}</p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="milestone-goal">Goal</label>
+          <select class="field__input" id="milestone-goal" name="goal" [(ngModel)]="container.goalId">
+            @for (goal of data().goals; track goal.id) {
+              <option [value]="goal.id">{{ goal.title }}</option>
+            }
+          </select>
+          <p class="field__error">{{ form.errors()['goalId'] }}</p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="milestone-project">Project (optional)</label>
+          <input class="field__input" id="milestone-project" name="project" [(ngModel)]="container.project" />
+        </div>
+        <div class="field" [class.field--invalid]="form.errors()['repository']">
+          <label class="field__label" for="milestone-repository">Repository address (optional)</label>
+          <input class="field__input" id="milestone-repository" name="repository" [(ngModel)]="container.repository"
+            [attr.aria-invalid]="!!form.errors()['repository']" />
+          <p class="field__error">{{ form.errors()['repository'] }}</p>
+        </div>
+        <div class="field" [class.field--invalid]="form.errors()['ref']">
+          <label class="field__label" for="milestone-ref">Allowed ref</label>
+          <input class="field__input" id="milestone-ref" name="ref" [(ngModel)]="container.ref" [attr.aria-invalid]="!!form.errors()['ref']" />
+          <p class="field__error">{{ form.errors()['ref'] }}</p>
+        </div>
+        <p class="field__error" role="alert">{{ form.message() }}</p>
+        <div class="form__actions">
+          <button class="btn btn--primary" [disabled]="store.busy()">Save</button>
+          <button type="button" class="btn" (click)="dialog.set('milestones')">Cancel</button>
+        </div>
+      </form>
+    </app-dialog>
+  }
+  @case ('feature') {
+    <app-dialog heading="Feature" (closed)="dialog.set('milestones')">
+      <form class="form" (ngSubmit)="saveContainer('features')" novalidate>
+        <div class="field" [class.field--invalid]="form.errors()['title']">
+          <label class="field__label" for="feature-title">Title</label>
+          <input class="field__input" id="feature-title" name="title" [(ngModel)]="container.title"
+            [attr.aria-invalid]="!!form.errors()['title']" />
+          <p class="field__error">{{ form.errors()['title'] }}</p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="feature-milestone">Milestone</label>
+          <select class="field__input" id="feature-milestone" name="milestone" [(ngModel)]="container.milestoneId">
+            @for (milestone of data().milestones; track milestone.id) {
+              <option [value]="milestone.id">{{ milestone.title }}</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label class="field__label" for="feature-project">Project (optional)</label>
+          <input class="field__input" id="feature-project" name="project" [(ngModel)]="container.project" />
+        </div>
+        <div class="field" [class.field--invalid]="form.errors()['repository']">
+          <label class="field__label" for="feature-repository">Repository address (optional)</label>
+          <input class="field__input" id="feature-repository" name="repository" [(ngModel)]="container.repository"
+            [attr.aria-invalid]="!!form.errors()['repository']" />
+          <p class="field__error">{{ form.errors()['repository'] }}</p>
+        </div>
+        <div class="field" [class.field--invalid]="form.errors()['ref']">
+          <label class="field__label" for="feature-ref">Allowed ref</label>
+          <input class="field__input" id="feature-ref" name="ref" [(ngModel)]="container.ref" [attr.aria-invalid]="!!form.errors()['ref']" />
+          <p class="field__error">{{ form.errors()['ref'] }}</p>
+        </div>
+        <p class="field__error" role="alert">{{ form.message() }}</p>
+        <div class="form__actions">
+          <button class="btn btn--primary" [disabled]="store.busy()">Save</button>
+          <button type="button" class="btn" (click)="dialog.set('milestones')">Cancel</button>
+        </div>
+      </form>
+    </app-dialog>
+  }
+  @case ('remove') {
+    <app-dialog [heading]="'Remove “' + removing!.title + '”?'" (closed)="dialog.set('milestones')">
+      <p>Its {{ itemCount(removing!) }} work items move to the inbox. Nothing is deleted.</p>
+      <p class="field__error" role="alert">{{ form.message() }}</p>
+      <div class="form__actions">
+        <button type="button" class="btn btn--danger" [disabled]="store.busy()" (click)="remove()">Remove milestone</button>
+        <button type="button" class="btn" (click)="dialog.set('milestones')">Keep milestone</button>
+      </div>
+    </app-dialog>
+  }
+}

@@ -1,0 +1,279 @@
+<div class="page">
+  <div class="page__head">
+    <h1>Capacity</h1>
+    <div class="row">
+      <button type="button" class="btn" (click)="calibrations()">Calibrations</button>
+      <button type="button" class="btn btn--primary" (click)="add()">Add window</button>
+    </div>
+  </div>
+  <p>Each window stands alone. Units are never added together.</p>
+  <div class="grid grid--2">
+    @for (provider of data().providers; track provider.id) {
+      <section class="panel" [attr.aria-label]="provider.name">
+        <h2>{{ provider.name }}</h2>
+        <p class="small muted">{{ provider.reports }} {{ provider.entered }}</p>
+        @for (account of accounts(provider.id); track account.id) {
+          <div class="stack" role="group" [attr.aria-label]="provider.name + ' ' + account.label">
+            <p><strong>{{ account.label }}{{ account.confirmed ? ' (signed in)' : ' (not confirmed: nothing is sent to it)' }}</strong></p>
+            @for (window of windows(account); track window.id) {
+              <div class="stack" role="group" [attr.aria-label]="account.label + ' ' + window.label">
+                <app-tide [window]="window" />
+                <p class="small muted">{{ forecast(window) }}</p>
+                @if (window.balance.calibrationId) {
+                  <p class="small">Uses calibration: {{ calibrationText(window.balance.calibrationId) }}</p>
+                }
+                <div class="row">
+                  <button type="button" class="btn btn--small" (click)="update(window)"
+                    [attr.aria-label]="(window.balance.status === 'Stale' ? 'Confirm figure for ' : 'Update figure for ') + account.label + ' ' + window.label">
+                    {{ window.balance.status === 'Stale' ? 'Confirm figure' : 'Update figure' }}
+                  </button>
+                  <button type="button" class="btn btn--small" (click)="history(window)"
+                    [attr.aria-label]="'History for ' + account.label + ' ' + window.label">History</button>
+                  <button type="button" class="btn btn--quiet btn--small" (click)="edit(window)"
+                    [attr.aria-label]="'Edit window ' + account.label + ' ' + window.label">Edit window</button>
+                </div>
+              </div>
+            } @empty {
+              <p class="muted">No window yet. Remaining unknown.</p>
+            }
+          </div>
+        } @empty {
+          <p><strong>Not set up</strong></p>
+          <p class="muted">No account and no balance.</p>
+        }
+        <div class="row">
+          @if (accounts(provider.id).length) {
+            <button type="button" class="btn btn--small" (click)="change(provider.id)"
+              [attr.aria-label]="'Change account for ' + provider.name">Change account</button>
+          }
+          <button type="button" class="btn btn--small" (click)="add(provider.id)"
+            [attr.aria-label]="'Add window for ' + provider.name">Add window</button>
+        </div>
+      </section>
+    }
+  </div>
+</div>
+
+@switch (dialog()) {
+  @case ('window') {
+    <app-dialog [heading]="editing ? 'Edit allowance window' : 'Add an allowance window'" (closed)="dialog.set(null)">
+      <form class="form" (ngSubmit)="saveWindow()" novalidate>
+        <div class="field" [class.field--invalid]="form.errors()['provider']">
+          <label class="field__label" for="window-provider">Provider</label>
+          <select class="field__input" id="window-provider" name="provider" [(ngModel)]="window.provider" [disabled]="!!editing">
+            @for (provider of data().providers; track provider.id) {
+              <option [value]="provider.id">{{ provider.id }}</option>
+            }
+          </select>
+        </div>
+        <div class="field" [class.field--invalid]="form.errors()['label'] && !window.account">
+          <label class="field__label" for="window-account">Account or plan name</label>
+          <input class="field__input" id="window-account" name="account" [(ngModel)]="window.account" [readonly]="!!editing"
+            aria-describedby="window-account-help" />
+          <span class="field__hint" id="window-account-help">A label only. Guizzo never asks for a password, key or token.</span>
+        </div>
+        <div class="field" [class.field--invalid]="form.errors()['label']">
+          <label class="field__label" for="window-label">Window label</label>
+          <input class="field__input" id="window-label" name="label" [(ngModel)]="window.label" [attr.aria-invalid]="!!form.errors()['label']" />
+          <p class="field__error">{{ form.errors()['label'] }}</p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="window-unit">Unit</label>
+          <select class="field__input" id="window-unit" name="unit" [(ngModel)]="window.unit">
+            @for (unit of units; track unit) {
+              <option [value]="unit">{{ unit }}</option>
+            }
+          </select>
+        </div>
+        @if (window.unit === 'cost') {
+          <div class="field" [class.field--invalid]="form.errors()['currency']">
+            <label class="field__label" for="window-currency">Currency</label>
+            <input class="field__input" id="window-currency" name="currency" maxlength="3" [(ngModel)]="window.currency" />
+            <p class="field__error">{{ form.errors()['currency'] }}</p>
+          </div>
+        }
+        <div class="field" [class.field--invalid]="form.errors()['allowance']">
+          <label class="field__label" for="window-allowance">Allowance</label>
+          <input class="field__input" id="window-allowance" name="allowance" type="number" step="any" [(ngModel)]="window.allowance"
+            [attr.aria-invalid]="!!form.errors()['allowance']" />
+          <p class="field__error">{{ form.errors()['allowance'] }}</p>
+        </div>
+        <div class="field" [class.field--invalid]="form.errors()['remaining']">
+          <label class="field__label" for="window-remaining">Remaining now (leave empty if unknown)</label>
+          <input class="field__input" id="window-remaining" name="remaining" type="number" step="any" [(ngModel)]="window.remaining"
+            [attr.aria-invalid]="!!form.errors()['remaining']" />
+          <p class="field__error">{{ form.errors()['remaining'] }}</p>
+        </div>
+        <div class="field" [class.field--invalid]="form.errors()['reserve']">
+          <label class="field__label" for="window-reserve">Reserve to keep back</label>
+          <input class="field__input" id="window-reserve" name="reserve" type="number" step="any" [(ngModel)]="window.reserve"
+            [attr.aria-invalid]="!!form.errors()['reserve']" />
+          <p class="field__error">{{ form.errors()['reserve'] }}</p>
+        </div>
+        <div class="field" [class.field--invalid]="form.errors()['reset']">
+          <label class="field__label" for="window-reset">Next reset</label>
+          <input class="field__input" id="window-reset" name="reset" type="datetime-local" [(ngModel)]="window.reset"
+            [attr.aria-invalid]="!!form.errors()['reset']" />
+          <p class="field__error">{{ form.errors()['reset'] }}</p>
+        </div>
+        <div class="field" [class.field--invalid]="form.errors()['zone']">
+          <label class="field__label" for="window-zone">Time zone</label>
+          <input class="field__input" id="window-zone" name="zone" list="zones" [(ngModel)]="window.zone"
+            [attr.aria-invalid]="!!form.errors()['zone']" />
+          <datalist id="zones">
+            @for (zone of zones; track zone) {
+              <option [value]="zone"></option>
+            }
+          </datalist>
+          <p class="field__error">{{ form.errors()['zone'] }}</p>
+        </div>
+        <label class="check">
+          <input type="checkbox" name="renews" [(ngModel)]="window.renews" />
+          <span>Renews with the same allowance</span>
+        </label>
+        @if (window.renews) {
+          <div class="field" [class.field--invalid]="form.errors()['renewHours']">
+            <label class="field__label" for="window-hours">Renews every, hours</label>
+            <input class="field__input" id="window-hours" name="hours" type="number" [(ngModel)]="window.hours" />
+            <p class="field__error">{{ form.errors()['renewHours'] }}</p>
+          </div>
+        }
+        <p class="field__error" role="alert">{{ form.errors()['label'] ?? form.message() }}</p>
+        <div class="form__actions">
+          <button class="btn btn--primary" [disabled]="store.busy()">Save window</button>
+          <button type="button" class="btn" (click)="dialog.set(null)">Cancel</button>
+        </div>
+      </form>
+    </app-dialog>
+  }
+  @case ('remaining') {
+    <app-dialog heading="Update remaining" (closed)="dialog.set(null)">
+      <form class="form" (ngSubmit)="saveRemaining()" novalidate>
+        <div class="field" [class.field--invalid]="form.errors()['remaining']">
+          <label class="field__label" for="remaining">{{ selected()?.label }}, {{ selected()?.unit }} remaining now</label>
+          <input class="field__input" id="remaining" name="remaining" type="number" step="any" [(ngModel)]="remaining"
+            [attr.aria-invalid]="!!form.errors()['remaining']" aria-describedby="remaining-help remaining-error" />
+          <span class="field__hint" id="remaining-help">Your figure replaces any estimate. Earlier figures stay in history. Leave it empty if you don’t know.</span>
+          <p class="field__error" id="remaining-error">{{ form.errors()['remaining'] }}</p>
+        </div>
+        <p class="field__error" role="alert">{{ form.message() }}</p>
+        <div class="form__actions">
+          <button class="btn btn--primary" [disabled]="store.busy()">Save figure</button>
+          <button type="button" class="btn" (click)="dialog.set(null)">Cancel</button>
+        </div>
+      </form>
+    </app-dialog>
+  }
+  @case ('account') {
+    <app-dialog heading="Which account is signed in?" (closed)="dialog.set(null)">
+      <p>Tutti can’t choose an account. Only the one signed in on the Tutti computer can receive work.</p>
+      <form class="form" (ngSubmit)="confirm()">
+        <div class="field">
+          <label class="field__label" for="signed-in">Signed-in {{ provider }} account</label>
+          <select class="field__input" id="signed-in" name="account" [(ngModel)]="accountId">
+            @for (account of accounts(provider); track account.id) {
+              <option [value]="account.id">{{ account.label }}</option>
+            }
+          </select>
+        </div>
+        <p class="field__error" role="alert">{{ form.message() }}</p>
+        <div class="form__actions">
+          <button class="btn btn--primary" [disabled]="store.busy()">Confirm account</button>
+          <button type="button" class="btn" (click)="dialog.set(null)">Cancel</button>
+        </div>
+      </form>
+    </app-dialog>
+  }
+  @case ('calibration') {
+    <app-dialog heading="Add a calibration" (closed)="dialog.set(null)">
+      <p>Without one, Guizzo never converts between units.</p>
+      <ul class="list" aria-label="Saved calibrations">
+        @for (entry of data().calibrations; track entry.id) {
+          <li><span class="list__text">{{ calibrationText(entry.id) }}</span></li>
+        }
+      </ul>
+      <form class="form" (ngSubmit)="saveCalibration()" novalidate>
+        <div class="field">
+          <label class="field__label" for="calibration-provider">Provider</label>
+          <select class="field__input" id="calibration-provider" name="provider" [(ngModel)]="calibration.provider">
+            @for (provider of data().providers; track provider.id) {
+              <option [value]="provider.id">{{ provider.id }}</option>
+            }
+          </select>
+        </div>
+        <div class="field" [class.field--invalid]="form.errors()['fromUnit']">
+          <label class="field__label" for="calibration-from">One of this unit</label>
+          <select class="field__input" id="calibration-from" name="from" [(ngModel)]="calibration.fromUnit">
+            <option value="turns">turns</option>
+            @for (unit of units; track unit) {
+              <option [value]="unit">{{ unit }}</option>
+            }
+          </select>
+        </div>
+        <div class="field" [class.field--invalid]="form.errors()['factor']">
+          <label class="field__label" for="calibration-factor">Counts as this many</label>
+          <input class="field__input" id="calibration-factor" name="factor" type="number" step="any" [(ngModel)]="calibration.factor"
+            [attr.aria-invalid]="!!form.errors()['factor']" />
+          <p class="field__error">{{ form.errors()['factor'] }}</p>
+        </div>
+        <div class="field" [class.field--invalid]="form.errors()['toUnit']">
+          <label class="field__label" for="calibration-to">Of this unit</label>
+          <select class="field__input" id="calibration-to" name="to" [(ngModel)]="calibration.toUnit">
+            @for (unit of units; track unit) {
+              <option [value]="unit">{{ unit }}</option>
+            }
+          </select>
+          <p class="field__error">{{ form.errors()['toUnit'] }}</p>
+        </div>
+        <p>Figures that use it are labelled Estimated and link back here.</p>
+        <p class="field__error" role="alert">{{ form.message() }}</p>
+        <div class="form__actions">
+          <button class="btn btn--primary" [disabled]="store.busy()">Save calibration</button>
+          <button type="button" class="btn" (click)="dialog.set(null)">Cancel</button>
+        </div>
+      </form>
+    </app-dialog>
+  }
+  @case ('history') {
+    <app-dialog [heading]="selected()!.label + ' history'" (closed)="dialog.set(null)">
+      <h3>Past periods</h3>
+      <ul class="list" aria-label="Past periods">
+        @for (period of selected()!.periods; track period.id) {
+          <li>
+            <span class="list__text">{{ store.when(period.start) }} to {{ store.when(period.end) }}: {{ efficiency(selected()!, period) }}</span>
+            <span class="small muted">{{ period.source }}, {{ period.confidence }}</span>
+          </li>
+        } @empty {
+          <li><span class="list__text muted">No period has closed yet.</span></li>
+        }
+      </ul>
+      <h3>Figures</h3>
+      <ul class="list" aria-label="Figures">
+        @for (reading of selected()!.observations; track reading.id) {
+          <li>
+            <span class="list__text">{{ reading.amount === null ? 'unknown' : reading.amount + ' ' + reading.unit }}</span>
+            <span class="small muted">{{ reading.source }}, {{ store.when(reading.at) }}</span>
+          </li>
+        }
+      </ul>
+      <h3>Usage from jobs</h3>
+      <ul class="list" aria-label="Usage">
+        @for (entry of usage(selected()!); track entry.id) {
+          <li>
+            <span class="list__text">{{ entry.amount }} {{ entry.unit }}, {{ entry.confirmed ? 'reported' : 'unconfirmed' }} · gz-{{ entry.dispatchId }}</span>
+            <label class="visually-hidden" [for]="'usage-' + entry.id">Correct amount for gz-{{ entry.dispatchId }}</label>
+            <input class="field__input" type="number" step="any" [id]="'usage-' + entry.id" [name]="'usage-' + entry.id"
+              [(ngModel)]="corrections[entry.id]" />
+            <button type="button" class="btn btn--small" (click)="correct(entry.id)">Correct</button>
+            @if (entry.periodStart !== selected()!.periodStart) {
+              <button type="button" class="btn btn--small" (click)="move(entry.id)">Move to the current period</button>
+            }
+          </li>
+        } @empty {
+          <li><span class="list__text muted">No job has used this window.</span></li>
+        }
+      </ul>
+      <p class="field__error" role="alert">{{ form.errors()['amount'] ?? form.message() }}</p>
+    </app-dialog>
+  }
+}

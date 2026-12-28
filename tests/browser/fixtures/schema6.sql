@@ -1,0 +1,17 @@
+PRAGMA user_version=6;
+CREATE TABLE goals(id TEXT PRIMARY KEY, data TEXT NOT NULL);
+INSERT INTO "goals" VALUES ('1b6f1647-d852-4370-afdb-6db30cc1f9d7','{"Id":"1b6f1647-d852-4370-afdb-6db30cc1f9d7","Title":"Grow readership","Priority":1,"Date":"2030-03-04","Metric":"Readers","Unit":"people","Direction":"Increase","Baseline":10,"Target":30,"Status":"Active"}');
+CREATE TABLE checks(id INTEGER PRIMARY KEY, goal TEXT REFERENCES goals(id), data TEXT NOT NULL);
+INSERT INTO "checks" VALUES (1,'1b6f1647-d852-4370-afdb-6db30cc1f9d7','{"Goal":"1b6f1647-d852-4370-afdb-6db30cc1f9d7","Value":15,"Note":"First count","Time":"2026-12-28T02:24:56.3747934+00:00"}');
+CREATE TABLE workspace(revision INTEGER NOT NULL);
+INSERT INTO "workspace" VALUES (4);
+CREATE TABLE items(id TEXT PRIMARY KEY,data TEXT NOT NULL);
+INSERT INTO "items" VALUES ('361aef70-5b88-495d-b064-104f1df5afe4','{"Id":"361aef70-5b88-495d-b064-104f1df5afe4","Title":"Keep me","Goal":"1b6f1647-d852-4370-afdb-6db30cc1f9d7","Window":"3457a01a-cdd6-4d1d-ba29-78440aac48ff","Contribution":3,"Value":4,"Effort":2,"Estimate":5,"Dependency":"","Acceptance":"Tests pass","Approved":false,"Ready":true,"Pin":false,"Deadline":null,"Now":false,"Declined":false,"Until":null,"Milestone":"","Feature":"","Project":"","Repository":"","Ref":"","Horizon":"Next","Position":0}');
+CREATE TABLE windows(id TEXT PRIMARY KEY,data TEXT NOT NULL);
+INSERT INTO "windows" VALUES ('3457a01a-cdd6-4d1d-ba29-78440aac48ff','{"Id":"3457a01a-cdd6-4d1d-ba29-78440aac48ff","Provider":"codex","Account":"Test","Label":"weekly","Remaining":40,"Reserve":2,"Reset":"2027-01-07T00:00:00+00:00","SignedIn":true,"Allowance":null,"RenewHours":0,"Observed":"2026-12-28T02:24:56.3927226+00:00","Source":"manual","FreshHours":24,"Zone":"UTC","Reading":"bdb2550b-ca18-472b-bb8a-326ca0e003fa"}');
+CREATE TABLE jobs(id TEXT PRIMARY KEY,data TEXT NOT NULL);
+CREATE TABLE observations(id INTEGER PRIMARY KEY,data TEXT NOT NULL);
+INSERT INTO "observations" VALUES (1,'{"Id":"3457a01a-cdd6-4d1d-ba29-78440aac48ff","Provider":"codex","Account":"Test","Label":"weekly","Remaining":40,"Reserve":2,"Reset":"2027-01-07T00:00:00+00:00","SignedIn":true,"Allowance":null,"RenewHours":0,"Observed":"2026-12-28T02:24:56.3927226+00:00","Source":"manual","FreshHours":24,"Zone":"UTC","Reading":"bdb2550b-ca18-472b-bb8a-326ca0e003fa"}');
+CREATE TABLE settlements(id TEXT PRIMARY KEY,data TEXT NOT NULL);
+CREATE TABLE edits(id INTEGER PRIMARY KEY,item TEXT REFERENCES items(id),data TEXT NOT NULL);
+INSERT INTO "edits" VALUES (1,'361aef70-5b88-495d-b064-104f1df5afe4','{"Id":"361aef70-5b88-495d-b064-104f1df5afe4","Title":"Keep me","Goal":"1b6f1647-d852-4370-afdb-6db30cc1f9d7","Window":"3457a01a-cdd6-4d1d-ba29-78440aac48ff","Contribution":3,"Value":4,"Effort":2,"Estimate":5,"Dependency":"","Acceptance":"Tests pass","Approved":false,"Ready":true,"Pin":false,"Deadline":null,"Now":false,"Declined":false,"Until":null,"Milestone":"","Feature":"","Project":"","Repository":"","Ref":"","Horizon":"Next","Position":0}');

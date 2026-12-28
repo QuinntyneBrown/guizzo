@@ -1,0 +1,90 @@
+<div class="page">
+  <div class="page__head"><h1>Review before sending</h1></div>
+  @if (failure()) {
+    <div class="note note--danger" role="alert">
+      <strong>{{ failure() }}</strong>
+      <span>Nothing was sent or held.</span>
+    </div>
+    <div class="row">
+      <button type="button" class="btn" (click)="load()">Try again</button>
+      <a class="btn btn--quiet" routerLink="/">Cancel</a>
+    </div>
+  } @else if (preview(); as preview) {
+    @if (sent() || already()) {
+      <section class="panel" aria-label="Sent to Tutti">
+        <h2>Sent to Tutti</h2>
+        <div class="note" role="status">
+          @if (already() && !sent()) {
+            <strong>Already sent. Tutti holds one job for this dispatch, and nothing was held twice.</strong>
+          } @else {
+            <strong>{{ job()?.jobId ? 'Tutti accepted the job.' : job()?.label }}
+              @for (hold of held(); track hold.id) {
+                {{ number(hold.amount) }} {{ hold.unit }} are held until it settles.
+              }
+            </strong>
+          }
+        </div>
+        @if (job()?.error) {
+          <p role="alert">{{ job()!.error }}</p>
+        }
+        <dl class="facts">
+          <div><dt>Dispatch</dt><dd>gz-{{ preview.id }}</dd></div>
+          <div><dt>Job</dt><dd>{{ job()?.jobId ?? 'not yet known' }}</dd></div>
+          <div><dt>Status</dt><dd>{{ job()?.label ?? preview.status }}</dd></div>
+        </dl>
+        <a class="btn btn--primary" routerLink="/jobs" [queryParams]="{ id: preview.id }">Follow the job</a>
+      </section>
+    } @else {
+      @if (preview.sample) {
+        <div class="note note--warning" role="status">
+          <strong>This is sample data, so it can be previewed but never sent.</strong>
+          <a routerLink="/settings">Remove sample data</a>
+        </div>
+      } @else if (!preview.configured) {
+        <div class="note note--warning" role="status">
+          <strong>Tutti isn’t connected. You can plan, but not send.</strong>
+          <a routerLink="/settings">Connect Tutti</a>
+        </div>
+      }
+      @if (form.message()) {
+        <div class="note note--danger" role="alert">
+          <strong>Not sent. {{ form.errors()['item'] ?? form.errors()['connection'] ?? form.message() }}</strong>
+        </div>
+      }
+      <div class="grid grid--side">
+        <section class="panel" aria-label="Exactly what leaves this computer">
+          <h2>Exactly what leaves this computer</h2>
+          <p class="small">
+            POST {{ preview.destination || 'your Tutti address' }}, with your client token and Idempotency-Key {{ preview.key }}.
+          </p>
+          <pre class="code" tabindex="0" aria-label="Request body">{{ preview.body }}</pre>
+        </section>
+        <section class="panel" aria-label="What it holds">
+          <h2>What it holds</h2>
+          <dl class="facts">
+            <div><dt>Provider and account</dt><dd>{{ store.providerName(preview.provider) }}, {{ preview.account }}</dd></div>
+            @for (hold of preview.holds; track hold.windowId) {
+              <div><dt>{{ hold.label }}</dt><dd>{{ window(hold) }}</dd></div>
+            }
+            <div><dt>Time limit</dt><dd>{{ number(preview.timeLimitSeconds / 60) }} minutes</dd></div>
+            <div><dt>Branch push</dt><dd>{{ preview.publish ? 'Yes' : 'No' }}</dd></div>
+            <div><dt>Automatic retries</dt><dd>None</dd></div>
+          </dl>
+          <p class="small muted">Guizzo asks Tutti for the {{ preview.provider }} agent. It doesn’t choose a model, account or computer.</p>
+          <div class="row">
+            <button type="button" class="btn btn--primary" (click)="send()"
+              [disabled]="sending() || preview.sample || !preview.configured">
+              {{ sending() ? 'Sending…' : 'Send to Tutti' }}
+            </button>
+            <button type="button" class="btn" [disabled]="sending()" (click)="cancel()">Cancel</button>
+          </div>
+          @if (sending()) {
+            <p role="status">Sending once. You can leave this page.</p>
+          }
+        </section>
+      </div>
+    }
+  } @else {
+    <p role="status">Preparing the preview…</p>
+  }
+</div>

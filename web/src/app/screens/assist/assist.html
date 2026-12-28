@@ -1,0 +1,186 @@
+<div class="page">
+  <div class="page__head">
+    <h1>Assist on this device</h1>
+    <span class="status">
+      @switch (model.state()) {
+        @case ('available') { Model ready }
+        @case ('downloadable') { Model not installed }
+        @case ('downloading') { Downloading model }
+        @case ('checking') { Checking the model }
+        @default { Model unavailable }
+      }
+    </span>
+  </div>
+  <p>Gemini Nano runs in this browser. Nothing you select leaves the device, and there is no cloud fallback. It drafts text and never approves or sends work.</p>
+
+  @if (model.state() === 'unavailable') {
+    <section class="panel" aria-label="Model unavailable">
+      <h2>Model unavailable</h2>
+      <p role="status">{{ model.problem() }}</p>
+      <p>Everything else works as usual.</p>
+      <div class="row">
+        <button type="button" class="btn" (click)="model.check()">Check again</button>
+        <a class="btn" routerLink="/plan">Continue by hand</a>
+      </div>
+    </section>
+  } @else if (model.state() === 'downloadable' || model.state() === 'downloading') {
+    <section class="panel" aria-label="Download the model">
+      <h2>Download the model</h2>
+      <p>Needs a desktop computer, 22 GB free and an unmetered connection. Nothing downloads until you choose to.</p>
+      @if (model.state() === 'downloading') {
+        <label class="field__label" for="download">Download progress</label>
+        <progress class="progress" id="download" max="100" [value]="model.progress()"></progress>
+      } @else if (model.problem()) {
+        <p role="alert">{{ model.problem() }}</p>
+      }
+      <div class="row">
+        @if (model.state() === 'downloading') {
+          <button type="button" class="btn" (click)="model.cancel()">Cancel</button>
+        } @else {
+          <button type="button" class="btn btn--primary" (click)="model.download()">
+            {{ model.problem() ? 'Retry download' : 'Download model' }}
+          </button>
+        }
+        <a class="btn btn--quiet" routerLink="/plan">Continue by hand</a>
+      </div>
+    </section>
+  } @else if (model.state() === 'available') {
+    <div class="grid grid--2">
+      <section class="panel" aria-label="Ask for a draft">
+        <h2>Ask for a draft</h2>
+        <form class="form" (ngSubmit)="run()">
+          <div class="field">
+            <label class="field__label" for="assist-task">Task</label>
+            <select class="field__input" id="assist-task" name="task" [(ngModel)]="task" (ngModelChange)="choose()">
+              <option value="milestones">Propose milestones for a goal</option>
+              <option value="split">Split work into bounded tasks</option>
+              <option value="critique">Check alignment with the goal</option>
+              <option value="prompt">Refine a Tutti prompt</option>
+            </select>
+          </div>
+          @if (task === 'split' || task === 'prompt') {
+            <div class="field">
+              <label class="field__label" for="assist-item">Work item</label>
+              <select class="field__input" id="assist-item" name="item" [(ngModel)]="itemId" (ngModelChange)="choose()">
+                @for (item of open(); track item.id) {
+                  <option [value]="item.id">{{ item.title }}</option>
+                }
+              </select>
+            </div>
+          } @else {
+            <div class="field">
+              <label class="field__label" for="assist-goal">Goal</label>
+              <select class="field__input" id="assist-goal" name="goal" [(ngModel)]="goalId" (ngModelChange)="choose()">
+                @for (goal of data().goals; track goal.id) {
+                  <option [value]="goal.id">{{ goal.title }}</option>
+                }
+              </select>
+            </div>
+          }
+          <fieldset class="fieldset">
+            <legend><strong>Context the model will see</strong></legend>
+            @for (part of context; track part.id) {
+              <label class="check">
+                <input type="checkbox" [name]="'context-' + part.id" [(ngModel)]="part.chosen" />
+                <span>{{ part.label }}</span>
+              </label>
+            } @empty {
+              <p class="muted">Nothing to send to the model yet. Create a goal or add work first.</p>
+            }
+          </fieldset>
+          <div class="form__actions">
+            @if (model.working()) {
+              <button type="button" class="btn" (click)="model.cancel()">Cancel</button>
+            } @else {
+              <button class="btn btn--primary" [disabled]="!chosen()">Draft on this device</button>
+            }
+          </div>
+          @if (model.working()) {
+            <p role="status">Drafting on this device…</p>
+          }
+        </form>
+      </section>
+
+      @if (draft(); as draft) {
+        @if (draft.task === 'critique') {
+          <section class="panel" aria-label="Alignment critique">
+            <h2>Alignment critique</h2>
+            <ul class="list">
+              @for (note of draft.notes; track $index) {
+                <li><span class="list__text">{{ note }}</span></li>
+              }
+            </ul>
+            <p>Advice only. It changes no ranking and approves nothing.</p>
+            <button type="button" class="btn" (click)="reject()">Dismiss</button>
+          </section>
+        } @else {
+          <section class="panel" aria-label="Proposed changes">
+            <h2>Proposed changes</h2>
+            <p>Edit anything before applying. Approvals, limits and capacity can’t be proposed.</p>
+            <form class="form" (ngSubmit)="apply()" novalidate>
+              @switch (draft.task) {
+                @case ('milestones') {
+                  @for (title of draft.titles; track $index) {
+                    <div class="field">
+                      <label class="field__label" [for]="'added-' + $index">Added: milestone {{ $index + 1 }}</label>
+                      <input class="field__input" [id]="'added-' + $index" [name]="'added-' + $index" [(ngModel)]="draft.titles[$index]" />
+                    </div>
+                  }
+                }
+                @case ('split') {
+                  @for (work of draft.work; track $index) {
+                    <div class="field">
+                      <label class="field__label" [for]="'work-' + $index">Added: task {{ $index + 1 }}</label>
+                      <input class="field__input" [id]="'work-' + $index" [name]="'work-' + $index" [(ngModel)]="work.title" />
+                    </div>
+                    <div class="field">
+                      <label class="field__label" [for]="'work-prompt-' + $index">Added: prompt {{ $index + 1 }}</label>
+                      <textarea class="field__input" rows="3" [id]="'work-prompt-' + $index" [name]="'work-prompt-' + $index" [(ngModel)]="work.prompt"></textarea>
+                      <span class="field__hint">Checks: {{ work.checks.join('; ') }}</span>
+                    </div>
+                  }
+                }
+                @case ('prompt') {
+                  <p>Now: {{ store.item(itemId)?.prompt || 'no prompt' }}</p>
+                  <div class="field">
+                    <label class="field__label" for="changed-prompt">Changed: prompt</label>
+                    <textarea class="field__input" id="changed-prompt" name="prompt" rows="4" [(ngModel)]="draft.prompt"></textarea>
+                  </div>
+                  <p>Applying removes this item’s approval.</p>
+                }
+              }
+              <p class="field__error" role="alert">{{ form.message() }}</p>
+              <div class="form__actions">
+                <button class="btn btn--primary" [disabled]="store.busy()">Apply changes</button>
+                <button type="button" class="btn" (click)="reject()">Reject</button>
+              </div>
+            </form>
+          </section>
+        }
+      } @else if (model.problem() && !model.working()) {
+        <section class="panel" aria-label="No usable proposal">
+          <h2>No usable proposal</h2>
+          <div role="alert"><strong>{{ model.problem() }}</strong></div>
+          <div class="row">
+            <button type="button" class="btn" [disabled]="!chosen()" (click)="run()">Retry</button>
+            <a class="btn btn--quiet" routerLink="/plan">Edit by hand</a>
+          </div>
+        </section>
+      } @else {
+        <section class="panel" aria-label="Proposal">
+          <h2>Proposal</h2>
+          @if (applied()) {
+            <div class="note note--success" role="status">
+              <strong>Applied. Affected items are unapproved.</strong>
+              <button type="button" class="btn btn--small" [disabled]="store.busy()" (click)="undo()">Undo</button>
+            </div>
+          } @else if (undone()) {
+            <div class="note" role="status"><strong>Undone. The previous values are back.</strong></div>
+          }
+          <p class="field__error" role="alert">{{ form.message() }}</p>
+          <p>A draft appears here as a list of changes you can edit.</p>
+        </section>
+      }
+    </div>
+  }
+</div>

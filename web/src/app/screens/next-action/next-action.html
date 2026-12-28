@@ -1,0 +1,246 @@
+<div class="page">
+  <div class="page__head">
+    <h1>Next</h1>
+    <div class="row"><span class="small muted">Plan updated {{ store.when(data().now) }}</span></div>
+  </div>
+
+  @if (data().sample) {
+    <div class="note note--warning" role="status">
+      <strong>You’re looking at sample data. Nothing here can be sent.</strong>
+      <button type="button" class="btn btn--small" (click)="open('remove-sample')">Remove sample data</button>
+    </div>
+  }
+  @if (data().settings.stopped) {
+    <div class="note note--warning" role="status"><strong>Dispatch is stopped. Running jobs continue.</strong></div>
+  }
+  @if (data().connection.halted; as halted) {
+    <div class="note note--warning" role="status">
+      <strong>Dispatch is unavailable. {{ halted }}</strong>
+      <p>Last successful contact: {{ data().connection.lastContact ? store.when(data().connection.lastContact) : 'never' }}. Planning still works.</p>
+    </div>
+  }
+
+  @if (data().goals.length === 0) {
+    <section class="panel empty" aria-label="Next action">
+      <h2>Start with one goal</h2>
+      <p>Guizzo ranks work by the long-term goal it moves. Add a goal, then the work that advances it.</p>
+      <div class="row">
+        <a class="btn btn--primary" routerLink="/goals" [queryParams]="{ new: true }">Create a goal</a>
+        <a class="btn" routerLink="/welcome">Explore with sample data</a>
+      </div>
+    </section>
+  } @else {
+    <div class="grid grid--side">
+      <div class="stack stack--loose">
+        <section class="panel panel--next" aria-label="Next action">
+          <div class="row row--between">
+            <div class="row">
+              <span class="status status--primary">{{ status() }}</span>
+              @if (placement()?.ownerChoice) {
+                <span class="status">Your choice</span>
+              }
+            </div>
+            @if (placement()?.reset) {
+              <span class="small muted num">Resets in {{ store.until(placement()!.reset) }}</span>
+            }
+          </div>
+          <h2 class="next__title">{{ next().title }}</h2>
+          @if (item(); as item) {
+            <div class="next__facts">
+              <dl class="facts">
+                <div><dt>Moves goal</dt><dd>{{ goal() }}</dd></div>
+                <div><dt>Milestone</dt><dd>{{ milestone() }}</dd></div>
+                <div><dt>Provider</dt><dd>{{ placement()?.accountId ? store.accountName(placement()!.accountId) : 'unknown' }}</dd></div>
+                <div><dt>Expected usage</dt><dd>{{ usage() }}</dd></div>
+              </dl>
+            </div>
+            <div class="row">
+              @switch (next().kind) {
+                @case ('item') {
+                  <a class="btn btn--primary" [routerLink]="['/send', item.id]">Review and send</a>
+                }
+                @case ('approve') {
+                  <a class="btn btn--primary" [routerLink]="['/work', item.id]">Review and approve</a>
+                }
+                @case ('evidence') {
+                  <a class="btn btn--primary" routerLink="/jobs">Review evidence</a>
+                }
+                @case ('capacity') {
+                  <a class="btn btn--primary" routerLink="/capacity">Update capacity</a>
+                }
+                @case ('account') {
+                  <a class="btn btn--primary" routerLink="/capacity">Confirm account</a>
+                }
+              }
+              <a class="btn" [routerLink]="['/work', item.id]">Open item</a>
+            </div>
+            <p>{{ next().detail }}</p>
+            @if (data().plan.explanation; as why) {
+              <p><strong>Why now:</strong> {{ why.whyNow }}</p>
+              <p><strong>Why this provider:</strong> {{ why.whyProvider }}</p>
+              <dl class="facts">
+                <div><dt>Allocation resets</dt><dd>{{ why.resets === 'unknown' ? 'unknown' : store.when(why.resets) }}</dd></div>
+                <div><dt>Usage and confidence</dt><dd>{{ why.usage }}</dd></div>
+              </dl>
+            }
+            <div class="row" role="group" aria-label="Change the plan">
+              <span class="small muted">Change the plan:</span>
+              <button type="button" class="btn btn--quiet btn--small" (click)="open('pin')">Pin something else</button>
+              <button type="button" class="btn btn--quiet btn--small" (click)="open('defer')">Defer</button>
+              <button type="button" class="btn btn--quiet btn--small" (click)="open('decline')">Decline</button>
+              <a class="btn btn--quiet btn--small" routerLink="/what-if">Try a what-if</a>
+            </div>
+          } @else {
+            <p>{{ next().detail }}</p>
+            <div class="row">
+              <a class="btn btn--primary" [routerLink]="next().kind === 'goal' ? '/goals' : '/plan'">
+                {{ next().kind === 'goal' ? 'Open goals' : 'Prepare work' }}
+              </a>
+            </div>
+          }
+        </section>
+
+        @if (data().plan.noFit; as noFit) {
+          <section class="panel" aria-label="Nothing fits right now">
+            <h2>Nothing fits right now</h2>
+            @if (noFit.needsAllowances) {
+              <p>Guizzo doesn’t know your allowances yet. Enter what each window has left.</p>
+              <a class="btn" routerLink="/capacity">Enter allowances</a>
+            }
+            <ul class="list">
+              @for (failure of failures(); track failure[0]) {
+                <li><span class="list__text">{{ failure[0] }}</span><span class="small num">{{ failure[1] }} item(s)</span></li>
+              }
+            </ul>
+            <p>The allowance stays unused. Guizzo doesn’t invent work to fill it.</p>
+            <a class="btn" routerLink="/plan">Prepare work</a>
+          </section>
+        }
+
+        @if (data().plan.explanation; as why) {
+          <section class="panel" aria-label="Why this comes first">
+            <h2>Why this comes first</h2>
+            @if (why.ladder.length) {
+              <p class="small muted">Rules are checked in this order against the runner-up, “{{ why.runnerUp }}”. The first difference decides.</p>
+              <ol class="ladder">
+                @for (rule of why.ladder; track rule.name) {
+                  <li [class.ladder__decides]="rule.decides">
+                    <span class="num">{{ $index + 1 }}.</span>
+                    <span><strong>{{ rule.name }}</strong> <span class="muted">{{ rule.detail }}</span></span>
+                  </li>
+                }
+              </ol>
+            }
+            <h3>Alternatives</h3>
+            <ul class="list" aria-label="Alternatives">
+              @for (other of why.alternatives; track other.itemId) {
+                <li>
+                  <span class="list__text">{{ other.title }}<br /><span class="small muted">{{ other.lowerBecause }}</span></span>
+                </li>
+              } @empty {
+                <li><span class="list__text muted">No alternative.</span></li>
+              }
+            </ul>
+            <h3>Blocked</h3>
+            <ul class="list" aria-label="Blocked">
+              @for (other of why.blocked; track other.itemId) {
+                <li>
+                  <a class="list__text" [routerLink]="['/work', other.itemId]">{{ other.title }}</a>
+                  <span class="small muted">{{ other.lowerBecause }}</span>
+                </li>
+              } @empty {
+                <li><span class="list__text muted">Nothing is blocked.</span></li>
+              }
+            </ul>
+          </section>
+        }
+
+        @if (aside().length) {
+          <section class="panel" aria-label="Set aside">
+            <h2>Set aside</h2>
+            <ul class="list">
+              @for (entry of aside(); track entry.itemId) {
+                <li>
+                  <span class="list__text">{{ entry.title }}<br /><span class="small muted">{{ entry.reason }}</span></span>
+                  <button type="button" class="btn btn--small" (click)="prefer(entry.itemId, 'restore')">Restore {{ entry.title }}</button>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+        @if (overdue().length) {
+          <section class="panel" aria-label="Will slip">
+            <h2>Will slip</h2>
+            <ul class="list">
+              @for (slip of overdue(); track slip.itemId) {
+                <li><span class="list__text">{{ slip.title }}<br /><span class="small muted">Due {{ store.day(slip.due) }}. {{ slip.reason }}</span></span></li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+
+      <section class="panel" aria-label="Capacity before reset">
+        <div class="row row--between">
+          <h2>Capacity before reset</h2>
+          <a class="btn btn--quiet btn--small" routerLink="/capacity">All windows</a>
+        </div>
+        @for (window of data().windows; track window.id) {
+          <app-tide [window]="window" />
+        } @empty {
+          <p class="muted">No window yet. Capacity is unknown until you enter it.</p>
+        }
+      </section>
+    </div>
+  }
+</div>
+
+@switch (dialog()) {
+  @case ('pin') {
+    <app-dialog heading="Choose what comes next" (closed)="dialog.set(null)">
+      <p>A pinned item goes first. It still has to pass every constraint.</p>
+      <ul class="list">
+        @for (entry of data().plan.placements; track entry.itemId) {
+          @if (!entry.open) {
+            <li>
+              <span class="list__text">{{ entry.title }}<br /><span class="small muted">{{ entry.reason }}</span></span>
+              <button type="button" class="btn btn--small" (click)="prefer(entry.itemId, 'pin')">Pin {{ entry.title }}</button>
+            </li>
+          }
+        }
+      </ul>
+    </app-dialog>
+  }
+  @case ('defer') {
+    <app-dialog heading="Defer work" (closed)="dialog.set(null)">
+      <form class="form" (ngSubmit)="defer()">
+        <div class="field" [class.field--invalid]="form.errors()['until']">
+          <label class="field__label" for="defer-until">Suggest it again after</label>
+          <input class="field__input" id="defer-until" name="until" type="datetime-local" [(ngModel)]="until"
+            [attr.aria-invalid]="!!form.errors()['until']" aria-describedby="defer-error" />
+          <p class="field__error" id="defer-error">{{ form.errors()['until'] }}</p>
+        </div>
+        <div class="form__actions">
+          <button class="btn btn--primary" [disabled]="store.busy()">Defer</button>
+        </div>
+      </form>
+    </app-dialog>
+  }
+  @case ('decline') {
+    <app-dialog heading="Decline suggestion" (closed)="dialog.set(null)">
+      <p>“{{ next().title }}” won’t be suggested again until you restore or edit it.</p>
+      <div class="form__actions">
+        <button type="button" class="btn btn--danger" [disabled]="store.busy()" (click)="prefer(next().itemId!, 'decline')">Decline</button>
+      </div>
+    </app-dialog>
+  }
+  @case ('remove-sample') {
+    <app-dialog heading="Remove sample data" (closed)="dialog.set(null)">
+      <p>Only records marked as sample are removed. Your own records stay.</p>
+      <p class="field__error" role="alert">{{ form.message() }}</p>
+      <div class="form__actions">
+        <button type="button" class="btn btn--danger" [disabled]="store.busy()" (click)="removeSample()">Remove sample data</button>
+      </div>
+    </app-dialog>
+  }
+}

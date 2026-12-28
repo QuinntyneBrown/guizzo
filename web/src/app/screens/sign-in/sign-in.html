@@ -1,0 +1,12 @@
+<div class="page">
+  <form class="panel form" (ngSubmit)="submit()" novalidate>
+    <h1>Sign in</h1>
+    <div class="field" [class.field--invalid]="form.message()">
+      <label class="field__label" for="sign-in-passphrase">Passphrase</label>
+      <input class="field__input" id="sign-in-passphrase" name="passphrase" type="password" autocomplete="current-password"
+        [(ngModel)]="passphrase" [attr.aria-invalid]="!!form.message()" aria-describedby="sign-in-error" />
+      <p class="field__error" id="sign-in-error" role="alert">{{ form.message() }}</p>
+    </div>
+    <div class="form__actions"><button class="btn btn--primary">Sign in</button></div>
+  </form>
+</div>

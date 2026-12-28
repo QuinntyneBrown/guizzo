@@ -1,0 +1,14 @@
+<div class="page">
+  <section class="panel empty" aria-label="Get started">
+    <h1>What should you build next?</h1>
+    <p>Guizzo ranks your work by the goal it moves, and shows which subscription can do it before reset.</p>
+    <div class="row">
+      <a class="btn btn--primary" routerLink="/goals" [queryParams]="{ new: true }">Start empty</a>
+      <button type="button" class="btn" [disabled]="store.busy()" (click)="sample()">Explore with sample data</button>
+    </div>
+    @if (form.message()) {
+      <p class="field__error" role="alert">{{ form.errors()['sample'] ?? form.message() }}</p>
+    }
+    <p class="small muted">Sample data is marked, can be removed and is never sent anywhere. Tutti and the on-device model are optional.</p>
+  </section>
+</div>
