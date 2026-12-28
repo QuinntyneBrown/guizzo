@@ -179,10 +179,10 @@ test('opened from disk, reads the chosen folder', async ({ serve, viewer, page }
   await expect(viewer.heading('002 — First step')).toBeVisible();
 });
 
-test('lists this repository and keeps the product epic open', async ({ repository, viewer }) => {
+test('lists this repository and shows the product epic completed', async ({ repository, viewer }) => {
   await viewer.open(repository);
   await expect(viewer.row('#001')).toContainText('Epic');
-  await expect(viewer.row('#001')).toContainText('Open');
+  await expect(viewer.row('#001')).toContainText('Completed');
   await viewer.select('Project foundation');
   await expect(viewer.heading('002 — Project foundation')).toBeVisible();
 });
