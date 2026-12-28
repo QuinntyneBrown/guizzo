@@ -1,5 +1,6 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { request } from '../../core/api';
 import { FormState } from '../../core/form';
 import { Efficiency } from '../../core/model';
@@ -19,7 +20,7 @@ interface Review {
 
 @Component({
   selector: 'app-weekly-review',
-  imports: [Dialog, FormsModule],
+  imports: [Dialog, FormsModule, RouterLink],
   templateUrl: './weekly-review.html',
   styleUrl: './weekly-review.scss',
 })

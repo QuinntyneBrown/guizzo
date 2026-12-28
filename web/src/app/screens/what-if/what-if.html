@@ -1,101 +1,112 @@
 <div class="page">
   <div class="page__head"><h1>What if</h1></div>
-  <p>A simulation changes nothing until you apply it. No capacity is held and nothing is sent.</p>
-  <section class="panel" aria-label="Try a change">
-    <h2>Try a change</h2>
-    <form class="form" (ngSubmit)="simulate()" novalidate (input)="edited()" (change)="edited()">
-      <div class="grid grid--2">
-        <div class="field">
-          <label class="field__label" for="sim-window">Window</label>
-          <select class="field__input" id="sim-window" name="window" [(ngModel)]="change.windowId">
-            <option value="">No change</option>
-            @for (window of data().windows; track window.id) {
-              <option [value]="window.id">{{ windowName(window.id) }}</option>
-            }
-          </select>
-        </div>
-        <div class="field" [class.field--invalid]="form.errors()['reserve']">
-          <label class="field__label" for="sim-reserve">Reserve</label>
-          <input class="field__input" id="sim-reserve" name="reserve" type="number" step="any" [(ngModel)]="change.reserve"
-            [attr.aria-invalid]="!!form.errors()['reserve']" />
-          <p class="field__error">{{ form.errors()['reserve'] }}</p>
-        </div>
-        <div class="field">
-          <label class="field__label" for="sim-goal">Goal</label>
-          <select class="field__input" id="sim-goal" name="goal" [(ngModel)]="change.goalId">
-            <option value="">No change</option>
-            @for (goal of data().goals; track goal.id) {
-              <option [value]="goal.id">{{ goal.title }}</option>
-            }
-          </select>
-        </div>
-        <div class="field" [class.field--invalid]="form.errors()['priority']">
-          <label class="field__label" for="sim-priority">Priority, 1 is highest</label>
-          <input class="field__input" id="sim-priority" name="priority" type="number" min="1" max="5" [(ngModel)]="change.priority"
-            [attr.aria-invalid]="!!form.errors()['priority']" />
-          <p class="field__error">{{ form.errors()['priority'] }}</p>
-        </div>
-        <div class="field">
-          <label class="field__label" for="sim-item">Work item</label>
-          <select class="field__input" id="sim-item" name="item" [(ngModel)]="change.itemId">
-            <option value="">No change</option>
-            @for (item of open(); track item.id) {
-              <option [value]="item.id">{{ item.title }}</option>
-            }
-          </select>
-        </div>
-        <div class="field">
-          <label class="field__label" for="sim-effort">Effort points</label>
-          <select class="field__input" id="sim-effort" name="effort" [(ngModel)]="change.effort">
-            <option [ngValue]="null">No change</option>
-            @for (points of [1, 2, 3, 5, 8]; track points) {
-              <option [ngValue]="points">{{ points }}</option>
-            }
-          </select>
-        </div>
-        <div class="field">
-          <label class="field__label" for="sim-at">Pretend the time is</label>
-          <input class="field__input" id="sim-at" name="at" type="datetime-local" [(ngModel)]="change.at" />
-        </div>
+  @if (!data().items.length || !data().windows.length) {
+    <section class="panel empty">
+      <img class="fish" src="/guizzo-mark.svg" width="56" height="56" alt="" />
+      <h2>Nothing to simulate yet</h2>
+      <p class="muted">Add approved work and an allowance window, then try changes here.</p>
+      <div class="row">
+        <a class="btn btn--primary" routerLink="/plan">Go to the plan</a>
       </div>
-      <p class="field__error" role="alert">{{ form.message() }}</p>
-      <div class="form__actions">
-        <button class="btn btn--primary" [disabled]="store.busy()">Simulate</button>
-        <button type="button" class="btn" [disabled]="!result() || store.busy()" (click)="apply()">Apply these changes</button>
-        <button type="button" class="btn btn--quiet" (click)="reset()">Reset</button>
-      </div>
-    </form>
-  </section>
-
-  <div class="grid grid--2">
-    <section class="panel" aria-label="Current plan">
-      <h2>Current plan</h2>
-      <ol class="list">
-        @for (row of data().plan.placements; track row.itemId) {
-          <li><span class="list__text"><a [routerLink]="['/work', row.itemId]">{{ row.title }}</a></span><span class="small">{{ row.reason }}</span></li>
-        } @empty {
-          <li><span class="list__text muted">There is no work to plan.</span></li>
-        }
-      </ol>
     </section>
-    @if (result(); as result) {
-      <section class="panel" aria-label="Simulated plan">
-        <h2>Simulated plan</h2>
+  } @else {
+    <p>A simulation changes nothing until you apply it. No capacity is held and nothing is sent.</p>
+    <section class="panel" aria-label="Try a change">
+      <h2>Try a change</h2>
+      <form class="form" (ngSubmit)="simulate()" novalidate (input)="edited()" (change)="edited()">
+        <div class="grid grid--2">
+          <div class="field">
+            <label class="field__label" for="sim-window">Window</label>
+            <select class="field__input" id="sim-window" name="window" [(ngModel)]="change.windowId">
+              <option value="">No change</option>
+              @for (window of data().windows; track window.id) {
+                <option [value]="window.id">{{ windowName(window.id) }}</option>
+              }
+            </select>
+          </div>
+          <div class="field" [class.field--invalid]="form.errors()['reserve']">
+            <label class="field__label" for="sim-reserve">Reserve</label>
+            <input class="field__input" id="sim-reserve" name="reserve" type="number" step="any" [(ngModel)]="change.reserve"
+              [attr.aria-invalid]="!!form.errors()['reserve']" />
+            <p class="field__error">{{ form.errors()['reserve'] }}</p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="sim-goal">Goal</label>
+            <select class="field__input" id="sim-goal" name="goal" [(ngModel)]="change.goalId">
+              <option value="">No change</option>
+              @for (goal of data().goals; track goal.id) {
+                <option [value]="goal.id">{{ goal.title }}</option>
+              }
+            </select>
+          </div>
+          <div class="field" [class.field--invalid]="form.errors()['priority']">
+            <label class="field__label" for="sim-priority">Priority, 1 is highest</label>
+            <input class="field__input" id="sim-priority" name="priority" type="number" min="1" max="5" [(ngModel)]="change.priority"
+              [attr.aria-invalid]="!!form.errors()['priority']" />
+            <p class="field__error">{{ form.errors()['priority'] }}</p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="sim-item">Work item</label>
+            <select class="field__input" id="sim-item" name="item" [(ngModel)]="change.itemId">
+              <option value="">No change</option>
+              @for (item of open(); track item.id) {
+                <option [value]="item.id">{{ item.title }}</option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="sim-effort">Effort points</label>
+            <select class="field__input" id="sim-effort" name="effort" [(ngModel)]="change.effort">
+              <option [ngValue]="null">No change</option>
+              @for (points of [1, 2, 3, 5, 8]; track points) {
+                <option [ngValue]="points">{{ points }}</option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="sim-at">Pretend the time is</label>
+            <input class="field__input" id="sim-at" name="at" type="datetime-local" [(ngModel)]="change.at" />
+          </div>
+        </div>
+        <p class="field__error" role="alert">{{ form.message() }}</p>
+        <div class="form__actions">
+          <button class="btn btn--primary" [disabled]="store.busy()">Simulate</button>
+          <button type="button" class="btn" [disabled]="!result() || store.busy()" (click)="apply()">Apply these changes</button>
+          <button type="button" class="btn btn--quiet" (click)="reset()">Reset</button>
+        </div>
+      </form>
+    </section>
+
+    <div class="grid grid--2">
+      <section class="panel" aria-label="Current plan">
+        <h2>Current plan</h2>
         <ol class="list">
-          @for (row of result.plan; track row.itemId) {
-            <li><span class="list__text">{{ row.title }}</span><span class="small">{{ row.reason }}</span></li>
+          @for (row of data().plan.placements; track row.itemId) {
+            <li><span class="list__text"><a [routerLink]="['/work', row.itemId]">{{ row.title }}</a></span><span class="small">{{ row.reason }}</span></li>
+          } @empty {
+            <li><span class="list__text muted">There is no work to plan.</span></li>
           }
         </ol>
       </section>
-    }
-  </div>
-  @if (result(); as result) {
-    <div class="note" [class.note--warning]="result.slipping.length" role="status">
-      @for (slip of result.slipping; track slip.itemId) {
-        <p><strong>{{ slip.title }} would slip past {{ store.day(slip.due) }}.</strong> {{ slip.reason }}</p>
-      } @empty {
-        <p><strong>Nothing would slip.</strong></p>
+      @if (result(); as result) {
+        <section class="panel" aria-label="Simulated plan">
+          <h2>Simulated plan</h2>
+          <ol class="list">
+            @for (row of result.plan; track row.itemId) {
+              <li><span class="list__text">{{ row.title }}</span><span class="small">{{ row.reason }}</span></li>
+            }
+          </ol>
+        </section>
       }
     </div>
+    @if (result(); as result) {
+      <div class="note" [class.note--warning]="result.slipping.length" role="status">
+        @for (slip of result.slipping; track slip.itemId) {
+          <p><strong>{{ slip.title }} would slip past {{ store.day(slip.due) }}.</strong> {{ slip.reason }}</p>
+        } @empty {
+          <p><strong>Nothing would slip.</strong></p>
+        }
+      </div>
+    }
   }
 </div>

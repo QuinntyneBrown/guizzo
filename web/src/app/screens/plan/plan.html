@@ -34,7 +34,17 @@
   }
   <p class="visually-hidden" role="status">{{ moved() }}</p>
 
-  @if (items().length === 0) {
+  @if (data().items.length === 0) {
+    <section class="panel empty">
+      <img class="fish" src="/guizzo-mark.svg" width="56" height="56" alt="" />
+      <h2>Nothing planned yet</h2>
+      <p class="muted">Milestones, features and work items live here, grouped by when you mean to do them.</p>
+      <div class="row">
+        <a class="btn btn--primary" routerLink="/goals">Start from a goal</a>
+        <a class="btn" routerLink="/inbox">Capture an idea</a>
+      </div>
+    </section>
+  } @else if (items().length === 0) {
     <section class="panel empty">
       <h2>{{ active().length ? 'No work matches these filters' : 'No work yet' }}</h2>
       <p>Work items are the bounded tasks that move a goal. Add one, or capture an idea in the inbox.</p>

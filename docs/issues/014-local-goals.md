@@ -1,6 +1,6 @@
 # 014 — Save goals and record progress
 
-**Status:** Open · **Type:** Slice · **Journey:** J01 · **Effort:** 1 day
+**Status:** Completed · **Type:** Slice · **Journey:** J01 · **Effort:** 1 day
 
 ## Goal
 
@@ -29,10 +29,12 @@ See [the definition of done](../definition-of-done.md). Mark steps that don't ap
 - [x] 4. HTML mocks match the design (UI)
 - [x] 5. Design system updated (UI)
 - [x] 6. Detailed design written
-- [ ] 7. Acceptance tests written and failing, then passing; `npm test` green
-- [ ] 8. Requirement statuses, journeys and this issue's status updated; pushed to `main`
+- [x] 7. Acceptance tests written and failing, then passing; `npm test` green
+- [x] 8. Requirement statuses, journeys and this issue's status updated; pushed to `main`
 
 ## Notes
 
 Uses existing design, mock and token catalogue (009–011). Remote delivery excluded by local-only instruction.
 The first journey failed without the API. All three goal browser tests then passed including restart, invalid fields and both metric directions. Additional checks cover percentages below zero and above target.
+
+Completed on the rebuilt screens (031). The goal journeys in `tests/browser/specs/guizzo.spec.mjs` pass there.

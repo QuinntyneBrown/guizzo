@@ -92,7 +92,7 @@ export interface Workspace {
   measures: { week: string; alignment: Alignment; efficiency: Efficiency[] };
   connection: {
     configured: boolean; address: string; authority: string; callbackUrl: string; destination: string;
-    tokenSet: boolean; halted: string | null; lastContact: string | null; remedy: string | null;
+    tokenSet: boolean; halted: string | null; unreachable: boolean; lastContact: string | null; remedy: string | null;
   };
   settings: {
     providers: string[];

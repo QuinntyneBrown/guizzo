@@ -33,8 +33,13 @@
     <main class="shell__main" id="main" tabindex="-1" #main>
       @if (store.offline(); as offline) {
         <div class="note note--danger" role="alert">
-          <p>{{ offline }}</p>
-          <button type="button" class="btn btn--small" (click)="store.refresh()">Retry</button>
+          @if (store.unreachable()) {
+            <p>Guizzo’s server can’t be reached, so {{ loads() }} didn’t load.</p>
+            <p>Anything you typed is kept here. Check that Guizzo is running on this computer, then try again.</p>
+          } @else {
+            <p>{{ offline }}</p>
+          }
+          <button type="button" class="btn btn--small" (click)="store.refresh()">Try again</button>
         </div>
       }
       @if (store.data()?.plannerError; as failed) {

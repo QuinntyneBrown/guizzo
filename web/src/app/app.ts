@@ -7,6 +7,13 @@ import { Theme } from './core/theme';
 
 interface Link { path: string; name: string; extra: boolean }
 
+/** What a screen loads, for the message when it can't. */
+const contents: Record<string, string> = {
+  '': 'your next action', goals: 'your goals', plan: 'the plan', inbox: 'your inbox', capacity: 'your allowances',
+  jobs: 'jobs', queue: 'the queue', 'what-if': 'the simulation', assist: 'the assistant', review: 'your review',
+  settings: 'your settings', work: 'this work item', send: 'the preview', welcome: 'your workspace',
+};
+
 @Component({
   selector: 'app-root',
   imports: [NgTemplateOutlet, RouterLink, RouterLinkActive, RouterOutlet],
@@ -18,6 +25,7 @@ export class App {
   readonly theme = inject(Theme);
   readonly more = signal(false);
   readonly bare = signal(false);
+  readonly loads = signal(contents['']);
   readonly links: Link[] = [
     { path: '/', name: 'Next', extra: false },
     { path: '/plan', name: 'Plan', extra: false },
@@ -36,6 +44,7 @@ export class App {
     const router = inject(Router);
     router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe((event) => {
       this.more.set(false);
+      this.loads.set(contents[event.urlAfterRedirects.split(/[/?#]/)[1] ?? ''] ?? 'this page');
       this.bare.set(event.urlAfterRedirects.startsWith('/sign-in'));
     });
   }

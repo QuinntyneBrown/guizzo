@@ -54,6 +54,11 @@
       } @else if (workflows() === null) {
         <p class="muted">Tutti can’t be asked for workflows. Check the connection in Settings.</p>
         <button type="button" class="btn btn--small" (click)="load()">Retry</button>
+      } @else if (!workflows()!.length) {
+        <div class="empty">
+          <h3>No workflows allowed</h3>
+          <p class="muted">Allow a saved workflow for Guizzo’s client token in Tutti, and it appears here.</p>
+        </div>
       } @else {
         <ul class="list">
           @for (workflow of workflows(); track workflow.id) {
@@ -63,8 +68,6 @@
                 Review and start
               </button>
             </li>
-          } @empty {
-            <li><span class="list__text muted">Tutti allows no workflow to this client.</span></li>
           }
         </ul>
       }

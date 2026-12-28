@@ -12,6 +12,8 @@ export class Store {
 
   readonly data = signal<Workspace | null>(null);
   readonly offline = signal('');
+  /** True when the last load got no answer at all. */
+  readonly unreachable = signal(false);
   readonly notice = signal('');
   readonly busy = signal(false);
   /** True once a request has been pending for 300 ms. */
@@ -33,10 +35,14 @@ export class Store {
       this.announce(next);
       this.data.set(next);
       this.offline.set('');
+      this.unreachable.set(false);
     } catch (error) {
       const failure = error as ApiError;
       if (failure.status === 401) void this.router.navigateByUrl('/sign-in');
-      else this.offline.set(failure.message);
+      else {
+        this.unreachable.set(failure.status === 0);
+        this.offline.set(failure.message);
+      }
     }
   }
 

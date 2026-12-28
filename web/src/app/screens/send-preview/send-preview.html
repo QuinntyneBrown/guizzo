@@ -24,6 +24,11 @@
             </strong>
           }
         </div>
+        @if (data().connection.unreachable) {
+          <div class="note note--warning" role="status">
+            <strong>Tutti hasn’t answered. Last contact {{ data().connection.lastContact ? store.when(data().connection.lastContact) : 'never' }}.</strong>
+          </div>
+        }
         @if (job()?.error) {
           <p role="alert">{{ job()!.error }}</p>
         }

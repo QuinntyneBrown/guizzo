@@ -7,6 +7,16 @@
     </div>
   </div>
   <p>Each window stands alone. Units are never added together.</p>
+  @if (!data().windows.length) {
+    <section class="panel empty">
+      <img class="fish" src="/guizzo-mark.svg" width="56" height="56" alt="" />
+      <h2>No allowances yet</h2>
+      <p class="muted">Tutti doesn’t report balances. Enter what your plans include and when they reset.</p>
+      <div class="row">
+        <button type="button" class="btn btn--primary" (click)="add()">Add a window</button>
+      </div>
+    </section>
+  }
   <div class="grid grid--2">
     @for (provider of data().providers; track provider.id) {
       <section class="panel" [attr.aria-label]="provider.name">

@@ -20,6 +20,14 @@
     </div>
   }
 
+  @if (data().connection.unreachable) {
+    <div class="note note--warning" role="status">
+      <strong>Tutti hasn’t answered since {{ data().connection.lastContact ? store.when(data().connection.lastContact) : 'it was set up' }}.
+        Planning still works; anything you send waits for an answer.</strong>
+      <button type="button" class="btn btn--small" [disabled]="store.busy()" (click)="checkTutti()">Check again</button>
+    </div>
+  }
+
   @if (data().goals.length === 0) {
     <section class="panel empty" aria-label="Next action">
       <h2>Start with one goal</h2>

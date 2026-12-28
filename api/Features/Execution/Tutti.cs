@@ -13,7 +13,7 @@ public record ConnectionSettings(string Address = "", string Authority = "");
 
 public record ConnectionState(
     DateTimeOffset? LastContact = null, string? ClientName = null, string? Fault = null, string? Remedy = null,
-    string? AuthStopped = null, DateTimeOffset? PausedUntil = null);
+    string? AuthStopped = null, DateTimeOffset? PausedUntil = null, bool Unreachable = false);
 
 public record Answer(HttpStatusCode Status, string Body, TimeSpan? RetryAfter)
 {
@@ -185,6 +185,7 @@ public class Tutti(Store store, Secrets secrets, int fixturePort)
         {
             store.Write(w => w.Set("connectionState", w.Get("connectionState", new ConnectionState()) with
             {
+                Unreachable = true,
                 Remedy = ex is HttpRequestException { HttpRequestError: HttpRequestError.SecureConnectionError }
                     ? "Check Tutti's certificate authority, host name and certificate dates."
                     : "Check that Tutti is running at the configured address.",
@@ -195,7 +196,7 @@ public class Tutti(Store store, Secrets secrets, int fixturePort)
 
     void Record(World world, Answer answer)
     {
-        var state = world.Get("connectionState", new ConnectionState()) with { Remedy = null };
+        var state = world.Get("connectionState", new ConnectionState()) with { Remedy = null, Unreachable = (int)answer.Status >= 500 };
         if (answer.Ok) state = state with { LastContact = world.Now, Fault = null, AuthStopped = null, PausedUntil = null };
         state = (int)answer.Status switch
         {

@@ -176,6 +176,7 @@ public static class WorkspaceEndpoints
                 halted = tutti.Configured(w) ? tutti.Halted(w) : null,
                 state.LastContact,
                 state.Remedy,
+                unreachable = tutti.Configured(w) && state.Unreachable,
             },
             settings = new
             {

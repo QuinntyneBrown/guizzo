@@ -62,6 +62,10 @@ export class NextAction {
     void this.prefer(this.next().itemId!, 'defer', until);
   }
 
+  async checkTutti() {
+    await this.form.run(() => this.store.send('POST', '/connection/test', {}, 'Checked'));
+  }
+
   async removeSample() {
     if (await this.form.run(() => this.store.send('DELETE', '/sample', undefined, 'Sample data removed')))
       this.dialog.set(null);

@@ -15,7 +15,7 @@
       @if (!linking() && form.message()) {
         <p class="field__error" role="alert">{{ form.message() }}</p>
       }
-      <div class="form__actions"><button class="btn btn--primary" [disabled]="store.busy()">Save idea</button></div>
+      <div class="form__actions"><button class="btn btn--primary" [disabled]="store.busy()">{{ form.offline() ? 'Retry save' : 'Save idea' }}</button></div>
     </form>
   </section>
   <section class="panel" aria-label="Unlinked ideas">
@@ -32,7 +32,12 @@
           </button>
         </li>
       } @empty {
-        <li><span class="list__text muted">Ideas with no goal wait here. They are never sent. Capture one above.</span></li>
+        <li>
+          <div class="empty">
+            <h3>Inbox is clear</h3>
+            <p class="muted">Ideas without a goal wait here. They are never sent to an agent.</p>
+          </div>
+        </li>
       }
     </ul>
   </section>

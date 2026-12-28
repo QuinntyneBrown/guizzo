@@ -32,6 +32,12 @@
         <h2>{{ title(job) }}</h2>
         <span class="status">{{ job.label }}</span>
       </div>
+      @if (data().connection.unreachable && open(job)) {
+        <div class="note note--warning" role="status">
+          <strong>Tutti unreachable</strong>
+          <p>Last contact {{ data().connection.lastContact ? store.when(data().connection.lastContact) : 'never' }}. The job may still be running.</p>
+        </div>
+      }
       @if (job.error) {
         <div class="note note--warning" role="status"><p>{{ job.error }}</p></div>
       }
@@ -116,6 +122,15 @@
         </ul>
       }
     </section>
+  } @else if (!data().dispatches.length) {
+    <section class="panel empty">
+      <img class="fish" src="/guizzo-mark.svg" width="56" height="56" alt="" />
+      <h2>Nothing sent yet</h2>
+      <p class="muted">Jobs appear here after you approve a preview. Nothing leaves this computer before that.</p>
+      <div class="row">
+        <a class="btn btn--primary" routerLink="/">See the next action</a>
+      </div>
+    </section>
   } @else {
     <section class="panel" aria-label="Recent dispatches">
       <h2>Recent dispatches</h2>
@@ -125,11 +140,6 @@
             <span class="list__text">{{ title(job) }}</span>
             <span class="status">{{ state(job) }}</span>
             <a class="btn btn--small" routerLink="/jobs" [queryParams]="{ id: job.id }" [attr.aria-label]="'Open ' + title(job)">Open</a>
-          </li>
-        } @empty {
-          <li>
-            <span class="list__text">Jobs you send appear here with their status, output and usage.</span>
-            <a class="btn btn--small" routerLink="/">See what’s next</a>
           </li>
         }
       </ul>
