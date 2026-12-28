@@ -60,7 +60,7 @@ and choose the `docs/` folder.
 | [023 — Organize linked roadmap work](023-roadmap.md) | Slice | Completed |
 | [024 — Separate alignment and capacity efficiency](024-review-measures.md) | Slice | Completed |
 | [025 — Preserve edits through connection failures](025-local-retry.md) | Slice | Completed |
-| [026 — Protect local data on input and upgrade](026-data-safety.md) | Slice | Open |
+| [026 — Protect local data on input and upgrade](026-data-safety.md) | Slice | Completed |
 | [027 — Preview exact fixture requests](027-local-preview.md) | Slice | Completed |
 | [028 — Compare a proposed reserve change](028-what-if.md) | Slice | Completed |
 | [029 — Match the Tutti submission contract](029-submit-contract.md) | Slice | Completed |
@@ -70,3 +70,4 @@ and choose the `docs/` folder.
 | [033 — Recover from outages, refusals and restarts without repeating work](033-recover-dispatch.md) | Slice | Completed |
 | [034 — Stop, cancel, retry and trace dispatches](034-control-jobs.md) | Slice | Completed |
 | [035 — Run a rolling queue and start saved workflows](035-queue-workflows.md) | Slice | Completed |
+| [036 — Protect network access with a passphrase and HTTPS](036-network-sign-in.md) | Slice | Completed |

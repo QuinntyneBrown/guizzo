@@ -31,6 +31,9 @@ export class Guizzo {
         started += chunk;
         const found = started.match(/http:\/\/127\.0\.0\.1:\d+/)?.[0];
         if (found) resolve(found);
+        // With network access on, Guizzo listens everywhere over HTTPS. Tests reach it by name.
+        const exposed = started.match(/https:\/\/(?:\[::\]|0\.0\.0\.0):(\d+)/)?.[1];
+        if (exposed) resolve("https://localhost:" + exposed);
       };
       this.proc.stdout.on("data", read);
       this.proc.stderr.on("data", read);
