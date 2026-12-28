@@ -66,3 +66,4 @@ and choose the `docs/` folder.
 | [029 — Match the Tutti submission contract](029-submit-contract.md) | Slice | Open |
 | [030 — Follow a manually confirmed local job](030-follow-job.md) | Slice | Open |
 | [031 — Rebuild the foundation on the designed architecture](031-foundation.md) | Slice | Completed |
+| [032 — Connect Tutti safely and keep its token secret](032-connect-tutti-secrets.md) | Slice | Completed |

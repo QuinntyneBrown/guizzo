@@ -11,36 +11,35 @@ export class Guizzo {
     this.jobs = new Map();
     this.records = new Map();
     this.requests = [];
+    this.log = "";
     this.token = crypto.randomUUID();
   }
 
   async start() {
-    this.proc = spawn("dotnet", ["api/bin/Debug/net10.0/Guizzo.dll"], {
-      env: {
-        ...process.env,
-        GUIZZO_DB: this.db,
-        GUIZZO_TEST_TOKEN: this.token,
-        GUIZZO_FIXTURE: String(this.server.address().port),
-        GUIZZO_TIME: this.time,
-      },
-      stdio: ["ignore", "pipe", "inherit"],
+    const env = { ...process.env, GUIZZO_DB: this.db, GUIZZO_TIME: this.time };
+    // Without the fixture and test token, Guizzo starts as it would for a new owner.
+    if (this.fixture !== false) env.GUIZZO_FIXTURE = String(this.server.address().port);
+    if (this.fixture !== false && this.envToken !== false) env.GUIZZO_TEST_TOKEN = this.token;
+    delete env.TUTTI_TOKEN;
+    this.proc = spawn("dotnet", ["api/bin/Debug/net10.0/Guizzo.dll"], { env, stdio: ["ignore", "pipe", "pipe"] });
+    let started = "";
+    const url = await new Promise((resolve, reject) => {
+      const read = (chunk) => {
+        this.log += chunk;
+        started += chunk;
+        const found = started.match(/http:\/\/127\.0\.0\.1:\d+/)?.[0];
+        if (found) resolve(found);
+      };
+      this.proc.stdout.on("data", read);
+      this.proc.stderr.on("data", read);
+      this.proc.once("close", () => reject(Error(started)));
     });
-    let logs = "";
-    for await (const chunk of this.proc.stdout.iterator({ destroyOnReturn: false })) {
-      logs += chunk;
-      const url = logs.match(/http:\/\/127\.0\.0\.1:\d+/)?.[0];
-      if (url) {
-        this.proc.stdout.resume();
-        this.url = url;
-        await this.page.goto(url);
-        return;
-      }
-    }
-    throw Error(logs);
+    this.url = url;
+    await this.page.goto(url);
   }
 
   async stop() {
-    if (this.proc.exitCode === null) {
+    if (this.proc.exitCode === null && this.proc.signalCode === null) {
       const exit = once(this.proc, "exit");
       this.proc.kill();
       await exit;

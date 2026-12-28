@@ -1,10 +1,11 @@
 // A stand-in for Tutti on loopback. It speaks only the client routes Guizzo uses.
 import { createServer } from "node:http";
+import { createServer as createSecureServer } from "node:https";
 import { once } from "node:events";
 import { randomUUID } from "node:crypto";
 
-export async function startTutti(app) {
-  const server = createServer(async (req, res) => {
+export async function startTutti(app, certificate) {
+  const handle = async (req, res) => {
     const send = (status, body) =>
       res.writeHead(status, { "Content-Type": "application/json" }).end(body === undefined ? "" : JSON.stringify(body));
     const authorised = req.headers.authorization === "Bearer " + app.token;
@@ -53,7 +54,9 @@ export async function startTutti(app) {
     if (req.method === "GET" && part === "artifacts") return send(200, []);
     if (req.method === "GET" && part === "output") return send(200, []);
     send(404);
-  }).listen(0, "127.0.0.1");
+  };
+  const server = certificate ? createSecureServer(certificate, handle) : createServer(handle);
+  server.listen(0, "127.0.0.1");
   await once(server, "listening");
   return server;
 }
