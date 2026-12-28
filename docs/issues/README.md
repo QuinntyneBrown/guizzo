@@ -51,7 +51,7 @@ and choose the `docs/` folder.
 | [014 — Save goals and record progress](014-local-goals.md) | Slice | Completed |
 | [015 — Plan work across allowance windows](015-local-planning.md) | Slice | Completed |
 | [016 — Prove replay and settlement locally](016-dispatch-proof.md) | Slice | Completed |
-| [017 — Draft with browser assistance](017-local-assist.md) | Slice | Open |
+| [017 — Draft with browser assistance](017-local-assist.md) | Slice | Completed |
 | [018 — Review local outcomes and commitments](018-weekly-review.md) | Slice | Open |
 | [019 — Verify the local workspace](019-workspace-proof.md) | Slice | Open |
 | [020 — Override a recommendation](020-overrides.md) | Slice | Completed |
@@ -69,3 +69,4 @@ and choose the `docs/` folder.
 | [032 — Connect Tutti safely and keep its token secret](032-connect-tutti-secrets.md) | Slice | Completed |
 | [033 — Recover from outages, refusals and restarts without repeating work](033-recover-dispatch.md) | Slice | Completed |
 | [034 — Stop, cancel, retry and trace dispatches](034-control-jobs.md) | Slice | Completed |
+| [035 — Run a rolling queue and start saved workflows](035-queue-workflows.md) | Slice | Completed |

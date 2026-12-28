@@ -53,7 +53,8 @@ export class Assist implements OnDestroy {
   choose() {
     this.draft.set(null);
     this.applied.set('');
-    this.model.problem.set('');
+    // Why the model can't be used stays on screen; only a failed draft's reason is cleared.
+    if (this.model.state() !== 'unavailable') this.model.problem.set('');
     const context: Context[] = [];
     const add = (id: string, label: string, text: string, chosen = true) => context.push({ id, label, text, chosen });
     const goal = this.data().goals.find((g) => g.id === this.goalId);

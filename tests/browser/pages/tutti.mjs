@@ -48,7 +48,11 @@ export async function startTutti(app, certificate) {
     if (!authorised) return send(401);
     if (fault) return injected();
     if (req.method === "GET" && path === "/api/client") return send(200, { id: "test", name: "Local fixture" });
-    if (req.method === "GET" && path === "/api/client/workflows") return send(200, []);
+    if (req.method === "GET" && path === "/api/client/workflows") return send(200, app.workflows ?? []);
+    if (req.method === "POST" && /^\/api\/client\/workflows\/[^/]+\/runs$/.test(path))
+      return send(202, { runId: "11111111-2222-3333-4444-555555555555", status: "Running" });
+    if (req.method === "GET" && path.startsWith("/api/client/runs/") && app.workflowRun)
+      return send(200, { id: path.split("/").pop(), finished: false, ...app.workflowRun });
     const records = [...app.records.values()];
     if (req.method === "POST" && path.endsWith("/cancel")) {
       app.cancelled = true;

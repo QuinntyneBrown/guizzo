@@ -1,6 +1,6 @@
 # 017 — Draft with browser assistance
 
-**Status:** Open · **Type:** Slice · **Journey:** J18 · **Effort:** 1 day
+**Status:** Completed · **Type:** Slice · **Journey:** J18 · **Effort:** 1 day
 
 ## Goal
 
@@ -27,10 +27,12 @@ See [the definition of done](../definition-of-done.md). Mark steps that don't ap
 - [x] 4. HTML mocks match the design (UI)
 - [x] 5. Design system updated (UI)
 - [x] 6. Detailed design written
-- [ ] 7. Acceptance tests written and failing, then passing; `npm test` green
-- [ ] 8. Requirement statuses, journeys and this issue's status updated; pushed to `main`
+- [x] 7. Acceptance tests written and failing, then passing; `npm test` green
+- [x] 8. Requirement statuses, journeys and this issue's status updated; pushed to `main`
 
 ## Notes
 
 Uses the existing design, mock and token catalogue. Remote delivery excluded by local-only instruction.
 Check model was missing on the first run. The fake model now verifies refused authority fields, text application and undo. Real download, device support and inference remain unverified.
+
+Completed on the rebuilt screens (031), covered in `tests/browser/specs/assist.spec.mjs`. One defect failed first: the screen cleared the reason the model was unavailable. Real Gemini Nano stays unverified.
