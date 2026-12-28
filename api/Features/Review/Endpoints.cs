@@ -11,7 +11,8 @@ public record Commitments(string? Week, List<string>? ItemIds);
 public record Alignment(int Aligned, int Total, int? Percent, List<GoalShare> Goals);
 public record GoalShare(string GoalId, string Title, int Points, string Change);
 public record Efficiency(string WindowId, string Window, string Provider, string Unit, decimal? Used, decimal? Usable, int? Percent, decimal? Unused, bool Estimated);
-public record Drift(int? UnalignedPercent, List<string> IdleGoals, List<string> OverdueGoals, List<string> UnalignedWork, bool None);
+public record Drift(
+    int? UnalignedPercent, List<string> UnalignedAccepted, List<string> IdleGoals, List<string> OverdueGoals, List<string> UnalignedWork, bool None);
 
 /// <summary>Alignment, goal progress and capacity efficiency, kept apart.</summary>
 public static class Measures
@@ -44,7 +45,9 @@ public static class Measures
         var overdue = world.Goals.Where(g => g.Status == "Active" && string.CompareOrdinal(g.Date, today) < 0).Select(g => g.Title).ToList();
         var unaligned = world.Items.Where(i => i.Ready && i.ClosedAt == null && i.Contribution == 0).Select(i => i.Title).ToList();
         int? share = alignment.Percent is { } percent ? 100 - percent : null;
-        return new(share, idle, overdue, unaligned, share is null or 0 && idle.Count == 0 && overdue.Count == 0 && unaligned.Count == 0);
+        var strayed = world.Dispatches.Where(d => d.AcceptedAt >= from && d.AcceptedAt < to && d.Aligned != true)
+            .Select(d => world.Item(d.ItemId).Title).ToList();
+        return new(share, strayed, idle, overdue, unaligned, share is null or 0 && idle.Count == 0 && overdue.Count == 0 && unaligned.Count == 0);
     }
 
     static Efficiency Of(World world, Window window, decimal? allowance, decimal reserve, decimal? used, bool estimated)

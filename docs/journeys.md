@@ -10,9 +10,9 @@
 | J08 Recover a dispatch | Resolve outages, restarts and lost answers without repeating work. | 100% | 5 |
 | J09 Stop, cancel or retry | Halt new sends, cancel a job or approve a retry. | 100% | 3 |
 | J10 Override a recommendation | Pin, defer or decline work without bypassing hard limits. | 100% | 3 |
-| J11 Use expiring capacity | See resets, forecasts and unused allowance before it expires. | 67% | 5 |
-| J12 Review weekly outcomes | Compare outcomes, usage and estimates, then commit next work. | 0% | 5 |
-| J13 Review alignment and drift | See whether accepted work advances goals and where it strays. | 0% | 3 |
+| J11 Use expiring capacity | See resets, forecasts and unused allowance before it expires. | 100% | 5 |
+| J12 Review weekly outcomes | Compare outcomes, usage and estimates, then commit next work. | 100% | 5 |
+| J13 Review alignment and drift | See whether accepted work advances goals and where it strays. | 100% | 3 |
 | J14 Capture an idea | Save a thought to the inbox and link it later. | 100% | 2 |
 | J15 Organize the roadmap | View, filter and reorder work by horizon, date or goal. | 100% | 4 |
 | J16 Simulate the plan | Compare plans under changed limits and see what slips. | 100% | 4 |

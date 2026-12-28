@@ -1,7 +1,7 @@
 <div class="page">
   @if (review(); as review) {
     <div class="page__head">
-      <h1>{{ title(review) }}</h1>
+      <h1>Week of {{ period(review) }}</h1>
       <div class="row">
         <button type="button" class="btn btn--quiet" (click)="step(-7)">Previous week</button>
         <button type="button" class="btn btn--quiet" (click)="step(7)">Next week</button>
@@ -76,7 +76,7 @@
           <h2>Drift</h2>
           <ul class="list">
             @if (review.drift.unalignedPercent) {
-              <li>{{ review.drift.unalignedPercent }}% of accepted points advanced no goal</li>
+              <li>{{ review.drift.unalignedPercent }}% of accepted points advanced no goal: {{ review.drift.unalignedAccepted.join(', ') }}</li>
             }
             @for (goal of review.drift.idleGoals; track $index) {
               <li>{{ goal }} had no accepted work</li>
@@ -88,7 +88,7 @@
               <li>{{ goal }} is past its target date</li>
             }
             @if (review.drift.none) {
-              <li>No drift this week</li>
+              <li>No drift detected for {{ period(review) }}.</li>
             }
           </ul>
         </section>

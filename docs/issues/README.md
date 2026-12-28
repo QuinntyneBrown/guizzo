@@ -52,13 +52,13 @@ and choose the `docs/` folder.
 | [015 — Plan work across allowance windows](015-local-planning.md) | Slice | Completed |
 | [016 — Prove replay and settlement locally](016-dispatch-proof.md) | Slice | Completed |
 | [017 — Draft with browser assistance](017-local-assist.md) | Slice | Completed |
-| [018 — Review local outcomes and commitments](018-weekly-review.md) | Slice | Open |
+| [018 — Review local outcomes and commitments](018-weekly-review.md) | Slice | Completed |
 | [019 — Verify the local workspace](019-workspace-proof.md) | Slice | Open |
 | [020 — Override a recommendation](020-overrides.md) | Slice | Completed |
 | [021 — Track allowance history and freshness](021-window-history.md) | Slice | Completed |
 | [022 — Explain rankings and blocked work](022-action-reasons.md) | Slice | Completed |
 | [023 — Organize linked roadmap work](023-roadmap.md) | Slice | Completed |
-| [024 — Separate alignment and capacity efficiency](024-review-measures.md) | Slice | Open |
+| [024 — Separate alignment and capacity efficiency](024-review-measures.md) | Slice | Completed |
 | [025 — Preserve edits through connection failures](025-local-retry.md) | Slice | Completed |
 | [026 — Protect local data on input and upgrade](026-data-safety.md) | Slice | Open |
 | [027 — Preview exact fixture requests](027-local-preview.md) | Slice | Completed |

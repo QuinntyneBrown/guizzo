@@ -10,7 +10,7 @@ import { Dialog } from '../../shared/dialog/dialog';
 interface Review {
   week: string; from: string; to: string; closed: boolean; revised: boolean;
   alignment: { aligned: number; total: number; percent: number | null; goals: { goalId: string; title: string; points: number; change: string }[] };
-  drift: { unalignedPercent: number | null; idleGoals: string[]; overdueGoals: string[]; unalignedWork: string[]; none: boolean };
+  drift: { unalignedPercent: number | null; unalignedAccepted: string[]; idleGoals: string[]; overdueGoals: string[]; unalignedWork: string[]; none: boolean };
   completed: { itemId: string; title: string; points: number | null; aligned: boolean | null }[];
   failed: { id: string; title: string; status: string }[];
   utilization: Efficiency[];
@@ -65,13 +65,14 @@ export class WeeklyReview {
     void this.load();
   }
 
-  title(review: Review) {
+  /** The days a review covers, such as "28 December to 3 January". */
+  period(review: Review) {
     const first = new Date(review.week + 'T00:00:00Z');
     const last = new Date(first);
     last.setUTCDate(first.getUTCDate() + 6);
     const format = (date: Date, month: boolean) =>
       new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: month ? 'long' : undefined, timeZone: 'UTC' }).format(date);
-    return `Week of ${format(first, first.getUTCMonth() !== last.getUTCMonth())} to ${format(last, true)}`;
+    return `${format(first, first.getUTCMonth() !== last.getUTCMonth())} to ${format(last, true)}`;
   }
 
   empty(review: Review) {
