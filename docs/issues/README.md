@@ -57,7 +57,7 @@ and choose the `docs/` folder.
 | [020 — Override a recommendation](020-overrides.md) | Slice | Completed |
 | [021 — Track allowance history and freshness](021-window-history.md) | Slice | Open |
 | [022 — Explain rankings and blocked work](022-action-reasons.md) | Slice | Open |
-| [023 — Organize linked roadmap work](023-roadmap.md) | Slice | Open |
+| [023 — Organize linked roadmap work](023-roadmap.md) | Slice | Completed |
 | [024 — Separate alignment and capacity efficiency](024-review-measures.md) | Slice | Open |
 | [025 — Preserve edits through connection failures](025-local-retry.md) | Slice | Completed |
 | [026 — Protect local data on input and upgrade](026-data-safety.md) | Slice | Open |
