@@ -11,6 +11,7 @@ export class Guizzo {
     this.jobs = new Map();
     this.records = new Map();
     this.requests = [];
+    this.posts = [];
     this.log = "";
     this.token = crypto.randomUUID();
   }
@@ -51,6 +52,12 @@ export class Guizzo {
     await this.stop();
     this.time = time;
     await this.start();
+  }
+
+  /** Moves the test clock without a restart. Needs a fixed time set with at(). */
+  async advance(seconds) {
+    const { now } = await this.state();
+    await this.api("POST", "/test/clock", { now: new Date(Date.parse(now) + seconds * 1000).toISOString() });
   }
 
   open(path) {

@@ -53,6 +53,13 @@
           }
         </div>
       }
+      @if (substitute(job); as other) {
+        <div class="note note--warning" role="status">
+          <strong>{{ job.provider }} is at its limit. {{ other }} could run this, but you haven’t approved {{ other }} for it.</strong>
+          <p>Guizzo won’t resend by itself.</p>
+          <a class="btn btn--small" [routerLink]="['/work', job.itemId]">Approve {{ other }} for this item</a>
+        </div>
+      }
       @if (data().cancelAdvised.includes(job.id)) {
         <div class="note note--warning" role="status">
           <strong>Its approval was removed or its window closed while it waits. Cancel it?</strong>

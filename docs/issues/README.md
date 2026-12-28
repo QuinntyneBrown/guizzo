@@ -61,9 +61,10 @@ and choose the `docs/` folder.
 | [024 — Separate alignment and capacity efficiency](024-review-measures.md) | Slice | Open |
 | [025 — Preserve edits through connection failures](025-local-retry.md) | Slice | Completed |
 | [026 — Protect local data on input and upgrade](026-data-safety.md) | Slice | Open |
-| [027 — Preview exact fixture requests](027-local-preview.md) | Slice | Open |
+| [027 — Preview exact fixture requests](027-local-preview.md) | Slice | Completed |
 | [028 — Compare a proposed reserve change](028-what-if.md) | Slice | Completed |
-| [029 — Match the Tutti submission contract](029-submit-contract.md) | Slice | Open |
+| [029 — Match the Tutti submission contract](029-submit-contract.md) | Slice | Completed |
 | [030 — Follow a manually confirmed local job](030-follow-job.md) | Slice | Open |
 | [031 — Rebuild the foundation on the designed architecture](031-foundation.md) | Slice | Completed |
 | [032 — Connect Tutti safely and keep its token secret](032-connect-tutti-secrets.md) | Slice | Completed |
+| [033 — Recover from outages, refusals and restarts without repeating work](033-recover-dispatch.md) | Slice | Completed |

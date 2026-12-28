@@ -55,6 +55,15 @@ export class Jobs {
     return ['pending', 'queued', 'running', 'blocked', 'ambiguous', 'unknown', 'defect'].includes(dispatch.status);
   }
 
+  /** Another connected provider that could run a job stuck at its limit, but isn't approved for the item. */
+  substitute(dispatch: Dispatch) {
+    const data = this.data();
+    const item = this.store.item(dispatch.itemId);
+    if (dispatch.waiting !== 'agent-limit' || !item) return null;
+    return data.accounts.find((a) => a.confirmed && data.settings.providers.includes(a.provider) &&
+      !item.providers.includes(a.provider) && !data.blocks.some((b) => b.provider === a.provider))?.provider ?? null;
+  }
+
   used(dispatch: Dispatch) {
     const data = this.data();
     const held = data.reservations.filter((r) => r.dispatchId === dispatch.id);

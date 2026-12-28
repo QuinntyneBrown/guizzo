@@ -12,19 +12,31 @@ export async function startTutti(app, certificate) {
     const url = new URL(req.url, "http://127.0.0.1");
     const path = url.pathname;
     app.requests.push(req.method + " " + path);
+    // An injected answer for matching calls. "after" lets the job exist before the answer is lost.
+    const fault = app.fault?.on.test(req.method + " " + path) ? app.fault : null;
+    const injected = () =>
+      fault.drop
+        ? req.socket.destroy()
+        : res.writeHead(fault.status, { "Content-Type": "application/json", ...fault.headers }).end(JSON.stringify(fault.body ?? {}));
 
     if (req.method === "POST" && path === "/api/jobs") {
       const key = req.headers["idempotency-key"];
       let body = "";
       for await (const part of req) body += part;
+      app.posts.push({ key, body });
       if (!key) return send(400);
       app.receivedAuth = req.headers.authorization;
       if (!authorised) return send(401);
       if (app.jobs.has(key) && app.jobs.get(key) !== body) return send(422);
+      if (fault && !fault.after) return injected();
+      // Tutti answers with an identical job that is already active (CT-04).
+      if (app.identical) return send(202, { jobId: app.identical, status: "Running", deduplicated: true });
       const known = app.jobs.has(key);
       if (!known) app.records.set(key, { jobId: randomUUID(), title: JSON.parse(body).title });
       app.jobs.set(key, body);
       // The job exists even when the answer is lost.
+      if (app.delay) await new Promise((resolve) => setTimeout(resolve, app.delay));
+      if (fault) return injected();
       if (app.outage) return send(503);
       return send(202, {
         jobId: app.records.get(key).jobId,
@@ -34,9 +46,11 @@ export async function startTutti(app, certificate) {
     }
 
     if (!authorised) return send(401);
+    if (fault) return injected();
     if (req.method === "GET" && path === "/api/client") return send(200, { id: "test", name: "Local fixture" });
     if (req.method === "GET" && path === "/api/client/workflows") return send(200, []);
     const records = [...app.records.values()];
+    if (req.method === "POST" && path.endsWith("/cancel")) return send(202, {});
     if (req.method === "GET" && path === "/api/jobs")
       return send(200, { items: records.filter((r) => r.title.includes(url.searchParams.get("q") ?? "")) });
     const [, jobId, part] = path.match(/^\/api\/jobs\/([^/]+)(?:\/(\w+))?$/) ?? [];

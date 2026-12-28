@@ -1,6 +1,6 @@
 # 029 — Match the Tutti submission contract
 
-**Status:** Open · **Type:** Slice · **Journey:** J05 · **Effort:** 1 day
+**Status:** Completed · **Type:** Slice · **Journey:** J05 · **Effort:** 1 day
 
 ## Goal
 
@@ -26,8 +26,8 @@ See [the definition of done](../definition-of-done.md). Mark steps that don't ap
 - [x] 4. HTML mocks match the design (UI)
 - [x] 5. Design system updated (UI)
 - [x] 6. Detailed design written
-- [ ] 7. Acceptance tests written and failing, then passing; `npm test` green
-- [ ] 8. Requirement statuses, journeys and this issue's status updated; pushed to `main`
+- [x] 7. Acceptance tests written and failing, then passing; `npm test` green
+- [x] 8. Requirement statuses, journeys and this issue's status updated; pushed to `main`
 
 ## Notes
 
@@ -35,3 +35,5 @@ Uses existing design, mock and token catalogue (009–011). Remote delivery excl
 The original double returned id instead of jobId. The corrected fixture first failed the job identity assertion. The API now retains jobId and queued status, checks a test-only bearer and reports the client identity on demand. A real TLS connection remains unverified.
 
 The oversized-preview test also failed first. Bounds now apply to the final title, prompt and UTF-8 bytes. A synthetic HTTPS server verified the trusted local CA path. Real Tutti and invalid certificate permutations remain unverified.
+
+Completed on the rebuilt screens (031), covered in `tests/browser/specs/dispatch.spec.mjs`.

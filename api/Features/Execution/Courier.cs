@@ -26,6 +26,7 @@ public class Courier(Store store, Tutti tutti)
 
     readonly ConcurrentDictionary<string, bool> busy = new();
     readonly ConcurrentDictionary<string, DateTime> read = new();
+    readonly ConcurrentDictionary<string, (int Count, DateTime Until)> failing = new();
     readonly ConcurrentDictionary<string, Task> streams = new();
     readonly CancellationTokenSource stopping = new();
 
@@ -173,12 +174,20 @@ public class Courier(Store store, Tutti tutti)
     public async Task Read(string id, bool force)
     {
         if (!force && read.TryGetValue(id, out var last) && DateTime.UtcNow - last < TimeSpan.FromSeconds(1)) return;
+        if (!force && failing.TryGetValue(id, out var fault) && DateTime.UtcNow < fault.Until) return;
         read[id] = DateTime.UtcNow;
         var jobId = store.Read(w => w.Dispatches.Find(d => d.Id == id) is { JobId: { } job } d && Dispatches.IsOpen(d)
             && tutti.Destination(w) == d.Destination ? job : null);
         if (jobId == null || !Guid.TryParse(jobId, out _)) return;
         var answer = await tutti.Send(HttpMethod.Get, "api/jobs/" + jobId);
-        if (answer == null) return;
+        // Reads that keep failing are spaced further apart, up to five minutes.
+        if (answer == null || (int)answer.Status >= 500)
+        {
+            var count = failing.GetValueOrDefault(id).Count + 1;
+            failing[id] = (count, DateTime.UtcNow + TimeSpan.FromSeconds(Math.Min(300, Math.Pow(2, count))));
+            return;
+        }
+        failing.TryRemove(id, out _);
         if (answer.Status == HttpStatusCode.NotFound)
         {
             store.Write(w =>

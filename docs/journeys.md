@@ -4,10 +4,10 @@
 | J02 Prepare goal work | Turn a goal into linked, ready, owner-checkable work. | 100% | 6 |
 | J03 Record subscription capacity | Track allowances, history, resets and stale readings. | 100% | 6 |
 | J04 Get the next action | Compare eligible work and see why the top action wins. | 100% | 8 |
-| J05 Approve and dispatch | Preview, approve and submit once, then retain the job ID. | 20% | 6 |
+| J05 Approve and dispatch | Preview, approve and submit once, then retain the job ID. | 100% | 6 |
 | J06 Follow a job | Check actual agent, waiting reasons, results and estimated usage. | 0% | 6 |
 | J07 Confirm the outcome | Accept evidence, close work and check in the goal metric. | 50% | 4 |
-| J08 Recover a dispatch | Resolve outages, restarts and lost answers without repeating work. | 0% | 5 |
+| J08 Recover a dispatch | Resolve outages, restarts and lost answers without repeating work. | 100% | 5 |
 | J09 Stop, cancel or retry | Halt new sends, cancel a job or approve a retry. | 0% | 3 |
 | J10 Override a recommendation | Pin, defer or decline work without bypassing hard limits. | 100% | 3 |
 | J11 Use expiring capacity | See resets, forecasts and unused allowance before it expires. | 67% | 5 |
