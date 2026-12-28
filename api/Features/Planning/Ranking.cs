@@ -63,6 +63,14 @@ public class Ranking(World world)
         ("item ID", (a, b) => string.CompareOrdinal(a.Id, b.Id)),
     ];
 
+    /// <summary>The first ranking key on which two items differ.</summary>
+    public static string Separates(World world, WorkItem first, WorkItem second)
+    {
+        var ranking = new Ranking(world);
+        var risk = new Dictionary<string, DateTimeOffset?> { [first.Id] = ranking.SoonestAtRisk(first), [second.Id] = ranking.SoonestAtRisk(second) };
+        return ranking.Keys(risk).First(k => k.Compare(first, second) != 0).Name;
+    }
+
     static int Weight(WorkItem item) => (item.Contribution ?? 0) * (item.Value ?? 0);
 
     List<Placement> Run()

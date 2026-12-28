@@ -58,7 +58,7 @@ public static class Outlook
         var resets = chosen.Reset is { } reset ? reset.ToString("u") : "unknown";
         var index = plan.IndexOf(chosen);
         var alternatives = plan.Skip(index + 1).Where(p => !p.Open && p.Constraint == null ? p.Scheduled : p.Constraint != null).Take(3)
-            .Select(p => new Alternative(p.ItemId, p.Title, p.Constraint != null ? p.Reason : "Lower by " + (chosen.DecidedBy ?? "item ID"))).ToList();
+            .Select(p => new Alternative(p.ItemId, p.Title, p.Constraint != null ? p.Reason : "Lower by " + Ranking.Separates(world, item, world.Item(p.ItemId)))).ToList();
         var blocked = plan.Where(p => p.Constraint != null && p.ItemId != itemId).Select(p => new Alternative(p.ItemId, p.Title, p.Reason)).ToList();
         var second = chosen.Scheduled ? plan.Skip(index + 1).FirstOrDefault(p => p.Scheduled) : null;
         var ladder = second == null ? [] : Ladder(world, item, world.Item(second.ItemId), chosen.DecidedBy);

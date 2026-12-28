@@ -49,20 +49,20 @@ and choose the `docs/` folder.
 | [012 — Design Guizzo feature slices](012-detailed-designs.md) | Slice | Completed |
 | [013 — Run local acceptance workflow](013-local-atdd.md) | Slice | Completed |
 | [014 — Save goals and record progress](014-local-goals.md) | Slice | Completed |
-| [015 — Plan work across allowance windows](015-local-planning.md) | Slice | Open |
+| [015 — Plan work across allowance windows](015-local-planning.md) | Slice | Completed |
 | [016 — Prove replay and settlement locally](016-dispatch-proof.md) | Slice | Open |
 | [017 — Draft with browser assistance](017-local-assist.md) | Slice | Open |
 | [018 — Review local outcomes and commitments](018-weekly-review.md) | Slice | Open |
 | [019 — Verify the local workspace](019-workspace-proof.md) | Slice | Open |
 | [020 — Override a recommendation](020-overrides.md) | Slice | Completed |
 | [021 — Track allowance history and freshness](021-window-history.md) | Slice | Completed |
-| [022 — Explain rankings and blocked work](022-action-reasons.md) | Slice | Open |
+| [022 — Explain rankings and blocked work](022-action-reasons.md) | Slice | Completed |
 | [023 — Organize linked roadmap work](023-roadmap.md) | Slice | Completed |
 | [024 — Separate alignment and capacity efficiency](024-review-measures.md) | Slice | Open |
 | [025 — Preserve edits through connection failures](025-local-retry.md) | Slice | Completed |
 | [026 — Protect local data on input and upgrade](026-data-safety.md) | Slice | Open |
 | [027 — Preview exact fixture requests](027-local-preview.md) | Slice | Open |
-| [028 — Compare a proposed reserve change](028-what-if.md) | Slice | Open |
+| [028 — Compare a proposed reserve change](028-what-if.md) | Slice | Completed |
 | [029 — Match the Tutti submission contract](029-submit-contract.md) | Slice | Open |
 | [030 — Follow a manually confirmed local job](030-follow-job.md) | Slice | Open |
 | [031 — Rebuild the foundation on the designed architecture](031-foundation.md) | Slice | Completed |

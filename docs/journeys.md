@@ -3,7 +3,7 @@
 | J01 Set a goal | Save and edit priority, date, metric, baseline and target. | 100% | 7 |
 | J02 Prepare goal work | Turn a goal into linked, ready, owner-checkable work. | 100% | 6 |
 | J03 Record subscription capacity | Track allowances, history, resets and stale readings. | 100% | 6 |
-| J04 Get the next action | Compare eligible work and see why the top action wins. | 25% | 8 |
+| J04 Get the next action | Compare eligible work and see why the top action wins. | 100% | 8 |
 | J05 Approve and dispatch | Preview, approve and submit once, then retain the job ID. | 20% | 6 |
 | J06 Follow a job | Check actual agent, waiting reasons, results and estimated usage. | 0% | 6 |
 | J07 Confirm the outcome | Accept evidence, close work and check in the goal metric. | 50% | 4 |
@@ -15,13 +15,13 @@
 | J13 Review alignment and drift | See whether accepted work advances goals and where it strays. | 0% | 3 |
 | J14 Capture an idea | Save a thought to the inbox and link it later. | 100% | 2 |
 | J15 Organize the roadmap | View, filter and reorder work by horizon, date or goal. | 100% | 4 |
-| J16 Simulate the plan | Compare plans under changed limits and see what slips. | 0% | 4 |
+| J16 Simulate the plan | Compare plans under changed limits and see what slips. | 100% | 4 |
 | J17 Run a rolling queue | Let preapproved work send itself within explicit limits. | 0% | 5 |
 | J18 Draft with the on-device model | Review local proposals as diffs, then apply, reject or undo. | 0% | 5 |
 | J19 Start a saved workflow | Approve and start a Tutti workflow, accepting unknown usage. | 0% | 3 |
 | J20 Start Guizzo | Start locally, preserve data and optionally load removable examples. | 0% | 3 |
 | J21 Connect Tutti | Configure the address and token, then test the secure connection. | 0% | 3 |
 | J22 Sign in from another device | Enable passphrase-protected HTTPS access for phones and tablets. | 0% | 4 |
-| J23 Set limits and preferences | Choose safety limits, freshness period, time zone and theme. | 33% | 2 |
+| J23 Set limits and preferences | Choose safety limits, freshness period, time zone and theme. | 67% | 2 |
 | J24 Set up on-device model | Check support, download the model, cancel or retry. | 0% | 2 |
 | J25 Inspect dispatch history | Trace each dispatch from approval to settlement. | 0% | 2 |

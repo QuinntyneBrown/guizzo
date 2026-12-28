@@ -28,7 +28,7 @@ export class NextAction {
   readonly failures = computed(() => Object.entries(this.data().plan.noFit?.failures ?? {}));
 
   readonly milestone = computed(
-    () => this.data().milestones.find((m) => m.id === this.item()?.milestoneId)?.title ?? 'No milestone',
+    () => this.data().milestones.find((m) => m.id === this.item()?.milestoneId)?.title ?? 'unknown',
   );
   readonly goal = computed(() => {
     const goal = this.data().goals.find((g) => g.id === this.item()?.goalId);
