@@ -12,6 +12,7 @@ export class Guizzo {
     this.records = new Map();
     this.requests = [];
     this.posts = [];
+    this.lastEventIds = [];
     this.log = "";
     this.token = crypto.randomUUID();
   }

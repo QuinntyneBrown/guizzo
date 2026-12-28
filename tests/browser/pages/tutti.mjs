@@ -50,23 +50,32 @@ export async function startTutti(app, certificate) {
     if (req.method === "GET" && path === "/api/client") return send(200, { id: "test", name: "Local fixture" });
     if (req.method === "GET" && path === "/api/client/workflows") return send(200, []);
     const records = [...app.records.values()];
-    if (req.method === "POST" && path.endsWith("/cancel")) return send(202, {});
+    if (req.method === "POST" && path.endsWith("/cancel")) {
+      app.cancelled = true;
+      return send(202, {});
+    }
     if (req.method === "GET" && path === "/api/jobs")
       return send(200, { items: records.filter((r) => r.title.includes(url.searchParams.get("q") ?? "")) });
     const [, jobId, part] = path.match(/^\/api\/jobs\/([^/]+)(?:\/(\w+))?$/) ?? [];
     if (!records.some((r) => r.jobId === jobId)) return send(404);
-    const status = app.finished ? "Succeeded" : app.contract ? "Queued" : "Running";
+    const status = app.status ?? (app.finished ? "Succeeded" : app.contract ? "Queued" : "Running");
     if (req.method === "GET" && !part)
       return send(200, {
         jobId,
         status,
-        run: { agent: "codex", ...app.run },
+        cancelRequested: Boolean(app.cancelled && app.cancelRequested),
+        run: app.run === null ? undefined : { agent: "codex", ...app.run },
         waiting: app.waiting ?? null,
-        result: app.finished ? { summary: "Checks passed <b>locally</b>" } : null,
+        result: app.finished ? { summary: app.summary ?? "Checks passed <b>locally</b>" } : null,
       });
-    if (req.method === "GET" && part === "events" && app.finished) return send(200, []);
-    if (req.method === "GET" && part === "artifacts") return send(200, []);
-    if (req.method === "GET" && part === "output") return send(200, []);
+    if (req.method === "GET" && part === "events" && req.headers.accept?.includes("text/event-stream")) {
+      if (!app.stream) return send(404);
+      app.lastEventIds.push(req.headers["last-event-id"] ?? null);
+      return res.writeHead(200, { "Content-Type": "text/event-stream" }).end(app.stream(req.headers["last-event-id"]));
+    }
+    if (req.method === "GET" && part === "events" && (app.finished || app.events)) return send(200, app.events ?? []);
+    if (req.method === "GET" && part === "artifacts") return send(200, app.artifacts ?? []);
+    if (req.method === "GET" && part === "output") return app.output === null ? send(404) : send(200, app.output ?? []);
     send(404);
   };
   const server = certificate ? createSecureServer(certificate, handle) : createServer(handle);

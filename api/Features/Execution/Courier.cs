@@ -99,6 +99,10 @@ public class Courier(Store store, Tutti tutti)
             return;
         }
         var detail = answer == null ? "" : Problem(answer.Body);
+        // Refusals that change no state are answers too, so they are recorded.
+        if (answer?.Status is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden or HttpStatusCode.MisdirectedRequest
+            or HttpStatusCode.TooManyRequests)
+            world.Audit(d.Id, "tutti", "Refused " + (int)answer.Status, "Still pending");
         switch (answer?.Status)
         {
             case HttpStatusCode.BadRequest or HttpStatusCode.RequestEntityTooLarge:

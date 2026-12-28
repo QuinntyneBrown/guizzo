@@ -50,7 +50,7 @@ and choose the `docs/` folder.
 | [013 — Run local acceptance workflow](013-local-atdd.md) | Slice | Completed |
 | [014 — Save goals and record progress](014-local-goals.md) | Slice | Completed |
 | [015 — Plan work across allowance windows](015-local-planning.md) | Slice | Completed |
-| [016 — Prove replay and settlement locally](016-dispatch-proof.md) | Slice | Open |
+| [016 — Prove replay and settlement locally](016-dispatch-proof.md) | Slice | Completed |
 | [017 — Draft with browser assistance](017-local-assist.md) | Slice | Open |
 | [018 — Review local outcomes and commitments](018-weekly-review.md) | Slice | Open |
 | [019 — Verify the local workspace](019-workspace-proof.md) | Slice | Open |
@@ -64,7 +64,8 @@ and choose the `docs/` folder.
 | [027 — Preview exact fixture requests](027-local-preview.md) | Slice | Completed |
 | [028 — Compare a proposed reserve change](028-what-if.md) | Slice | Completed |
 | [029 — Match the Tutti submission contract](029-submit-contract.md) | Slice | Completed |
-| [030 — Follow a manually confirmed local job](030-follow-job.md) | Slice | Open |
+| [030 — Follow a manually confirmed local job](030-follow-job.md) | Slice | Completed |
 | [031 — Rebuild the foundation on the designed architecture](031-foundation.md) | Slice | Completed |
 | [032 — Connect Tutti safely and keep its token secret](032-connect-tutti-secrets.md) | Slice | Completed |
 | [033 — Recover from outages, refusals and restarts without repeating work](033-recover-dispatch.md) | Slice | Completed |
+| [034 — Stop, cancel, retry and trace dispatches](034-control-jobs.md) | Slice | Completed |

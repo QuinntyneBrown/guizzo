@@ -5,10 +5,10 @@
 | J03 Record subscription capacity | Track allowances, history, resets and stale readings. | 100% | 6 |
 | J04 Get the next action | Compare eligible work and see why the top action wins. | 100% | 8 |
 | J05 Approve and dispatch | Preview, approve and submit once, then retain the job ID. | 100% | 6 |
-| J06 Follow a job | Check actual agent, waiting reasons, results and estimated usage. | 0% | 6 |
-| J07 Confirm the outcome | Accept evidence, close work and check in the goal metric. | 50% | 4 |
+| J06 Follow a job | Check actual agent, waiting reasons, results and estimated usage. | 100% | 6 |
+| J07 Confirm the outcome | Accept evidence, close work and check in the goal metric. | 100% | 4 |
 | J08 Recover a dispatch | Resolve outages, restarts and lost answers without repeating work. | 100% | 5 |
-| J09 Stop, cancel or retry | Halt new sends, cancel a job or approve a retry. | 0% | 3 |
+| J09 Stop, cancel or retry | Halt new sends, cancel a job or approve a retry. | 100% | 3 |
 | J10 Override a recommendation | Pin, defer or decline work without bypassing hard limits. | 100% | 3 |
 | J11 Use expiring capacity | See resets, forecasts and unused allowance before it expires. | 67% | 5 |
 | J12 Review weekly outcomes | Compare outcomes, usage and estimates, then commit next work. | 0% | 5 |
@@ -24,4 +24,4 @@
 | J22 Sign in from another device | Enable passphrase-protected HTTPS access for phones and tablets. | 50% | 4 |
 | J23 Set limits and preferences | Choose safety limits, freshness period, time zone and theme. | 67% | 2 |
 | J24 Set up on-device model | Check support, download the model, cancel or retry. | 0% | 2 |
-| J25 Inspect dispatch history | Trace each dispatch from approval to settlement. | 0% | 2 |
+| J25 Inspect dispatch history | Trace each dispatch from approval to settlement. | 100% | 2 |

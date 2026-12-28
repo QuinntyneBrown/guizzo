@@ -1,6 +1,6 @@
 # 030 — Follow a manually confirmed local job
 
-**Status:** Open · **Type:** Slice · **Journey:** J06 · **Effort:** 1 day
+**Status:** Completed · **Type:** Slice · **Journey:** J06 · **Effort:** 1 day
 
 ## Goal
 
@@ -27,11 +27,13 @@ See [the definition of done](../definition-of-done.md). Mark steps that don't ap
 - [x] 4. HTML mocks match the design (UI)
 - [x] 5. Design system updated (UI)
 - [x] 6. Detailed design written
-- [ ] 7. Acceptance tests written and failing, then passing; `npm test` green
-- [ ] 8. Requirement statuses, journeys and this issue's status updated; pushed to `main`
+- [x] 7. Acceptance tests written and failing, then passing; `npm test` green
+- [x] 8. Requirement statuses, journeys and this issue's status updated; pushed to `main`
 
 ## Notes
 
 Uses existing design, mock and token catalogue (009–011). Remote delivery excluded by local-only instruction.
 
 The missing refresh action failed first. The passing browser test reads a synthetic result as text and confirms that evidence acceptance leaves progress unknown. A separate temporary HTTPS fixture verified the opt-in path, a changed preview refused before send, one request on replay, job lookup and settlement. No real credentials, live service, agent work or provider billing was exercised. Automatic reconciliation, streaming, cancellation and per-check artifact review remain open.
+
+Completed on the rebuilt screens (031), covered in `tests/browser/specs/follow.spec.mjs` and `dispatch.spec.mjs`.

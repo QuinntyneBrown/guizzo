@@ -358,10 +358,15 @@ test("L2-056#3 a restart changes no queue limit, count or expiry", async ({ app 
     expires: "2027-02-01T00:00:00Z",
   });
   await expect.poll(() => posts(app)).toBe(1);
-  const before = (await app.state()).settings.queue;
+  // The queue's stated reason moves with what it sees; its limits, counts and expiry must not.
+  const read = async () => {
+    const { reason, ...queue } = (await app.state()).settings.queue;
+    return queue;
+  };
+  const before = await read();
   await app.at("2027-01-01T01:00:00Z");
   await settle();
-  expect((await app.state()).settings.queue).toEqual(before);
+  expect(await read()).toEqual(before);
   expect(before.sent).toBe(1);
 });
 

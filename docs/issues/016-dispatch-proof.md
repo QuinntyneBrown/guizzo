@@ -1,6 +1,6 @@
 # 016 — Prove replay and settlement locally
 
-**Status:** Open · **Type:** Slice · **Journey:** J05 · **Effort:** 1 day
+**Status:** Completed · **Type:** Slice · **Journey:** J05 · **Effort:** 1 day
 
 ## Goal
 
@@ -27,10 +27,12 @@ See [the definition of done](../definition-of-done.md). Mark steps that don't ap
 - [x] 4. HTML mocks match the design (UI)
 - [x] 5. Design system updated (UI)
 - [x] 6. Detailed design written
-- [ ] 7. Acceptance tests written and failing, then passing; `npm test` green
-- [ ] 8. Requirement statuses, journeys and this issue's status updated; pushed to `main`
+- [x] 7. Acceptance tests written and failing, then passing; `npm test` green
+- [x] 8. Requirement statuses, journeys and this issue's status updated; pushed to `main`
 
 ## Notes
 
 3–5 N/A — local test infrastructure. Remote delivery excluded by local-only instruction.
 The missing confirmation control failed first. The local HTTP fixture observed a single job after replay and restart. Duplicate results settled once. Results and usage are synthetic. No live transport, credentials or provider dispatch were tested.
+
+Completed on the rebuilt screens (031), covered in `tests/browser/specs/follow.spec.mjs` and `dispatch.spec.mjs`.
